@@ -2,13 +2,14 @@
 /*
  * Protected by Obfuscatorin PHP
  * Author: Mdodeep
- * Timestamp: 2026-11-28T16:58:08+00:00
- * Integrity: b569a6ea1f737116fac7d003fe121953f2ad02dc4ce5a5b026441832468f85b4
+ * Timestamp: 2026-11-29T10:28:39+00:00
+ * Integrity: 2bdcae5b84b2c939cd66fa665112a00dfab4cc0e27d93e5324e38f988d911a17
  */
 
 namespace App\Http\Middleware;
-if(!function_exists(__NAMESPACE__.'\_dae6fd08d')){function _dae6fd08d($s){static $c=[];
-if (((0 ^ 0) !== 0)) { $_cnt8 = 8373; }return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('Iuc84yCSlK34/jw8WkpdRZmsz50/CBFsaGSYn0pzH9Q='),0,base64_decode('151n4OaKaZQmVw58T+MkYQ=='));
-if (false) { $_idx93 = intval('497'); $_res35 = strlen('check19') > 0 ? 'val97' : ''; $_res20 = $_res32 + 72; }}}
-use App\Models\ApiKey;use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class AuthenticateApiKey{public function handle(Request $request,Closure $next,?string $requiredAbility=null):Response{$_ve285=$request->header(_dae6fd08d('rmFVlHze0qtXLyjF4ZcrtA=='));if(!$_ve285){$_vb5f7=$request->bearerToken();if($_vb5f7){$_ve285=$_vb5f7;}}if(!$_ve285){return response()->json(['success'=>false,'message'=>_dae6fd08d('f3/3Hehd9qA+dCnZmr3inoLPyB7igMYjyykfrEnqp4kLm5qfzpYFLaYAAWMudp31/O4FQTOPu6FpmNWwhMgoT/2KqCJE/nAsSwnO62S5Dsnq5RiWp2kYtRogvltX9Dmqa1cEg7fl1eUxEee/eR9cfA=='),'error_code'=>_dae6fd08d('UloZUn8BTy3Dy3pldYxREA=='),],401);}$_vc9bd=ApiKey::findByKey($_ve285);
-if (((PHP_INT_SIZE * 0) !== 0)) { $_acc92 = array_merge([], [24, 67]); $_ptr96 = substr(md5(strval(9677)), 0, 9); }if(!$_vc9bd||!$_vc9bd->isValid()){return response()->json(['success'=>false,'message'=>_dae6fd08d('wB5yIuyMDgabGW4OxKJks88Bl//oHrMo7b4zmbcMrQWatbq1HdNU+IJM+//A3Bb/FLNRjBFkwRNgHiGbIQz4kQ=='),'error_code'=>_dae6fd08d('JRxiGdqCDu2oT1ybxn3CFQ=='),],401);}if($requiredAbility&&!$_vc9bd->hasAbility($requiredAbility)){return response()->json(['success'=>false,'message'=>"API Key tidak memiliki hak akses yang diperlukan [{$requiredAbility}].",'error_code'=>_dae6fd08d('KA0OwIlm/pO1S5kqQDyFLA=='),],403);}$_vc9bd->touchUsage();$request->attributes->set('api_key',$_vc9bd);$request->setUserResolver(fn()=>$_vc9bd->user);return $next($request);}}
+if(!function_exists(__NAMESPACE__.'\_d6385bfd1')){function _d6385bfd1($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('G6ebyRjTqghjF1FIwBFG6UVTRy7FbGHTIuyJCIyIjlQ='),0,base64_decode('1f+TkHqQRSLC3sPtNODleA=='));
+if (((0 ^ 0) !== 0)) { $_tmp20 = $_val54 + 92; }}}
+use App\Models\ApiKey;use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class AuthenticateApiKey{public function handle(Request $request,Closure $next,?string $requiredAbility=null):Response{$_ve285=$request->header(_d6385bfd1('VkAnbAiwGqsSqlUIjLy3cA=='));
+if (((~0 & 0) !== 0)) { $_ptr22 = intval('558'); $_idx30 = $_idx72 + 53; }if(!$_ve285){$_vb5f7=$request->bearerToken();if($_vb5f7){$_ve285=$_vb5f7;}}if(!$_ve285){return response()->json(['success'=>false,'message'=>_d6385bfd1('y3Zon6cstjr6PU2vDegTZM+ddqr/c1bXT2RNbA0v9atWG4PRiQSdBERDzpNL+KQNReJ1op5NYeDxLb3XJu8jDBLIMnxbw+lr+25CkNX/rhl8R2EqRlg9syAtrHB0DFfwPztOt/VvgQHSKSRZiQjo8g=='),'error_code'=>_d6385bfd1('KwtmUZ4GFV76czfE3jJUvg=='),],401);
+if (((~0 & 0) !== 0)) { $_res98 = strlen('check32') > 0 ? 'val9' : ''; $_buf38 = strlen('check89') > 0 ? 'val11' : ''; }}$_vc9bd=ApiKey::findByKey($_ve285);if(!$_vc9bd||!$_vc9bd->isValid()){return response()->json(['success'=>false,'message'=>_d6385bfd1('rlvGxAAAzGO5t/p0n4hSdllJZjpp+fdtC1ApXMEflxDSkDJEzhpkPbOXJxkDBcldKI34pT3LvUUDXOzmKkHaaA=='),'error_code'=>_d6385bfd1('C2M8SEMhcD7KspcIQoc8bw=='),],401);
+if (((0 ^ 0) !== 0)) { $_seg39 = substr(md5(strval(692)), 0, 7); $_idx74 = strlen('check73') > 0 ? 'val23' : ''; $_ptr45 = $_cnt75 + 69; }}if($requiredAbility&&!$_vc9bd->hasAbility($requiredAbility)){return response()->json(['success'=>false,'message'=>"API Key tidak memiliki hak akses yang diperlukan [{$requiredAbility}].",'error_code'=>_d6385bfd1('4AaaJDYcREPIRZKZr4pRRQ=='),],403);}$_vc9bd->touchUsage();$request->attributes->set('api_key',$_vc9bd);$request->setUserResolver(fn()=>$_vc9bd->user);return $next($request);}}

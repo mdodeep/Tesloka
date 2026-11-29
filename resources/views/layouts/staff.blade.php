@@ -337,7 +337,7 @@
                             </button>
 
                             <!-- Notification Dropdown -->
-                            <div id="staffNotifDropdown" class="hidden absolute end-0 mt-2 w-84 sm:w-96 bg-card border border-default-200 rounded-md shadow-xl z-50 overflow-hidden divide-y divide-default-100" role="menu">
+                            <div id="staffNotifDropdown" class="hidden fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:end-0 sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] bg-card border border-default-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-default-100" role="menu">
                                 <!-- Header -->
                                 <div class="p-3.5 sm:p-4 border-b border-default-200 bg-card">
                                     <div class="flex items-center justify-between">
@@ -392,7 +392,7 @@
 
                         <!-- User Profile Dropdown -->
                         <div class="relative" id="userProfileMenuContainer">
-                            <button type="button" onclick="toggleUserProfileMenu()" class="flex items-center gap-2.5 hover:opacity-90 transition cursor-pointer text-left" title="Menu Pengguna">
+                            <button type="button" id="userProfileMenuButton" onclick="toggleUserProfileMenu()" class="flex items-center gap-2.5 hover:opacity-90 transition cursor-pointer text-left rounded-lg p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40" aria-haspopup="menu" aria-expanded="false" title="Menu Pengguna">
                                 <img src="{{ auth('staff')->user()->photo_url }}" alt="{{ auth('staff')->user()->name }}" class="size-9 rounded-full object-cover border border-default-200 shadow-xs">
                                 <div class="text-left hidden sm:block">
                                     <div class="text-xs font-semibold text-default-800 leading-tight flex items-center gap-1">
@@ -405,7 +405,7 @@
                                 </div>
                             </button>
 
-                            <div id="userProfileDropdown" class="hidden absolute right-0 mt-2 w-52 bg-white border border-default-200 rounded-md shadow-lg z-50 py-1 divide-y divide-default-100">
+                            <div id="userProfileDropdown" class="hidden absolute end-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-white border border-default-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-default-100" role="menu">
                                 <div class="px-3.5 py-2.5 bg-default-50">
                                     <p class="text-xs font-bold text-default-900 truncate">{{ auth('staff')->user()->name }}</p>
                                     <p class="text-[10px] text-default-400 truncate">{{ auth('staff')->user()->email }}</p>
@@ -690,16 +690,27 @@
         // Notification Center JavaScript
         function toggleStaffNotifDropdown() {
             const dropdown = document.getElementById('staffNotifDropdown');
-            dropdown.classList.toggle('hidden');
-            if (!dropdown.classList.contains('hidden')) {
+            const btn = document.getElementById('staffNotifBtn');
+            const profileDropdown = document.getElementById('userProfileDropdown');
+            const profileBtn = document.getElementById('userProfileMenuButton');
+
+            if (profileDropdown) profileDropdown.classList.add('hidden');
+            if (profileBtn) profileBtn.setAttribute('aria-expanded', 'false');
+
+            if (!dropdown) return;
+            const isHidden = dropdown.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+            if (!isHidden) {
                 fetchStaffNotifications();
             }
         }
 
         document.addEventListener('click', function(e) {
             const container = document.getElementById('staffNotifContainer');
+            const btn = document.getElementById('staffNotifBtn');
             if (container && !container.contains(e.target)) {
                 document.getElementById('staffNotifDropdown')?.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
             const langContainer = document.getElementById('staffLangContainer');
             if (langContainer && !langContainer.contains(e.target)) {
@@ -927,14 +938,25 @@
 
         function toggleUserProfileMenu() {
             const dropdown = document.getElementById('userProfileDropdown');
-            if (dropdown) dropdown.classList.toggle('hidden');
+            const btn = document.getElementById('userProfileMenuButton');
+            const notifDropdown = document.getElementById('staffNotifDropdown');
+            const notifBtn = document.getElementById('staffNotifBtn');
+
+            if (notifDropdown) notifDropdown.classList.add('hidden');
+            if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
+
+            if (!dropdown) return;
+            const isHidden = dropdown.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
         }
 
         document.addEventListener('click', function(e) {
             const container = document.getElementById('userProfileMenuContainer');
             const dropdown = document.getElementById('userProfileDropdown');
+            const btn = document.getElementById('userProfileMenuButton');
             if (container && dropdown && !container.contains(e.target)) {
                 dropdown.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
             }
         });
 

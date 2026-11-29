@@ -46,7 +46,7 @@
                     </button>
 
                     <!-- Popover Dropdown -->
-                    <div id="studentNotifDropdown" class="hidden absolute end-0 mt-2 w-84 sm:w-96 bg-card border border-default-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-default-100" role="menu">
+                    <div id="studentNotifDropdown" class="hidden fixed inset-x-3 top-16 sm:inset-x-auto sm:top-auto sm:absolute sm:end-0 sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] bg-card border border-default-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-default-100" role="menu">
                         <div class="p-3.5 sm:p-4 bg-card border-b border-default-200 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="font-semibold text-sm sm:text-base text-default-800">{{ __('Notifikasi Peserta') }}</span>
@@ -67,10 +67,10 @@
 
                 <!-- Accessibility Quick Menu (Section 11) -->
                 <div class="relative" id="studentA11yContainer">
-                    <button type="button" onclick="document.getElementById('studentA11yMenu').classList.toggle('hidden')" class="btn btn-icon size-9 bg-default-100 hover:bg-default-200 rounded-lg text-default-600 cursor-pointer" title="{{ __('Aksesibilitas & Akomodasi') }}">
+                    <button type="button" id="studentA11yBtn" onclick="toggleStudentA11yMenu()" aria-haspopup="menu" aria-expanded="false" class="btn btn-icon size-9 bg-default-100 hover:bg-default-200 rounded-lg text-default-600 cursor-pointer" title="{{ __('Aksesibilitas & Akomodasi') }}">
                         <i data-lucide="eye" class="size-4.5"></i>
                     </button>
-                    <div id="studentA11yMenu" class="hidden absolute right-0 mt-2 w-56 bg-card border border-default-200 rounded-xl shadow-lg z-50 p-3 space-y-2 text-xs">
+                    <div id="studentA11yMenu" class="hidden absolute end-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] bg-card border border-default-200 rounded-xl shadow-xl z-50 overflow-hidden p-3 space-y-2 text-xs">
                         <div class="font-bold text-default-800 pb-1 border-b border-default-100 flex items-center justify-between">
                             <span>Aksesibilitas</span>
                             <span class="text-[10px] text-default-500 font-normal">Sec. 11</span>
@@ -203,14 +203,29 @@
     <script>
         function toggleStudentNotifDropdown() {
             const dropdown = document.getElementById('studentNotifDropdown');
+            const btn = document.getElementById('studentNotifBtn');
+            const a11yMenu = document.getElementById('studentA11yMenu');
+            const a11yBtn = document.getElementById('studentA11yBtn');
+            if (a11yMenu) a11yMenu.classList.add('hidden');
+            if (a11yBtn) a11yBtn.setAttribute('aria-expanded', 'false');
             if (!dropdown) return;
-            const isHidden = dropdown.classList.contains('hidden');
-            if (isHidden) {
-                dropdown.classList.remove('hidden');
+            const isHidden = dropdown.classList.toggle('hidden');
+            if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+            if (!isHidden) {
                 fetchStudentNotifs();
-            } else {
-                dropdown.classList.add('hidden');
             }
+        }
+
+        function toggleStudentA11yMenu() {
+            const a11yMenu = document.getElementById('studentA11yMenu');
+            const a11yBtn = document.getElementById('studentA11yBtn');
+            const dropdown = document.getElementById('studentNotifDropdown');
+            const btn = document.getElementById('studentNotifBtn');
+            if (dropdown) dropdown.classList.add('hidden');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+            if (!a11yMenu) return;
+            const isHidden = a11yMenu.classList.toggle('hidden');
+            if (a11yBtn) a11yBtn.setAttribute('aria-expanded', String(!isHidden));
         }
 
         async function fetchStudentNotifs() {
@@ -363,13 +378,17 @@
             document.addEventListener('click', (e) => {
                 const container = document.getElementById('studentNotifContainer');
                 const dropdown = document.getElementById('studentNotifDropdown');
+                const notifBtn = document.getElementById('studentNotifBtn');
                 if (container && dropdown && !container.contains(e.target)) {
                     dropdown.classList.add('hidden');
+                    if (notifBtn) notifBtn.setAttribute('aria-expanded', 'false');
                 }
                 const a11yContainer = document.getElementById('studentA11yContainer');
                 const a11yMenu = document.getElementById('studentA11yMenu');
+                const a11yBtn = document.getElementById('studentA11yBtn');
                 if (a11yContainer && a11yMenu && !a11yContainer.contains(e.target)) {
                     a11yMenu.classList.add('hidden');
+                    if (a11yBtn) a11yBtn.setAttribute('aria-expanded', 'false');
                 }
                 const langContainer = document.getElementById('studentLangContainer');
                 const langDropdown = document.getElementById('studentLangDropdown');

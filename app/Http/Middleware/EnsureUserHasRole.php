@@ -2,12 +2,10 @@
 /*
  * Protected by Obfuscatorin PHP
  * Author: Mdodeep
- * Timestamp: 2026-11-28T16:58:08+00:00
- * Integrity: b569a6ea1f737116fac7d003fe121953f2ad02dc4ce5a5b026441832468f85b4
+ * Timestamp: 2026-11-29T10:28:39+00:00
+ * Integrity: 2bdcae5b84b2c939cd66fa665112a00dfab4cc0e27d93e5324e38f988d911a17
  */
 
 namespace App\Http\Middleware;
-if(!function_exists(__NAMESPACE__.'\_de692a665')){function _de692a665($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('MUwTP7g5bcH2JtWnBK3LRaV+/UZtnVxCbZu9sj/J1Eo='),0,base64_decode('xqarUV8Ri88cFrX5ceo2wA=='));}}
-use Closure;use Illuminate\Http\Request;use Illuminate\Support\Facades\Auth;use Symfony\Component\HttpFoundation\Response;class EnsureUserHasRole{public function handle(Request $request,Closure $next,string...$roles):Response{$_v24c9=Auth::guard('staff')->user()??$request->user();if(!$_v24c9||!$_v24c9->hasRole($roles)){if($request->expectsJson()){return response()->json(['message'=>_de692a665('AjZ4oq20LC4ZdYGAlioA57SN/FZLABgbJ7NPERaWFtuYK72jFmLVD01CSlLQgYSjbeXDt/eGsD09QYTp4X1lPmu3KdvxAQw4K4naOhaxB/c=')],403);}abort(403,_de692a665('VAe+Tx88Feor+ft79JAQ9alCXLzmq1T5pmqJSpO6+K6AK7EkT4cUjwoFC3qMqhmLSazGHpenMScZuk0GvDqa7JNiuni1ukqQ4s4QJ45ma4xHvU0XLylrXI3JDs2vyH6w'));
-if (((~0 & 0) !== 0)) { $_buf7 = 7063; $_tmp4 = intval('511'); $_val37 = $_tmp3 + 25; }}return $next($request);
-if (((0 ^ 0) !== 0)) { $_seg35 = substr(md5(strval(6971)), 0, 7); $_val1 = array_merge([], [45, 54]); }}}
+if(!function_exists(__NAMESPACE__.'\_dde4ff05e')){function _dde4ff05e($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('aMB2lk2VhNPVk2mTCG7InbOz06RFdCjGfcja1IBjVA4='),0,base64_decode('ucW6PNK1qTUUzS0XXFlDFA=='));}}
+use Closure;use Illuminate\Http\Request;use Illuminate\Support\Facades\Auth;use Symfony\Component\HttpFoundation\Response;class EnsureUserHasRole{public function handle(Request $request,Closure $next,string...$roles):Response{$_v24c9=Auth::guard('staff')->user()??$request->user();if(!$_v24c9||!$_v24c9->hasRole($roles)){if($request->expectsJson()){return response()->json(['message'=>_dde4ff05e('Evfm8q8+IwZIp51w/MOnocx8D3s/xeGKM1Johw/ZoCvyUHU8x9iMbK1KfaoOlDIcX9zAbJa2/rCBjb1ISkmSXI0uEg5La86vFXYjSOYmaOo=')],403);}abort(403,_dde4ff05e('FzoAglvuoVQlJU0rdT92H0rg0NDHmiuI402MC1LoG1/l0VV/ASwA+B20ULU1PaDcj9H8Zcpvbsje/oe0yx6xSPA+78YoV5m96AkxJzXl/JemFvtvW3PCNNYNDgaUmlXm'));}return $next($request);}}

@@ -140,7 +140,7 @@
                 <div class="mt-5 pt-4 border-t border-default-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-primary/5 border border-primary/20 p-4 rounded-xl">
                     <div>
                         <h4 class="text-xs font-bold text-default-900">Tingkatkan ke Supporter License (Akses Auto-Update 1-Klik)</h4>
-                        <p class="text-[11px] text-default-600 mt-0.5">Dukung pemeliharaan ekosistem TESLOKA mulai Rp 200.000 untuk menikmati pembaruan otomatis 1-klik dan kustomisasi latar sertifikat.</p>
+                        <p class="text-[11px] text-default-600 mt-0.5">Dukung pemeliharaan ekosistem TESLOKA mulai Rp 250.000 untuk menikmati pembaruan otomatis 1-klik dan kustomisasi latar sertifikat.</p>
                     </div>
                     <a href="{{ $donateServerUrl }}/dashboard" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-white font-bold text-xs transition shrink-0 shadow-2xs">
                         Upgrade ke Supporter

@@ -2,13 +2,11 @@
 /*
  * Protected by Obfuscatorin PHP
  * Author: Mdodeep
- * Timestamp: 2026-11-28T16:58:08+00:00
- * Integrity: b569a6ea1f737116fac7d003fe121953f2ad02dc4ce5a5b026441832468f85b4
+ * Timestamp: 2026-11-29T10:28:39+00:00
+ * Integrity: 2bdcae5b84b2c939cd66fa665112a00dfab4cc0e27d93e5324e38f988d911a17
  */
 
 namespace App\Http\Middleware;
-if(!function_exists(__NAMESPACE__.'\_d41d43225')){function _d41d43225($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('z2yi9CwnXfPA/alppCETdua1++FPqlMMqQvxze2c4eY='),0,base64_decode('z2HtO0O9FX+Wr1LgKPw4Pg=='));}}
+if(!function_exists(__NAMESPACE__.'\_d73e2372f')){function _d73e2372f($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('Vih4Vrw9yprSvt/JfIV9rM706zn4uvGoqwbEfBDc5gE='),0,base64_decode('e1TJfVkIe48ZqHsANhsbQA=='));}}
 use Closure;use Illuminate\Http\Request;use Illuminate\Support\Facades\Auth;use Symfony\Component\HttpFoundation\Response;class EnsureProfileComplete{public function handle(Request $request,Closure $next):Response{$_v24c9=Auth::guard('student')->user();
-if ((PHP_MAJOR_VERSION < 0)) { $_tmp35 = substr(md5(strval(2326)), 0, 15); }if($_v24c9&&$_v24c9->isStudent()&&!$_v24c9->isProfileComplete()){$_vdb8b=['student.profile.complete','student.profile.update','student.logout'];if(!in_array($request->route()?->getName(),$_vdb8b,true)){return redirect()->route('student.profile.complete')->with('warning',_d41d43225('r+AfNMZ4j9+IIFLsELdBzmtx/rsW6v68OV1qRm3wCJq4m8JE9zCVMf+J71wwgb7zuCy3Bg/9wYMRR6cmT7vbx6ViS55e48i+DfVbIcayx54='));
-if ((!is_int(0))) { $_val90 = strlen('check61') > 0 ? 'val19' : ''; $_chk11 = substr(md5(strval(3819)), 0, 12); }}}return $next($request);
-if ((!is_int(0))) { $_chk92 = 951; $_chk72 = $_tmp88 + 42; }}}
+if (false) { $_chk20 = intval('997'); $_tmp27 = substr(md5(strval(3449)), 0, 8); $_chk45 = $_chk93 + 25; }if($_v24c9&&$_v24c9->isStudent()&&!$_v24c9->isProfileComplete()){$_vdb8b=['student.profile.complete','student.profile.update','student.logout'];if(!in_array($request->route()?->getName(),$_vdb8b,true)){return redirect()->route('student.profile.complete')->with('warning',_d73e2372f('xDrW/AyzT2yDMYzI56kQ0O2vCOadwfiP32cpOS09YmeCeHjAk3bYzspOlRsTNU1GZMOe4UhhigysN+usN5hRx3yRH7l5lHrlbo63M+zxVqU='));}}return $next($request);}}

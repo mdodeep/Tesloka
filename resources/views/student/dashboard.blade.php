@@ -35,9 +35,9 @@
 
     <!-- Exam Schedule & Assigned Exams -->
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-default-900 tracking-tight">Daftar Jadwal Ujian Resmi Anda</h2>
-            <a href="{{ route('student.exam.index') }}" class="text-xs font-semibold text-primary hover:underline">
+            <a href="{{ route('student.exam.index') }}" class="text-xs font-semibold text-primary hover:underline shrink-0">
                 Lihat Semua Ujian &rarr;
             </a>
         </div>
@@ -50,7 +50,8 @@
                         $payRecord = isset($paymentsByExam) ? $paymentsByExam->get($p->exam_id) : null;
                         $isPaid = !$needsPay || ($payRecord && $payRecord->isApproved());
                     @endphp
-                    <div class="card bg-white border border-default-200/90 rounded-xl p-5 sm:p-6 shadow-2xs space-y-4 hover:border-primary/50 hover:shadow-xs transition">
+                    <div class="card bg-white border border-default-200/90 rounded-xl p-5 sm:p-6 shadow-2xs flex flex-col justify-between gap-4 hover:border-primary/50 hover:shadow-xs transition">
+                        <div class="space-y-4">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -91,24 +92,44 @@
                                     <strong class="block font-bold">Menunggu Verifikasi Pembayaran</strong>
                                     <span class="block mt-0.5">Bukti transfer sebesar Rp {{ number_format((float) $payRecord->amount, 0, ',', '.') }} sedang diperiksa Administrator.</span>
                                 @else
-                                    <strong class="block font-bold">Biaya Ujian: Rp {{ number_format((float) $p->exam->payment_amount, 0, ',', '.') }}</strong>
+                                    <strong class="block font-bold">Biaya Ujian: Rp {{ number_format($p->exam->effectivePaymentAmount(), 0, ',', '.') }}</strong>
                                     <span class="block mt-0.5">Silakan transfer dan unggah bukti pembayaran agar dapat memulai ujian.</span>
+                                @endif
+
+                                @if($p->payment_expires_at && (! $payRecord || $payRecord->isRejected()))
+                                    <div class="mt-2 pt-2 border-t border-current/15 flex items-center justify-between gap-2 font-mono text-[11px]">
+                                        <span class="font-semibold">Batas Waktu Bayar:</span>
+                                        <span class="font-bold js-payment-countdown" data-expires-at="{{ $p->payment_expires_at->toIso8601String() }}">
+                                            {{ $p->payment_expires_at->format('H:i') }} WIB
+                                        </span>
+                                    </div>
                                 @endif
                             </div>
                         @endif
 
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <a href="{{ route('student.exam.card', $p->exam) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-default-100 hover:bg-default-200 text-default-700 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-1 mt-auto">
+                            <a href="{{ route('student.exam.card', $p->exam) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm flex-1 bg-default-100 hover:bg-default-200 text-default-700 font-semibold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition">
                                 <i data-lucide="printer" class="size-3.5 text-default-500"></i>
                                 <span>{{ __('Kartu Ujian') }}</span>
                             </a>
                             @if($needsPay && ! $isPaid)
-                                <a href="{{ route('student.exam.payment', $p->exam) }}" class="btn btn-sm bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]">
+                                <a href="{{ route('student.exam.payment', $p->exam) }}" class="btn btn-sm flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]">
                                     <i data-lucide="credit-card" class="size-3.5"></i>
                                     <span>{{ $payRecord && $payRecord->isPending() ? 'Status Pembayaran' : 'Bayar & Upload Bukti' }}</span>
                                 </a>
+                                @if($p->enrolled_via === 'self_registration' && (! $payRecord || $payRecord->isRejected()))
+                                    <form action="{{ route('student.sessions.cancel', $p->exam_session_id) }}" method="POST" onsubmit="return confirm('Batalkan pendaftaran sesi ini?')" class="w-full sm:w-auto">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs rounded-lg cursor-pointer">
+                                            Batalkan
+                                        </button>
+                                    </form>
+                                @endif
                             @else
-                                <a href="{{ route('student.exam.instructions', $p->exam) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]">
+                                <a href="{{ route('student.exam.instructions', $p->exam) }}" class="btn btn-sm flex-1 bg-primary hover:bg-primary-hover text-white font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98]">
                                     <i data-lucide="arrow-right-circle" class="size-3.5"></i>
                                     <span>{{ __('Buka Petunjuk') }}</span>
                                 </a>
@@ -124,11 +145,79 @@
                 </div>
                 <div class="text-base font-bold text-default-800">{{ __('Belum Ada Sesi Ujian Aktif Saat Ini') }}</div>
                 <p class="text-xs text-default-500 max-w-sm mx-auto leading-relaxed">
-                    {{ __('Sesi ujian akan otomatis muncul di halaman ini saat jadwal ujian telah dibuka oleh pengawas ruang.') }}
+                    {{ __('Belum ada jadwal ujian yang Anda ikuti. Bila Administrator membuka sesi pendaftaran mandiri, daftar sesinya akan tampil di bawah ini.') }}
                 </p>
             </div>
         @endif
     </div>
+
+    <!-- Sesi Ujian Terbuka untuk Pendaftaran Mandiri -->
+    @if(isset($availableSessions) && $availableSessions->isNotEmpty())
+        <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-default-900 tracking-tight">Sesi Ujian Tersedia untuk Pendaftaran</h2>
+                    <p class="text-xs text-default-500">Pilih sesi ujian yang masih memiliki kuota kursi. Sesi berbayar mewajibkan unggah bukti dalam {{ $paymentDeadlineMinutes ?? 60 }} menit.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @foreach($availableSessions as $openSession)
+                    @php
+                        $cap = $openSession->effectiveCapacity();
+                        $filled = (int) ($openSession->participants_count ?? 0);
+                        $isFull = $cap !== null && $filled >= $cap;
+                        $remainingSeats = $cap !== null ? max(0, $cap - $filled) : null;
+                        $sessionRequiresPay = $openSession->exam->requiresPayment();
+                        $sessionFee = $openSession->exam->effectivePaymentAmount();
+                    @endphp
+                    <div class="card bg-white border border-default-200/90 rounded-xl p-5 shadow-2xs space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-2 py-0.5 rounded bg-default-100 text-default-700 font-mono text-[10px] font-bold">{{ $openSession->session_code }}</span>
+                                    @if($sessionRequiresPay)
+                                        <x-cbt.badge color="warning">Berbayar: Rp {{ number_format($sessionFee, 0, ',', '.') }}</x-cbt.badge>
+                                    @else
+                                        <x-cbt.badge color="success">Gratis</x-cbt.badge>
+                                    @endif
+                                    @if($isFull)
+                                        <x-cbt.badge color="danger">Kuota Penuh</x-cbt.badge>
+                                    @endif
+                                </div>
+                                <h3 class="text-base font-bold text-default-900 mt-2 truncate">{{ $openSession->exam->title }}</h3>
+                                <p class="text-xs text-default-500">{{ $openSession->name }} &bull; {{ $openSession->exam->subject->name ?? '-' }}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs bg-default-50/80 p-3 rounded-lg border border-default-200/70">
+                            <div>
+                                <span class="text-default-400 block text-[10px] uppercase font-semibold">Jadwal Sesi:</span>
+                                <strong class="text-default-800">{{ $openSession->start_time?->translatedFormat('d M Y, H:i') ?? 'Terbuka' }} WIB</strong>
+                            </div>
+                            <div>
+                                <span class="text-default-400 block text-[10px] uppercase font-semibold">Kapasitas Kuota:</span>
+                                @if($cap !== null)
+                                    <strong class="{{ $isFull ? 'text-rose-700' : 'text-emerald-700' }}">
+                                        {{ $filled }} / {{ $cap }} Terisi ({{ $remainingSeats }} Sisa)
+                                    </strong>
+                                @else
+                                    <strong class="text-emerald-700">{{ $filled }} Terdaftar (Terbuka)</strong>
+                                @endif
+                            </div>
+                        </div>
+
+                        <form action="{{ route('student.sessions.register', $openSession) }}" method="POST">
+                            @csrf
+                            <button type="submit" @disabled($isFull) class="btn btn-sm w-full h-9 font-bold text-xs rounded-lg inline-flex items-center justify-center gap-1.5 transition {{ $isFull ? 'bg-default-200 text-default-500 cursor-not-allowed' : 'bg-primary hover:bg-primary-hover text-white cursor-pointer' }}">
+                                <i data-lucide="{{ $isFull ? 'lock' : 'user-plus' }}" class="size-3.5"></i>
+                                <span>{{ $isFull ? 'Kuota Sesi Penuh' : 'Daftar Sesi Ujian' }}</span>
+                            </button>
+                        </form>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     @if($recentAttempts->isNotEmpty())
         <!-- Riwayat Pengerjaan & Tanda Terima Digital -->
@@ -187,4 +276,35 @@
         </ul>
     </div>
 </div>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const countdownEls = document.querySelectorAll('.js-payment-countdown[data-expires-at]');
+        if (countdownEls.length === 0) return;
+
+        function tick() {
+            let expiredFound = false;
+            countdownEls.forEach(el => {
+                const target = new Date(el.dataset.expiresAt).getTime();
+                const diff = Math.floor((target - Date.now()) / 1000);
+                if (diff <= 0) {
+                    el.textContent = '00:00:00 (Kedaluwarsa)';
+                    expiredFound = true;
+                    return;
+                }
+                const hrs = String(Math.floor(diff / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+                const secs = String(diff % 60).padStart(2, '0');
+                el.textContent = `${hrs}:${mins}:${secs}`;
+            });
+            if (expiredFound && !window.__expiryReloadQueued) {
+                window.__expiryReloadQueued = true;
+                setTimeout(() => window.location.reload(), 1500);
+            }
+        }
+        tick();
+        setInterval(tick, 1000);
+    });
+</script>
+@endpush
 @endsection

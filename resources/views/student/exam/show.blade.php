@@ -174,7 +174,27 @@
                     </button>
                 </div>
 
-                <div class="bg-white border border-default-200/90 rounded-2xl p-5 sm:p-7 lg:p-8 shadow-2xs min-h-[520px] flex flex-col justify-between">
+                @if(($navigationMode ?? 'free') !== 'free')
+                    <div class="p-3 bg-primary-50/70 border border-primary-200 rounded-xl text-xs text-primary-900 flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold inline-flex items-center gap-1.5">
+                            <i data-lucide="compass" class="size-4 text-primary shrink-0"></i>
+                            <span>Mode Navigasi: {{ $attempt->exam->getNavigationModeLabel() }}</span>
+                        </span>
+                        <span class="text-[11px] text-primary-700">
+                            @if($navigationMode === 'sequential_strict')
+                                Jawab soal secara berurutan. Nomor yang sudah dilewati tidak dapat dibuka kembali.
+                            @elseif($navigationMode === 'sequential_backtrack')
+                                Jawab soal secara berurutan. Anda dapat meninjau ulang soal yang sudah dibuka, tetapi tidak dapat melompat maju.
+                            @elseif($navigationMode === 'all_in_one')
+                                Seluruh butir soal ditampilkan dalam satu halaman. Gulir untuk menjawab soal apa saja.
+                            @endif
+                        </span>
+                    </div>
+                @endif
+
+                <div id="allQuestionsContainer" class="hidden space-y-5"></div>
+
+                <div id="singleQuestionCard" class="bg-white border border-default-200/90 rounded-2xl p-5 sm:p-7 lg:p-8 shadow-2xs min-h-[520px] flex flex-col justify-between">
                     <!-- Top Question Meta -->
                     <div>
                         <div class="flex items-center justify-between pb-4 border-b border-default-100 mb-6">
@@ -404,7 +424,11 @@
         window.CBT_PROCTORING = @json($proctoringConfig ?? ['livekit_configured' => false, 'snapshot_interval_seconds' => 30, 'zoom_snapshot_interval_seconds' => 3]);
         window.CBT_DATA = {
             attemptId: {{ $attempt->id }},
+            navigationMode: "{{ $navigationMode ?? 'free' }}",
+            initialIndex: {{ (int) ($initialIndex ?? 0) }},
+            highestVisitedIndex: {{ (int) ($highestVisitedIndex ?? 0) }},
             remainingSeconds: {{ $attempt->getRemainingSeconds() }},
+            advanceUrl: "{{ route('student.exam.advance-question', $attempt) }}",
             saveUrl: "{{ route('student.exam.save-answer', $attempt) }}",
             flagUrl: "{{ route('student.exam.toggle-flag', $attempt) }}",
             timeUrl: "{{ route('student.exam.time', $attempt) }}",
@@ -467,13 +491,19 @@
 
     <!-- CBT Core Engine Script (Timer, Navigation, Real-time Autosave) -->
     <script>
-        let currentIndex = 0;
+        const navigationMode = window.CBT_DATA.navigationMode || 'free';
+        let currentIndex = Number(window.CBT_DATA.initialIndex || 0);
+        let highestVisitedIndex = Number(window.CBT_DATA.highestVisitedIndex || currentIndex || 0);
         const total = window.CBT_DATA.questions.length;
         let remainingSeconds = window.CBT_DATA.remainingSeconds;
 
         document.addEventListener('DOMContentLoaded', function() {
             renderPalette();
-            renderQuestion(currentIndex);
+            if (navigationMode === 'all_in_one') {
+                renderAllQuestionsMode();
+            } else {
+                renderQuestion(currentIndex);
+            }
             startTimer();
             startServerSyncHeartbeat();
         });
@@ -602,6 +632,39 @@
             }
         };
 
+        function buildStimulusInnerHtml(q) {
+            if (!q.stimulus || (!q.stimulus.content && !q.stimulus.media_url)) {
+                return '';
+            }
+            let stimHtml = '';
+            if (isAudioMedia(q.stimulus.media_type, q.stimulus.media_url, q.stimulus.media_path) && q.stimulus.media_url) {
+                stimHtml += buildAudioPlayerHtml(q.stimulus.media_url, 'stimulus', q);
+                stimHtml += `<div class="p-2.5 rounded bg-primary-50/70 border border-primary-200/60 text-xs text-primary-900 flex items-center gap-2"><i data-lucide="headphones" class="size-4 text-primary shrink-0"></i><span><strong>Petunjuk Mendengarkan:</strong> Dengarkan rekaman audio di atas untuk menjawab butir soal terkait. Transkrip teks tidak ditampilkan pada sesi ujian.</span></div>`;
+            } else if (isImageMedia(q.stimulus.media_type, q.stimulus.media_url, q.stimulus.media_path) && q.stimulus.media_url) {
+                stimHtml += buildImageHtml(q.stimulus.media_url, q.stimulus.title || '');
+                if (q.stimulus.content) {
+                    stimHtml += `<div class="${q.isRtl ? 'text-right font-serif text-base leading-relaxed' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>${q.stimulus.content.replace(/\n/g, '<br>')}</div>`;
+                }
+            } else if (q.stimulus.content) {
+                stimHtml += `<div class="${q.isRtl ? 'text-right font-serif text-base leading-relaxed' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>${q.stimulus.content.replace(/\n/g, '<br>')}</div>`;
+            }
+
+            return stimHtml;
+        }
+
+        function buildQuestionBodyHtml(q) {
+            let qMediaHtml = '';
+            if (q.media_url) {
+                if (isAudioMedia(q.media_type, q.media_url, q.media_path)) {
+                    qMediaHtml = buildAudioPlayerHtml(q.media_url, 'soal', q);
+                } else if (isImageMedia(q.media_type, q.media_url, q.media_path)) {
+                    qMediaHtml = buildImageHtml(q.media_url, 'Lampiran Soal');
+                }
+            }
+
+            return qMediaHtml + q.content.replace(/\n/g, '<br>');
+        }
+
         function renderQuestion(idx) {
             // Hanya hentikan pemutar audio ketika benar-benar berpindah nomor soal
             if (lastRenderedIndex !== -1 && lastRenderedIndex !== idx) {
@@ -618,40 +681,18 @@
 
             // Stimulus
             const stimBox = document.getElementById('stimulusContainer');
-            if (q.stimulus && (q.stimulus.content || q.stimulus.media_url)) {
+            const stimHtml = buildStimulusInnerHtml(q);
+            if (stimHtml) {
                 stimBox.classList.remove('hidden');
                 document.getElementById('stimulusTitle').innerText = q.stimulus.title || 'Wacana Stimulus';
-                let stimHtml = '';
-                const stimContentEl = document.getElementById('stimulusContent');
-                if (isAudioMedia(q.stimulus.media_type, q.stimulus.media_url, q.stimulus.media_path) && q.stimulus.media_url) {
-                    stimHtml += buildAudioPlayerHtml(q.stimulus.media_url, 'stimulus', q);
-                    stimHtml += `<div class="p-2.5 rounded bg-primary-50/70 border border-primary-200/60 text-xs text-primary-900 flex items-center gap-2"><i data-lucide="headphones" class="size-4 text-primary shrink-0"></i><span><strong>Petunjuk Mendengarkan:</strong> Dengarkan rekaman audio di atas untuk menjawab butir soal terkait. Transkrip teks tidak ditampilkan pada sesi ujian.</span></div>`;
-                } else if (isImageMedia(q.stimulus.media_type, q.stimulus.media_url, q.stimulus.media_path) && q.stimulus.media_url) {
-                    stimHtml += buildImageHtml(q.stimulus.media_url, q.stimulus.title || '');
-                    if (q.stimulus.content) {
-                        stimHtml += `<div class="${q.isRtl ? 'text-right font-serif text-base leading-relaxed' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>${q.stimulus.content.replace(/\n/g, '<br>')}</div>`;
-                    }
-                } else {
-                    if (q.stimulus.content) {
-                        stimHtml += `<div class="${q.isRtl ? 'text-right font-serif text-base leading-relaxed' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>${q.stimulus.content.replace(/\n/g, '<br>')}</div>`;
-                    }
-                }
-                stimContentEl.innerHTML = stimHtml;
+                document.getElementById('stimulusContent').innerHTML = stimHtml;
             } else {
                 stimBox.classList.add('hidden');
             }
 
             // Question Content (Arabic RTL Harakat Support & Media Audio/Image)
             const qContentEl = document.getElementById('questionContent');
-            let qMediaHtml = '';
-            if (q.media_url) {
-                if (isAudioMedia(q.media_type, q.media_url, q.media_path)) {
-                    qMediaHtml = buildAudioPlayerHtml(q.media_url, 'soal', q);
-                } else if (isImageMedia(q.media_type, q.media_url, q.media_path)) {
-                    qMediaHtml = buildImageHtml(q.media_url, 'Lampiran Soal');
-                }
-            }
-            qContentEl.innerHTML = qMediaHtml + q.content.replace(/\n/g, '<br>');
+            qContentEl.innerHTML = buildQuestionBodyHtml(q);
             if (q.isRtl) {
                 qContentEl.setAttribute('dir', 'rtl');
                 qContentEl.classList.add('text-right', 'font-serif', 'text-xl');
@@ -670,8 +711,78 @@
             updatePaletteCurrent();
         }
 
+        function renderAllQuestionsMode() {
+            const singleCard = document.getElementById('singleQuestionCard');
+            const allContainer = document.getElementById('allQuestionsContainer');
+            if (!allContainer) return;
+
+            if (singleCard) singleCard.classList.add('hidden');
+            allContainer.classList.remove('hidden');
+            allContainer.innerHTML = '';
+
+            window.CBT_DATA.questions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.id = 'question-card-' + idx;
+                card.className = 'bg-white border border-default-200/90 rounded-2xl p-5 sm:p-7 shadow-2xs space-y-5 scroll-mt-20';
+
+                const stimHtml = buildStimulusInnerHtml(q);
+                const stimSection = stimHtml
+                    ? `<div class="p-4 bg-default-50/80 border border-default-200 rounded-xl"><div class="text-xs font-bold text-default-600 uppercase tracking-wider mb-1.5 flex items-center gap-2"><i data-lucide="file-text" class="size-4 text-primary"></i><span>${escapeCbtHtml(q.stimulus.title || 'Wacana Stimulus')}</span></div><div class="text-sm text-default-800 leading-relaxed">${stimHtml}</div></div>`
+                    : '';
+
+                const flagBtnClass = q.isFlagged
+                    ? 'px-3 py-1.5 bg-amber-500 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition'
+                    : 'px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs rounded-xl border border-amber-200 inline-flex items-center gap-1.5 cursor-pointer transition';
+
+                card.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-default-100">
+                        <div class="flex items-center gap-2">
+                            <span class="px-3 py-1 bg-primary-50 text-primary-700 font-bold text-xs rounded-xl uppercase tracking-wider border border-primary-200/50">Soal Nomor ${q.number}</span>
+                            <span class="px-2.5 py-0.5 bg-default-100 text-default-700 font-mono text-[11px] font-bold rounded-lg uppercase border border-default-200/80">${escapeCbtHtml(q.type.replace('_', ' '))}</span>
+                        </div>
+                        <button type="button" id="all-flag-btn-${idx}" onclick="toggleFlagFor(${idx})" class="${flagBtnClass}">
+                            <i data-lucide="flag" class="size-3.5"></i>
+                            <span>${q.isFlagged ? 'Ragu-ragu (Ditandai)' : 'Ragu-ragu'}</span>
+                        </button>
+                    </div>
+                    ${stimSection}
+                    <div class="text-base sm:text-lg text-default-900 leading-relaxed font-medium ${q.isRtl ? 'text-right font-serif text-xl' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>
+                        ${buildQuestionBodyHtml(q)}
+                    </div>
+                    <div id="all-options-${idx}" class="space-y-3"></div>
+                `;
+                allContainer.appendChild(card);
+                const optBox = document.getElementById('all-options-' + idx);
+                renderOptionsPanelInto(q, optBox, idx);
+            });
+
+            // Footer kumpulkan ujian di akhir daftar soal
+            const footerCard = document.createElement('div');
+            footerCard.className = 'bg-white border border-default-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xs';
+            footerCard.innerHTML = `
+                <div class="text-xs text-default-600">Semua <strong>${total} butir soal</strong> ditampilkan pada halaman ini dan jawaban tersimpan otomatis.</div>
+                <button type="button" onclick="openFinishModal()" class="w-full sm:w-auto btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer px-5 py-2.5 transition">
+                    <i data-lucide="check-circle" class="size-4"></i>
+                    <span>Kumpulkan Ujian Sekarang</span>
+                </button>
+            `;
+            allContainer.appendChild(footerCard);
+
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+            unlockFinishButtons();
+            initAudioListeningLimiter();
+            updatePaletteCurrent();
+        }
+
         function renderOptionsPanel(q) {
             const optBox = document.getElementById('optionsContainer');
+            renderOptionsPanelInto(q, optBox, currentIndex);
+        }
+
+        function renderOptionsPanelInto(q, optBox, qIdx) {
+            if (!optBox) return;
             optBox.innerHTML = '';
             const examMediaCfg = window.CBT_DATA.mediaConfig || {};
             const alignOptionsRight = Boolean(q.isRtl && examMediaCfg.rtlAlignOptionsRight !== false);
@@ -690,7 +801,7 @@
                     if (alignOptionsRight) {
                         btn.setAttribute('dir', 'rtl');
                     }
-                    btn.onclick = () => selectSingleOption(opt.key);
+                    btn.onclick = () => selectSingleOptionFor(qIdx, opt.key);
                     btn.innerHTML = `
                         <span class="size-8 rounded-lg flex items-center justify-center font-bold shrink-0 transition-colors ${q.isRtl ? 'font-serif text-sm' : 'text-xs'} ${isChecked ? 'bg-primary text-white shadow-xs' : 'bg-default-100 text-default-700'}">
                             ${displayLabel}
@@ -714,7 +825,7 @@
                     if (alignOptionsRight) {
                         btn.setAttribute('dir', 'rtl');
                     }
-                    btn.onclick = () => toggleComplexOption(opt.key);
+                    btn.onclick = () => toggleComplexOptionFor(qIdx, opt.key);
                     btn.innerHTML = `
                         <span aria-hidden="true" class="size-4.5 rounded border flex items-center justify-center shrink-0 mt-1 sm:mt-0 text-[11px] font-bold ${isChecked ? 'bg-primary border-primary text-white' : 'bg-white border-default-300 text-transparent'}">&#10003;</span>
                         <span class="size-7 rounded-lg flex items-center justify-center font-bold shrink-0 transition-colors ${q.isRtl ? 'font-serif text-sm' : 'text-xs'} ${isChecked ? 'bg-primary text-white shadow-xs' : 'bg-default-100 text-default-700'}">
@@ -728,10 +839,11 @@
                 optBox.removeAttribute('role');
                 optBox.removeAttribute('aria-label');
                 const val = escapeCbtAttr(q.currentAnswer || '');
+                const inputId = navigationMode === 'all_in_one' ? `shortAnswerInput_${qIdx}` : 'shortAnswerInput';
                 optBox.innerHTML = `
                     <div class="space-y-2">
-                        <label for="shortAnswerInput" class="block text-xs font-semibold text-default-600 uppercase">Ketikkan Jawaban Anda:</label>
-                        <input type="text" id="shortAnswerInput" value="${val}" ${q.isRtl ? 'dir="rtl"' : ''} oninput="scheduleTextAutosave(this.value)" onblur="flushActiveTextAnswer()" placeholder="Ketik jawaban di sini..." class="form-input w-full text-base border-default-200 rounded p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium bg-white ${q.isRtl ? 'text-right font-serif' : ''}">
+                        <label for="${inputId}" class="block text-xs font-semibold text-default-600 uppercase">Ketikkan Jawaban Anda:</label>
+                        <input type="text" id="${inputId}" value="${val}" ${q.isRtl ? 'dir="rtl"' : ''} oninput="scheduleTextAutosaveFor(${qIdx}, this.value)" onblur="saveTextAnswerFor(${qIdx}, this.value)" placeholder="Ketik jawaban di sini..." class="form-input w-full text-base border-default-200 rounded p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium bg-white ${q.isRtl ? 'text-right font-serif' : ''}">
                         <p class="text-xs text-default-500">Jawaban otomatis tersimpan saat mengetik atau berpindah soal.</p>
                     </div>
                 `;
@@ -739,10 +851,11 @@
                 optBox.removeAttribute('role');
                 optBox.removeAttribute('aria-label');
                 const val = escapeCbtHtml(q.currentAnswer || '');
+                const textareaId = navigationMode === 'all_in_one' ? `essayInput_${qIdx}` : 'essayInput';
                 optBox.innerHTML = `
                     <div class="space-y-2">
-                        <label for="essayInput" class="block text-xs font-semibold text-default-600 uppercase">Tuliskan Uraian / Jawaban Esai:</label>
-                        <textarea id="essayInput" rows="6" ${q.isRtl ? 'dir="rtl"' : ''} oninput="scheduleTextAutosave(this.value)" onblur="flushActiveTextAnswer()" placeholder="Tuliskan uraian lengkap di sini..." class="form-textarea w-full text-base border-default-200 rounded p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary leading-relaxed bg-white ${q.isRtl ? 'text-right font-serif' : ''}">${val}</textarea>
+                        <label for="${textareaId}" class="block text-xs font-semibold text-default-600 uppercase">Tuliskan Uraian / Jawaban Esai:</label>
+                        <textarea id="${textareaId}" rows="6" ${q.isRtl ? 'dir="rtl"' : ''} oninput="scheduleTextAutosaveFor(${qIdx}, this.value)" onblur="saveTextAnswerFor(${qIdx}, this.value)" placeholder="Tuliskan uraian lengkap di sini..." class="form-textarea w-full text-base border-default-200 rounded p-3 focus:ring-2 focus:ring-primary/20 focus:border-primary leading-relaxed bg-white ${q.isRtl ? 'text-right font-serif' : ''}">${val}</textarea>
                         <p class="text-xs text-default-500">Jawaban tersimpan otomatis saat mengetik atau berpindah soal.</p>
                     </div>
                 `;
@@ -756,6 +869,11 @@
             const btnFlag = document.getElementById('btnFlag');
             const btnFlagText = document.getElementById('btnFlagText');
             if (!btnFlag || !btnFlagText) return;
+            if (navigationMode === 'sequential_strict') {
+                btnFlag.classList.add('hidden');
+                return;
+            }
+            btnFlag.classList.remove('hidden');
             if (q.isFlagged) {
                 btnFlag.className = 'w-full sm:w-auto px-4 py-2.5 bg-amber-500 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition';
                 btnFlagText.innerText = 'Ragu-ragu (Ditandai)';
@@ -765,13 +883,36 @@
             }
         }
 
+        function unlockFinishButtons() {
+            const btnFinishTop = document.getElementById('btnFinishTop');
+            const btnFinishSidebar = document.getElementById('btnFinishSidebar');
+            const finishLockHint = document.getElementById('finishLockHint');
+            [btnFinishTop, btnFinishSidebar].forEach(btn => {
+                if (!btn) return;
+                btn.disabled = false;
+                btn.setAttribute('aria-disabled', 'false');
+                btn.title = 'Kumpulkan lembar jawaban ujian sekarang';
+                btn.classList.remove('bg-default-300', 'text-default-500', 'cursor-not-allowed', 'opacity-75');
+                btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'cursor-pointer', 'active:scale-[0.98]');
+            });
+            if (finishLockHint) finishLockHint.classList.add('hidden');
+        }
+
         function updateNavigationAndFinishButtons(idx) {
             const isFirst = idx <= 0;
             const isLast = idx >= total - 1;
             const btnPrev = document.getElementById('btnPrev');
             const btnNext = document.getElementById('btnNext');
             const btnNextText = document.getElementById('btnNextText');
-            if (btnPrev) btnPrev.disabled = isFirst;
+            if (btnPrev) {
+                if (navigationMode === 'sequential_strict') {
+                    btnPrev.classList.add('hidden');
+                    btnPrev.disabled = true;
+                } else {
+                    btnPrev.classList.remove('hidden');
+                    btnPrev.disabled = isFirst;
+                }
+            }
             if (btnNext) {
                 btnNext.disabled = isLast;
                 btnNext.classList.toggle('opacity-50', isLast);
@@ -781,80 +922,169 @@
                 btnNextText.innerText = isLast ? 'Soal Terakhir' : 'Soal Berikutnya';
             }
 
+            if (isLast) {
+                unlockFinishButtons();
+                return;
+            }
+
             const btnFinishTop = document.getElementById('btnFinishTop');
             const btnFinishSidebar = document.getElementById('btnFinishSidebar');
             const finishLockHint = document.getElementById('finishLockHint');
 
             [btnFinishTop, btnFinishSidebar].forEach(btn => {
                 if (!btn) return;
-                btn.disabled = !isLast;
-                btn.setAttribute('aria-disabled', isLast ? 'false' : 'true');
-                btn.title = isLast ? 'Kumpulkan lembar jawaban ujian sekarang' : 'Tersedia setelah membuka soal nomor terakhir';
-                if (isLast) {
-                    btn.classList.remove('bg-default-300', 'text-default-500', 'cursor-not-allowed', 'opacity-75');
-                    btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'cursor-pointer', 'active:scale-[0.98]');
-                } else {
-                    btn.classList.add('bg-default-300', 'text-default-500', 'cursor-not-allowed', 'opacity-75');
-                    btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'cursor-pointer', 'active:scale-[0.98]');
-                }
+                btn.disabled = true;
+                btn.setAttribute('aria-disabled', 'true');
+                btn.title = 'Tersedia setelah membuka soal nomor terakhir';
+                btn.classList.add('bg-default-300', 'text-default-500', 'cursor-not-allowed', 'opacity-75');
+                btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700', 'text-white', 'cursor-pointer', 'active:scale-[0.98]');
             });
 
             if (finishLockHint) {
-                finishLockHint.classList.toggle('hidden', isLast);
+                finishLockHint.classList.remove('hidden');
             }
         }
 
-        let textAutosaveTimer = null;
+        let textAutosaveTimers = {};
 
         function scheduleTextAutosave(val) {
-            if (textAutosaveTimer) clearTimeout(textAutosaveTimer);
-            textAutosaveTimer = setTimeout(() => {
-                textAutosaveTimer = null;
-                saveTextAnswer(val);
+            scheduleTextAutosaveFor(currentIndex, val);
+        }
+
+        function scheduleTextAutosaveFor(qIdx, val) {
+            if (textAutosaveTimers[qIdx]) clearTimeout(textAutosaveTimers[qIdx]);
+            textAutosaveTimers[qIdx] = setTimeout(() => {
+                textAutosaveTimers[qIdx] = null;
+                saveTextAnswerFor(qIdx, val);
             }, 350);
         }
 
         function flushActiveTextAnswer() {
-            if (textAutosaveTimer) {
-                clearTimeout(textAutosaveTimer);
-                textAutosaveTimer = null;
+            Object.keys(textAutosaveTimers).forEach(key => {
+                if (textAutosaveTimers[key]) {
+                    clearTimeout(textAutosaveTimers[key]);
+                    textAutosaveTimers[key] = null;
+                }
+            });
+            if (navigationMode === 'all_in_one') {
+                window.CBT_DATA.questions.forEach((q, idx) => {
+                    const inputEl = document.getElementById(`shortAnswerInput_${idx}`) || document.getElementById(`essayInput_${idx}`);
+                    if (inputEl) saveTextAnswerFor(idx, inputEl.value);
+                });
+                return;
             }
             const activeInput = document.getElementById('shortAnswerInput') || document.getElementById('essayInput');
             if (activeInput) {
-                saveTextAnswer(activeInput.value);
+                saveTextAnswerFor(currentIndex, activeInput.value);
             }
         }
 
-        function navigateQuestion(offset) {
+        async function syncSequentialProgress(targetIdx) {
+            if (!['sequential_strict', 'sequential_backtrack'].includes(navigationMode)) {
+                return true;
+            }
+            try {
+                const res = await fetch(window.CBT_DATA.advanceUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': window.CBT_DATA.csrfToken
+                    },
+                    body: JSON.stringify({ current_index: targetIdx })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.message || 'Perpindahan soal tidak diizinkan.');
+                    return false;
+                }
+                if (typeof data.highest_question_index === 'number') {
+                    highestVisitedIndex = Math.max(highestVisitedIndex, data.highest_question_index);
+                }
+                return true;
+            } catch (e) {
+                return true;
+            }
+        }
+
+        async function navigateQuestion(offset) {
             flushActiveTextAnswer();
+            if (navigationMode === 'sequential_strict' && offset < 0) {
+                return;
+            }
             const nextIdx = currentIndex + offset;
-            if (nextIdx >= 0 && nextIdx < total) {
-                renderQuestion(nextIdx);
+            if (nextIdx < 0 || nextIdx >= total) {
+                return;
             }
+            if (navigationMode === 'sequential_strict' && offset > 0) {
+                const curQ = window.CBT_DATA.questions[currentIndex];
+                if (!curQ.isAnswered) {
+                    const okConfirm = confirm(`Soal nomor ${curQ.number} belum dijawab dan Anda tidak dapat kembali lagi setelah lanjut. Tetap lanjutkan ke soal berikutnya?`);
+                    if (!okConfirm) return;
+                }
+                const allowed = await syncSequentialProgress(nextIdx);
+                if (!allowed) return;
+            } else if (navigationMode === 'sequential_backtrack') {
+                if (nextIdx > highestVisitedIndex) {
+                    const allowed = await syncSequentialProgress(nextIdx);
+                    if (!allowed) return;
+                    highestVisitedIndex = Math.max(highestVisitedIndex, nextIdx);
+                } else {
+                    await syncSequentialProgress(nextIdx);
+                }
+            }
+            renderQuestion(nextIdx);
         }
 
-        function jumpToQuestion(idx) {
+        async function jumpToQuestion(idx) {
+            if (navigationMode === 'all_in_one') {
+                const card = document.getElementById('question-card-' + idx);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                if (window.innerWidth < 1024) closeMobilePalette();
+                return;
+            }
+            if (navigationMode === 'sequential_strict') {
+                return;
+            }
+            if (navigationMode === 'sequential_backtrack' && idx > highestVisitedIndex) {
+                return;
+            }
             flushActiveTextAnswer();
+            if (navigationMode === 'sequential_backtrack') {
+                await syncSequentialProgress(idx);
+            }
             renderQuestion(idx);
-            // Hide sidebar on mobile after clicking
             if (window.innerWidth < 1024) {
                 closeMobilePalette();
             }
         }
 
         function selectSingleOption(key) {
-            const q = window.CBT_DATA.questions[currentIndex];
+            selectSingleOptionFor(currentIndex, key);
+        }
+
+        function selectSingleOptionFor(qIdx, key) {
+            const q = window.CBT_DATA.questions[qIdx];
             q.currentAnswer = key;
             q.isAnswered = true;
             q.revisionSequence++;
-            // Hanya perbarui panel opsi & palet agar pemutar audio tidak hilang
-            renderOptionsPanel(q);
+            if (navigationMode === 'all_in_one') {
+                renderOptionsPanelInto(q, document.getElementById('all-options-' + qIdx), qIdx);
+            } else {
+                renderOptionsPanel(q);
+            }
             updatePaletteCurrent();
             triggerAutosave(q);
         }
 
         function toggleComplexOption(key) {
-            const q = window.CBT_DATA.questions[currentIndex];
+            toggleComplexOptionFor(currentIndex, key);
+        }
+
+        function toggleComplexOptionFor(qIdx, key) {
+            const q = window.CBT_DATA.questions[qIdx];
             let arr = Array.isArray(q.currentAnswer) ? [...q.currentAnswer] : [];
             if (arr.includes(key)) {
                 arr = arr.filter(k => k !== key);
@@ -864,13 +1094,21 @@
             q.currentAnswer = arr;
             q.isAnswered = (arr.length > 0);
             q.revisionSequence++;
-            renderOptionsPanel(q);
+            if (navigationMode === 'all_in_one') {
+                renderOptionsPanelInto(q, document.getElementById('all-options-' + qIdx), qIdx);
+            } else {
+                renderOptionsPanel(q);
+            }
             updatePaletteCurrent();
             triggerAutosave(q);
         }
 
         function saveTextAnswer(val) {
-            const q = window.CBT_DATA.questions[currentIndex];
+            saveTextAnswerFor(currentIndex, val);
+        }
+
+        function saveTextAnswerFor(qIdx, val) {
+            const q = window.CBT_DATA.questions[qIdx];
             if (q.currentAnswer !== val) {
                 q.currentAnswer = val;
                 q.isAnswered = (val.trim().length > 0);
@@ -881,9 +1119,24 @@
         }
 
         function toggleCurrentFlag() {
-            const q = window.CBT_DATA.questions[currentIndex];
+            toggleFlagFor(currentIndex);
+        }
+
+        function toggleFlagFor(qIdx) {
+            if (navigationMode === 'sequential_strict') return;
+            const q = window.CBT_DATA.questions[qIdx];
             q.isFlagged = !q.isFlagged;
-            updateFlagButtonState(q);
+            if (navigationMode === 'all_in_one') {
+                const btn = document.getElementById('all-flag-btn-' + qIdx);
+                if (btn) {
+                    btn.className = q.isFlagged
+                        ? 'px-3 py-1.5 bg-amber-500 text-white font-bold text-xs rounded-xl shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition'
+                        : 'px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs rounded-xl border border-amber-200 inline-flex items-center gap-1.5 cursor-pointer transition';
+                    btn.querySelector('span').innerText = q.isFlagged ? 'Ragu-ragu (Ditandai)' : 'Ragu-ragu';
+                }
+            } else {
+                updateFlagButtonState(q);
+            }
             updatePaletteCurrent();
 
             fetch(window.CBT_DATA.flagUrl, {
@@ -941,6 +1194,16 @@
             });
         }
 
+        function isPaletteLocked(idx) {
+            if (navigationMode === 'sequential_strict') {
+                return idx !== currentIndex;
+            }
+            if (navigationMode === 'sequential_backtrack') {
+                return idx > highestVisitedIndex;
+            }
+            return false;
+        }
+
         function renderPalette() {
             const grid = document.getElementById('paletteGrid');
             grid.innerHTML = '';
@@ -948,8 +1211,10 @@
                 const btn = document.createElement('button');
                 btn.id = 'palette-btn-' + idx;
                 btn.type = 'button';
+                const locked = isPaletteLocked(idx);
+                btn.disabled = locked;
                 btn.onclick = () => jumpToQuestion(idx);
-                btn.className = getPaletteClass(q, idx === currentIndex);
+                btn.className = getPaletteClass(q, idx === currentIndex && navigationMode !== 'all_in_one', locked);
                 btn.innerText = q.number;
                 grid.appendChild(btn);
             });
@@ -960,14 +1225,17 @@
             window.CBT_DATA.questions.forEach((q, idx) => {
                 const btn = document.getElementById('palette-btn-' + idx);
                 if (btn) {
-                    btn.className = getPaletteClass(q, idx === currentIndex);
+                    const locked = isPaletteLocked(idx);
+                    btn.disabled = locked;
+                    btn.className = getPaletteClass(q, idx === currentIndex && navigationMode !== 'all_in_one', locked);
                 }
             });
             updateSummaryCounts();
         }
 
-        function getPaletteClass(q, isCurrent) {
-            let base = 'h-9 w-full rounded-lg font-bold text-xs flex items-center justify-center transition-all cursor-pointer ';
+        function getPaletteClass(q, isCurrent, isLocked = false) {
+            let base = 'h-9 w-full rounded-lg font-bold text-xs flex items-center justify-center transition-all ';
+            base += isLocked ? 'opacity-45 cursor-not-allowed ' : 'cursor-pointer ';
             if (isCurrent) {
                 base += 'ring-2 ring-primary ring-offset-1 ';
             }
@@ -976,7 +1244,7 @@
             } else if (q.isAnswered) {
                 return base + 'bg-emerald-600 text-white';
             } else {
-                return base + 'bg-default-100 hover:bg-slate-200 text-default-700 border border-default-200';
+                return base + 'bg-default-100 ' + (isLocked ? '' : 'hover:bg-slate-200 ') + 'text-default-700 border border-default-200';
             }
         }
 
@@ -1455,7 +1723,11 @@
          * Mengikuti rules_config ujian (0 = bebas tak terbatas) serta override per butir soal.
          */
         function initAudioListeningLimiter() {
-            const containers = [document.getElementById('stimulusContent'), document.getElementById('questionContent')];
+            const containers = [
+                document.getElementById('stimulusContent'),
+                document.getElementById('questionContent'),
+                document.getElementById('allQuestionsContainer')
+            ];
             const defaultPlays = window.CBT_DATA.mediaConfig ? window.CBT_DATA.mediaConfig.audioMaxPlays : 2;
             const defaultAllowSeek = !window.CBT_DATA.mediaConfig || window.CBT_DATA.mediaConfig.audioAllowSeek !== false;
 
@@ -1463,6 +1735,8 @@
                 if (!container) return;
                 const audios = container.querySelectorAll('audio');
                 audios.forEach((audio, aIdx) => {
+                    if (audio.dataset.limiterBound === '1') return;
+                    audio.dataset.limiterBound = '1';
                     const audioSrc = audio.currentSrc || audio.src || audio.querySelector('source')?.src || `audio_${currentIndex}_${aIdx}`;
                     const storageKey = `audio_play_count_${window.CBT_DATA.attemptId}_${btoa(audioSrc).slice(0, 24)}`;
                     const maxPlays = parseInt(audio.dataset.maxPlays ?? String(defaultPlays), 10);
@@ -1748,7 +2022,7 @@
 
         function openFinishModal() {
             flushActiveTextAnswer();
-            if (currentIndex < total - 1) {
+            if (navigationMode !== 'all_in_one' && currentIndex < total - 1) {
                 const hint = document.getElementById('finishLockHint');
                 if (hint) {
                     hint.classList.remove('hidden');

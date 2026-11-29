@@ -21,9 +21,21 @@
             </div>
             <div class="bg-slate-900 text-white px-4 py-3 rounded-xl text-left sm:text-right shrink-0">
                 <span class="block text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Biaya Ujian</span>
-                <span class="text-lg sm:text-xl font-black font-mono text-teal-400">Rp {{ number_format((float) $exam->payment_amount, 0, ',', '.') }}</span>
+                <span class="text-lg sm:text-xl font-black font-mono text-teal-400">Rp {{ number_format((float) ($effectiveAmount ?? $exam->effectivePaymentAmount()), 0, ',', '.') }}</span>
             </div>
         </div>
+
+        @if($participant->payment_expires_at && (! $latestPayment || $latestPayment->isRejected()))
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+                <div>
+                    <strong class="font-bold block">Batas Waktu Pengiriman Bukti Pembayaran</strong>
+                    <span>Selesaikan transfer &amp; unggah bukti sebelum <strong class="font-mono">{{ $participant->payment_expires_at->format('d/m/Y H:i') }} WIB</strong> agar kursi Anda tidak terhapus otomatis dari sesi.</span>
+                </div>
+                <span id="paymentPageCountdown" data-expires-at="{{ $participant->payment_expires_at->toIso8601String() }}" class="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 font-mono font-bold text-xs shrink-0">
+                    Menghitung...
+                </span>
+            </div>
+        @endif
 
         @if($latestPayment && $latestPayment->isApproved())
             <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -141,7 +153,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Nominal Ditransfer (Rp) *</label>
-                            <input type="number" step="1" min="0" name="amount" value="{{ old('amount', (int) $exam->payment_amount) }}" required class="form-input w-full h-10 text-xs font-mono rounded-lg border-default-200">
+                            <input type="number" step="1" min="0" name="amount" value="{{ old('amount', (int) ($effectiveAmount ?? $exam->effectivePaymentAmount())) }}" required class="form-input w-full h-10 text-xs font-mono rounded-lg border-default-200">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Tanggal Transfer *</label>
@@ -213,4 +225,29 @@
         </x-cbt.card>
     @endif
 </div>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const el = document.getElementById('paymentPageCountdown');
+        if (!el || !el.dataset.expiresAt) return;
+        function tick() {
+            const diff = Math.floor((new Date(el.dataset.expiresAt).getTime() - Date.now()) / 1000);
+            if (diff <= 0) {
+                el.textContent = '00:00:00 (Kedaluwarsa)';
+                if (!window.__payPageExpired) {
+                    window.__payPageExpired = true;
+                    setTimeout(() => window.location.reload(), 1500);
+                }
+                return;
+            }
+            const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+            const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+            const s = String(diff % 60).padStart(2, '0');
+            el.textContent = `${h}:${m}:${s}`;
+        }
+        tick();
+        setInterval(tick, 1000);
+    });
+</script>
+@endpush
 @endsection

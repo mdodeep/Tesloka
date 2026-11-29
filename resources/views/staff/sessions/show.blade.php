@@ -231,8 +231,8 @@
                 @php
                     $count = $session->participants->count();
                     $isOnline = $session->isOnline() || ! $session->exam_room_id;
-                    $cap = $isOnline ? 1000 : ($session->room->capacity ?? 30);
-                    $percent = $cap > 0 ? min(100, round(($count / $cap) * 100)) : 0;
+                    $cap = $session->effectiveCapacity();
+                    $percent = ($cap && $cap > 0) ? min(100, round(($count / $cap) * 100)) : 0;
                 @endphp
                 <div class="space-y-3">
                     <div class="flex items-center justify-between text-xs">
@@ -242,18 +242,18 @@
                                     <i data-lucide="globe" class="size-3.5"></i> Sesi Pelaksanaan Daring (Online)
                                 </span>
                             @else
-                                Kapasitas Ruang Terisi (Maksimal 30 Peserta per DEC-001):
+                                Kapasitas Ruang Terisi (Maksimal {{ $cap ?? 30 }} Peserta):
                             @endif
                         </span>
-                        <span class="font-bold {{ (!$isOnline && $count >= $cap) ? 'text-amber-600' : 'text-default-800' }}">
-                            @if($isOnline)
+                        <span class="font-bold {{ ($cap && $count >= $cap) ? 'text-amber-600' : 'text-default-800' }}">
+                            @if($cap === null)
                                 {{ $count }} Peserta Terdaftar (Daring / Fleksibel)
                             @else
                                 {{ $count }} / {{ $cap }} Peserta ({{ $percent }}%)
                             @endif
                         </span>
                     </div>
-                    @if(! $isOnline)
+                    @if($cap !== null)
                         <div class="w-full bg-default-100 rounded-full h-2.5 overflow-hidden">
                             <div class="h-2.5 rounded-full {{ $count >= $cap ? 'bg-amber-500' : 'bg-primary' }}" style="width: {{ $percent }}%"></div>
                         </div>
@@ -328,6 +328,12 @@
                                             <span class="inline-block px-2.5 py-0.5 bg-rose-50 text-rose-700 font-semibold rounded-full text-[11px] border border-rose-200/60 whitespace-nowrap">Tidak Hadir</span>
                                         @else
                                             <span class="inline-block px-2.5 py-0.5 bg-default-100 text-default-600 rounded-full text-[11px] border border-default-200 whitespace-nowrap">Terdaftar</span>
+                                        @endif
+                                        @if($ptc->enrolled_via === 'self_registration')
+                                            <span class="block text-[10px] text-primary font-semibold mt-0.5 whitespace-nowrap">Daftar Mandiri</span>
+                                        @endif
+                                        @if($ptc->payment_expires_at)
+                                            <span class="block text-[10px] text-amber-700 font-mono mt-0.5 whitespace-nowrap" title="Batas waktu unggah bukti bayar">Bayar s/d {{ $ptc->payment_expires_at->format('H:i') }} WIB</span>
                                         @endif
                                     </td>
                                     <td class="ps-3 pe-4 sm:pe-6 py-3.5 text-right whitespace-nowrap">

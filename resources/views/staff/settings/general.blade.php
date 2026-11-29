@@ -990,6 +990,47 @@
                         </div>
                     </div>
 
+                    <!-- Panel Kebijakan Pembayaran Ujian & Batas Waktu Bayar -->
+                    <input type="hidden" name="payment_settings_present" value="1">
+                    <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">
+                        <div class="flex items-start justify-between gap-4">
+                            <div>
+                                <label for="require_exam_payment" class="text-xs font-bold text-default-800 uppercase tracking-wider block cursor-pointer">
+                                    Wajibkan Pembayaran Ujian Sebelum Mengikuti Ujian
+                                </label>
+                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
+                                    Aktifkan agar peserta wajib melunasi biaya ujian sebelum masuk ruang ujian dan memunculkan menu <strong>Pembayaran &amp; Rekening</strong> di Sidebar &amp; Dashboard Admin.
+                                </p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                                <input type="checkbox" id="require_exam_payment" name="require_exam_payment" value="1" {{ old('require_exam_payment', $settings['require_exam_payment'] ?? false) ? 'checked' : '' }} class="sr-only peer">
+                                <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-default-200/80">
+                            <div class="space-y-1.5 min-w-0">
+                                <label for="payment_deadline_minutes" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Batas Waktu Pembayaran Sesi (Menit) *</label>
+                                <input type="number" min="5" max="10080" id="payment_deadline_minutes" name="payment_deadline_minutes" value="{{ old('payment_deadline_minutes', $settings['payment_deadline_minutes'] ?? 60) }}" class="form-input font-mono text-xs bg-white">
+                                <p class="text-[11px] text-default-500">Default 60 menit (1 jam). Jika lewat belum mengunggah bukti transfer, pendaftaran peserta otomatis dihapus dari sesi agar kuota terbuka kembali.</p>
+                            </div>
+                            <div class="space-y-1.5 min-w-0">
+                                <label for="payment_default_fee" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Biaya Default Ujian (Rp)</label>
+                                <input type="number" min="0" step="1000" id="payment_default_fee" name="payment_default_fee" value="{{ old('payment_default_fee', $settings['payment_default_fee'] ?? 50000) }}" class="form-input font-mono text-xs bg-white">
+                                <p class="text-[11px] text-default-500">Digunakan apabila ujian belum menetapkan nominal biaya pendaftaran tersendiri.</p>
+                            </div>
+                        </div>
+
+                        @if(!empty($settings['require_exam_payment']))
+                            <div class="pt-1">
+                                <a href="{{ route('staff.payments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                                    <i data-lucide="credit-card" class="size-3.5"></i>
+                                    <span>Buka Menu Pembayaran &amp; Rekening</span>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+
                     <!-- Panel Monitoring Real-Time (Reverb) & Kamera Live Video WebRTC (LiveKit SFU) -->
                     <input type="hidden" name="proctoring_settings_present" value="1">
                     <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">

@@ -92,10 +92,26 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Kode Sesi (Opsional)</label>
-                    <input type="text" name="session_code" value="{{ old('session_code') }}" placeholder="Otomatis jika kosong (cth: SES-AB12CD)" class="form-input w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Kode Sesi (Opsional)</label>
+                        <input type="text" name="session_code" value="{{ old('session_code') }}" placeholder="Otomatis jika kosong (cth: SES-AB12CD)" class="form-input w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Kuota Maksimal Peserta (Opsional)</label>
+                        <input type="number" min="1" max="5000" name="max_participants" value="{{ old('max_participants') }}" placeholder="Kosongkan untuk ikuti ruang / fleksibel" class="form-input w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary font-mono">
+                        <p class="text-[11px] text-default-400 mt-1">Bila tercapai penuh, siswa tidak dapat mendaftar lagi ke sesi ini.</p>
+                    </div>
                 </div>
+
+                <label class="flex items-center justify-between p-3 rounded-lg border border-default-200 bg-default-50/70 cursor-pointer">
+                    <div>
+                        <span class="text-xs font-bold text-default-800 block">Buka Pendaftaran Mandiri di Dashboard Siswa</span>
+                        <span class="text-[11px] text-default-500">Sesi akan tampil otomatis pada dashboard peserta untuk dipilih saat mendaftar.</span>
+                    </div>
+                    <input type="hidden" name="allow_self_registration" value="0">
+                    <input type="checkbox" name="allow_self_registration" value="1" {{ filter_var(old('allow_self_registration', '1'), FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="form-switch">
+                </label>
 
                 <div class="pt-4 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-3 border-t border-default-100">
                     <a href="{{ route('staff.sessions.index') }}" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-default-50 text-default-700 text-xs font-semibold rounded border border-default-200 shadow-2xs transition text-center">

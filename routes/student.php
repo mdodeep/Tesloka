@@ -38,6 +38,8 @@ Route::prefix('ujian')->name('student.')->group(function () {
         // Dashboard & Exams (Enforce Profile Completeness)
         Route::middleware('profile.complete')->group(function () {
             Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::post('sessions/{session}/register', [DashboardController::class, 'registerSession'])->name('sessions.register');
+            Route::delete('sessions/{session}/cancel', [DashboardController::class, 'cancelSession'])->name('sessions.cancel');
 
             // Diagnostic Ping Endpoint (FULL-FEATURE 13.3)
             Route::get('ping', fn () => response()->json(['status' => 'ok', 'time' => now()->toIso8601String()]))->name('ping');
@@ -61,6 +63,7 @@ Route::prefix('ujian')->name('student.')->group(function () {
             Route::prefix('attempts')->name('exam.')->group(function () {
                 Route::get('{attempt}', [ExamAttemptController::class, 'show'])->middleware('seb')->name('show');
                 Route::get('{attempt}/time', [ExamAttemptController::class, 'serverTime'])->name('time');
+                Route::post('{attempt}/advance-question', [ExamAttemptController::class, 'advanceQuestion'])->middleware('seb')->name('advance-question');
                 Route::post('{attempt}/save-answer', [ExamAttemptController::class, 'saveAnswer'])->middleware('seb')->name('save-answer');
                 Route::post('{attempt}/toggle-flag', [ExamAttemptController::class, 'toggleFlag'])->middleware('seb')->name('toggle-flag');
                 Route::post('{attempt}/submit', [ExamAttemptController::class, 'submit'])->middleware('seb')->name('submit');

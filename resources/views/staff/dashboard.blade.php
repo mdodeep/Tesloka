@@ -132,6 +132,33 @@
         </x-cbt.card>
     </div>
 
+    @if(!empty($paymentModuleEnabled) && !empty($paymentSummary) && auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'exam_coordinator', 'academic_operator']))
+        <x-cbt.card title="Pembayaran &amp; Rekening Ujian" subtitle="Ringkasan nominal pembayaran peserta dan antrean verifikasi transfer bank">
+            <x-slot:actions>
+                <a href="{{ route('staff.payments.index') }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold text-xs rounded-lg inline-flex items-center gap-1.5 shadow-2xs transition">
+                    <i data-lucide="credit-card" class="size-3.5"></i>
+                    <span>Kelola Pembayaran &amp; Rekening</span>
+                </a>
+            </x-slot:actions>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">Total Pembayaran Lunas</span>
+                    <strong class="text-xl font-black text-emerald-900 mt-1 block font-mono">Rp {{ number_format($paymentSummary['approved_amount'] ?? 0, 0, ',', '.') }}</strong>
+                </div>
+                <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">Menunggu Verifikasi</span>
+                    <strong class="text-xl font-black text-amber-900 mt-1 block font-mono">{{ $paymentSummary['pending_count'] ?? 0 }} Transaksi</strong>
+                    <span class="text-[11px] text-amber-800 block mt-0.5 font-mono">Rp {{ number_format($paymentSummary['pending_amount'] ?? 0, 0, ',', '.') }}</span>
+                </div>
+                <div class="p-4 rounded-xl bg-default-50 border border-default-200">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-default-600 block">Batas Waktu Bayar Sesi</span>
+                    <strong class="text-xl font-black text-default-900 mt-1 block font-mono">{{ $paymentSummary['deadline_minutes'] ?? 60 }} Menit</strong>
+                    <span class="text-[11px] text-default-500 block mt-0.5">Otomatis hapus dari sesi bila melewati batas</span>
+                </div>
+            </div>
+        </x-cbt.card>
+    @endif
+
     @if(auth('staff')->user()->hasRole('teacher'))
         <!-- Dashboard Khusus Pengajar / Guru -->
         <x-cbt.card title="Ringkasan Aktivitas Pengajar" subtitle="Statistik pembuatan bank soal, paket ujian, dan antrean koreksi esai Anda">

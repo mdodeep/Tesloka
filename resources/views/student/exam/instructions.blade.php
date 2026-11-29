@@ -52,6 +52,9 @@
                         <strong class="text-primary font-mono">{{ $participant->seat_number ?? '-' }}</strong>
                     </div>
                 </div>
+                <div class="pt-2 border-t border-default-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-default-500">Mode Navigasi Soal: <strong class="text-default-800">{{ $exam->getNavigationModeLabel() }}</strong></span>
+                </div>
                 <div class="pt-2 flex justify-end">
                     <a href="{{ route('student.exam.card', $exam) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-white border border-default-200 hover:bg-default-50 text-default-700 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
                         <i data-lucide="printer" class="size-3.5 text-default-500"></i>

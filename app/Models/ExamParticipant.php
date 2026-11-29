@@ -25,6 +25,8 @@ class ExamParticipant extends Model
         'scribe_phone',
         'scribe_pledge',
         'status',
+        'enrolled_via',
+        'payment_expires_at',
     ];
 
     protected function casts(): array
@@ -32,6 +34,7 @@ class ExamParticipant extends Model
         return [
             'time_extension_percent' => 'integer',
             'needs_scribe' => 'boolean',
+            'payment_expires_at' => 'datetime',
         ];
     }
 

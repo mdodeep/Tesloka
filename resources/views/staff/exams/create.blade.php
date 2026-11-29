@@ -289,6 +289,16 @@
                             <input type="checkbox" name="randomize_options" value="1" {{ filter_var(old('randomize_options', '1'), FILTER_VALIDATE_BOOLEAN) ? 'checked' : '' }} class="form-switch">
                         </label>
 
+                        <div class="pt-2 border-t border-default-100">
+                            <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Mode Navigasi Soal Peserta *</label>
+                            <select name="navigation_mode" class="form-select w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium">
+                                @foreach(\App\Models\Exam::NAVIGATION_MODES as $modeKey => $modeLabel)
+                                    <option value="{{ $modeKey }}" {{ old('navigation_mode', 'free') === $modeKey ? 'selected' : '' }}>{{ $modeLabel }}</option>
+                                @endforeach
+                            </select>
+                            <p class="text-[11px] text-default-400 mt-1">Atur apakah siswa bebas memilih nomor soal, wajib berurutan 1 per 1, atau melihat semua soal sekaligus.</p>
+                        </div>
+
                         <label class="flex items-center justify-between p-2.5 rounded hover:bg-default-50 transition cursor-pointer">
                             <div>
                                 <span class="text-xs font-bold text-default-800 block">Tampilkan Skor Instan</span>

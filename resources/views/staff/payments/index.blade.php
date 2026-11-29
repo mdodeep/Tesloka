@@ -8,31 +8,87 @@
 @section('content')
 <div class="space-y-6 w-full">
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <x-cbt.stat-card
-            title="Menunggu Verifikasi"
-            value="{{ $stats['pending'] }}"
-            subtitle="Perlu Dicek Admin"
-            icon="clock"
-            color="warning" />
-        <x-cbt.stat-card
-            title="Disetujui / Lunas"
-            value="{{ $stats['approved'] }}"
-            subtitle="Boleh Ikut Ujian"
+            title="Total Nominal Lunas"
+            value="Rp {{ number_format($stats['approved_amount'] ?? 0, 0, ',', '.') }}"
+            subtitle="{{ $stats['approved'] }} transaksi disetujui"
             icon="check-circle-2"
             color="success" />
         <x-cbt.stat-card
-            title="Ditolak"
-            value="{{ $stats['rejected'] }}"
-            subtitle="Wajib Unggah Ulang"
+            title="Nominal Menunggu Cek"
+            value="Rp {{ number_format($stats['pending_amount'] ?? 0, 0, ',', '.') }}"
+            subtitle="{{ $stats['pending'] }} menunggu verifikasi"
+            icon="clock"
+            color="warning" />
+        <x-cbt.stat-card
+            title="Total Nominal Ditolak"
+            value="Rp {{ number_format($stats['rejected_amount'] ?? 0, 0, ',', '.') }}"
+            subtitle="{{ $stats['rejected'] }} wajib unggah ulang"
             icon="x-circle"
             color="danger" />
         <x-cbt.stat-card
             title="Rekening Bank Aktif"
             value="{{ $stats['active_banks'] }}"
-            subtitle="Tujuan Transfer"
+            subtitle="Total Masuk: Rp {{ number_format($stats['total_amount'] ?? 0, 0, ',', '.') }}"
             icon="landmark"
             color="primary" />
+    </div>
+
+    <!-- Kebijakan Pembayaran & Grafik Total Pembayaran per Tahun Ajaran -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <x-cbt.card title="Kebijakan Pembayaran Ujian">
+            <form action="{{ route('staff.payments.policy.update') }}" method="POST" class="space-y-4">
+                @csrf
+                <label class="flex items-start justify-between gap-3 p-3 rounded-lg bg-default-50 border border-default-200 cursor-pointer">
+                    <div>
+                        <span class="text-xs font-bold text-default-800 block">Wajibkan Pembayaran Ujian</span>
+                        <span class="text-[11px] text-default-500">Peserta wajib bayar &amp; terverifikasi sebelum mengikuti ujian.</span>
+                    </div>
+                    <input type="hidden" name="require_exam_payment" value="0">
+                    <input type="checkbox" name="require_exam_payment" value="1" {{ !empty($paymentPolicy['require_exam_payment']) ? 'checked' : '' }} class="form-switch mt-0.5 shrink-0">
+                </label>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Batas Waktu Bayar (Menit) *</label>
+                        <input type="number" min="5" max="10080" name="payment_deadline_minutes" value="{{ old('payment_deadline_minutes', $paymentPolicy['deadline_minutes'] ?? 60) }}" class="form-input w-full h-9 text-xs font-mono rounded-lg border-default-200" required>
+                        <p class="text-[10px] text-default-400 mt-1">Default 60 menit (1 jam). Jika lewat tidak bayar, peserta dihapus dari sesi.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Biaya Default Ujian (Rp) *</label>
+                        <input type="number" min="0" step="1000" name="payment_default_fee" value="{{ old('payment_default_fee', $paymentPolicy['default_fee'] ?? 50000) }}" class="form-input w-full h-9 text-xs font-mono rounded-lg border-default-200" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-sm w-full h-9 bg-primary hover:bg-primary-hover text-white font-semibold text-xs rounded-lg cursor-pointer">
+                    Simpan Kebijakan Pembayaran
+                </button>
+            </form>
+        </x-cbt.card>
+
+        <div class="xl:col-span-2">
+            <x-cbt.card title="Grafik Total Pembayaran" subtitle="Rekap nominal pembayaran lunas vs menunggu verifikasi berdasarkan Tahun Ajaran">
+                <x-slot:actions>
+                    <form method="GET" action="{{ route('staff.payments.index') }}" class="flex items-center gap-2">
+                        <input type="hidden" name="tab" value="{{ $activeTab }}">
+                        @if(request('status'))
+                            <input type="hidden" name="status" value="{{ request('status') }}">
+                        @endif
+                        @if(request('search'))
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                        @endif
+                        <select name="academic_year_id" onchange="this.form.submit()" aria-label="Filter Tahun Ajaran Grafik" class="form-select h-8 text-xs rounded-lg border-default-200 bg-white pr-7">
+                            <option value="">Semua Tahun Ajaran</option>
+                            @foreach($academicYears as $ay)
+                                <option value="{{ $ay->id }}" @selected((int) $selectedAcademicYearId === (int) $ay->id)>{{ $ay->name }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                </x-slot:actions>
+                <div id="paymentsRevenueChart" class="w-full min-h-[240px]"></div>
+            </x-cbt.card>
+        </div>
     </div>
 
     <div class="border-b border-default-200 overflow-x-auto scrollbar-none -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
@@ -158,6 +214,9 @@
         <x-cbt.card>
             <form method="GET" action="{{ route('staff.payments.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                 <input type="hidden" name="tab" value="verifications">
+                @if($selectedAcademicYearId)
+                    <input type="hidden" name="academic_year_id" value="{{ $selectedAcademicYearId }}">
+                @endif
                 <div>
                     <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Status Verifikasi</label>
                     <select name="status" class="form-select w-full h-9 text-xs rounded-lg border-default-200">
@@ -395,5 +454,59 @@
         document.getElementById('edit_notes').value = notes;
         document.getElementById('editBankModal').classList.remove('hidden');
     }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const chartEl = document.getElementById('paymentsRevenueChart');
+        if (!chartEl || typeof ApexCharts === 'undefined') return;
+
+        const chartData = @json($chartData ?? ['categories' => [], 'approved_totals' => [], 'pending_totals' => []]);
+        if (!chartData.categories || chartData.categories.length === 0) {
+            chartEl.innerHTML = '<div class="py-16 text-center text-xs text-default-400">Belum ada data transaksi pembayaran pada tahun ajaran yang dipilih.</div>';
+            return;
+        }
+
+        const fmtRupiah = (val) => 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+
+        new ApexCharts(chartEl, {
+            chart: {
+                type: 'bar',
+                height: 255,
+                fontFamily: 'Sora, sans-serif',
+                toolbar: { show: false }
+            },
+            series: [
+                { name: 'Total Lunas', data: chartData.approved_totals },
+                { name: 'Menunggu Verifikasi', data: chartData.pending_totals }
+            ],
+            colors: ['#14bba6', '#f59e0b'],
+            plotOptions: {
+                bar: {
+                    borderRadius: 4,
+                    columnWidth: '45%'
+                }
+            },
+            dataLabels: { enabled: false },
+            xaxis: {
+                categories: chartData.categories,
+                labels: { style: { fontSize: '11px' } }
+            },
+            yaxis: {
+                labels: {
+                    style: { fontSize: '11px' },
+                    formatter: (val) => 'Rp ' + Number(val || 0).toLocaleString('id-ID')
+                }
+            },
+            tooltip: {
+                y: {
+                    formatter: fmtRupiah
+                }
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'right',
+                fontSize: '11px'
+            }
+        }).render();
+    });
 </script>
 @endsection

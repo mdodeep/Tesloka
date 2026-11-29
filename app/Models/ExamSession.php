@@ -16,6 +16,8 @@ class ExamSession extends Model
         'exam_id',
         'exam_room_id',
         'delivery_mode',
+        'max_participants',
+        'allow_self_registration',
         'name',
         'session_code',
         'start_time',
@@ -27,6 +29,8 @@ class ExamSession extends Model
     protected function casts(): array
     {
         return [
+            'max_participants' => 'integer',
+            'allow_self_registration' => 'boolean',
             'start_time' => 'datetime',
             'end_time' => 'datetime',
         ];
@@ -49,6 +53,34 @@ class ExamSession extends Model
     public function isOnline(): bool
     {
         return empty($this->exam_room_id);
+    }
+
+    /**
+     * Hitung kuota kapasitas efektif sesi ujian (override sesi atau kapasitas ruang fisik).
+     */
+    public function effectiveCapacity(): ?int
+    {
+        if ($this->max_participants !== null && (int) $this->max_participants > 0) {
+            return (int) $this->max_participants;
+        }
+
+        if (! $this->isOnline() && $this->exam_room_id) {
+            return (int) ($this->room?->capacity ?? 30);
+        }
+
+        return null;
+    }
+
+    public function isFull(?int $currentCount = null): bool
+    {
+        $capacity = $this->effectiveCapacity();
+        if ($capacity === null) {
+            return false;
+        }
+
+        $count = $currentCount ?? $this->participants()->count();
+
+        return $count >= $capacity;
     }
 
     public function getDeliveryModeLabel(): string

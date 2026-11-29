@@ -131,7 +131,7 @@
                                     <span class="menu-text">Sesi &amp; Penjadwalan</span>
                                 </a>
                             </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'exam_coordinator', 'academic_operator']))
+                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'exam_coordinator', 'academic_operator']) && app(\App\Services\PaymentPolicyService::class)->isPaymentMenuVisible())
                                 @php $pendingPaymentsCount = \App\Models\ExamPayment::where('status', 'pending')->count(); @endphp
                                 <li class="menu-item">
                                     <a href="{{ route('staff.payments.index') }}" class="menu-link {{ request()->routeIs('staff.payments.*') ? 'active !bg-primary !text-white' : '' }}">

@@ -229,6 +229,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         // Pembayaran Ujian & Rekening Bank Institusi
         Route::prefix('payments')->middleware('role:admin,super_admin,institution_admin,exam_coordinator,academic_operator')->name('payments.')->group(function () {
             Route::get('/', [ExamPaymentController::class, 'index'])->name('index');
+            Route::post('policy', [ExamPaymentController::class, 'updatePolicy'])->name('policy.update');
             Route::post('{payment}/approve', [ExamPaymentController::class, 'approve'])->name('approve');
             Route::post('{payment}/reject', [ExamPaymentController::class, 'reject'])->name('reject');
             Route::get('{payment}/proof', [ExamPaymentController::class, 'viewProof'])->name('proof');

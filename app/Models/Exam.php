@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\PaymentPolicyService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,13 @@ use Illuminate\Support\Str;
 class Exam extends Model
 {
     use HasFactory;
+
+    public const NAVIGATION_MODES = [
+        'free' => 'Bebas Pilih Nomor Soal',
+        'sequential_strict' => 'Berurutan 1 per 1 (Tidak Boleh Pilih Nomor & Tidak Kembali)',
+        'sequential_backtrack' => 'Berurutan 1 per 1 (Boleh Kembali, Tidak Lompat Maju)',
+        'all_in_one' => 'Semua Soal Tampil dalam 1 Halaman',
+    ];
 
     protected $fillable = [
         'institution_id',
@@ -42,6 +50,7 @@ class Exam extends Model
         'status',
         'randomize_questions',
         'randomize_options',
+        'navigation_mode',
         'show_result_on_finish',
         'camera_proctoring_enabled',
         'fullscreen_lock_enabled',
@@ -166,9 +175,26 @@ class Exam extends Model
         return $this->hasMany(ExamPayment::class);
     }
 
+    public function getNavigationMode(): string
+    {
+        $mode = (string) ($this->navigation_mode ?? 'free');
+
+        return array_key_exists($mode, self::NAVIGATION_MODES) ? $mode : 'free';
+    }
+
+    public function getNavigationModeLabel(): string
+    {
+        return self::NAVIGATION_MODES[$this->getNavigationMode()] ?? self::NAVIGATION_MODES['free'];
+    }
+
     public function requiresPayment(): bool
     {
-        return (bool) $this->requires_payment;
+        return app(PaymentPolicyService::class)->examRequiresPayment($this);
+    }
+
+    public function effectivePaymentAmount(): float
+    {
+        return app(PaymentPolicyService::class)->effectivePaymentAmount($this);
     }
 
     public function latestPaymentForStudent(int $studentId): ?ExamPayment

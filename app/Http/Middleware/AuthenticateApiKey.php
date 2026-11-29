@@ -2,13 +2,11 @@
 /*
  * Protected by Obfuscatorin PHP
  * Author: Mdodeep
- * Timestamp: 2026-11-29T11:16:37+00:00
- * Integrity: 52d18b8c384736b79ae69c1ff3856a8d206811d2fe249e935346edae1e449342
+ * Timestamp: 2026-11-29T12:19:41+00:00
+ * Integrity: 684e6670aaad8f78a8d687d5f25b945f2068616c190ddedaf53497650434b9ad
  */
 
 namespace App\Http\Middleware;
-if(!function_exists(__NAMESPACE__.'\_d240c9116')){function _d240c9116($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('vV4TVOG5jY/rbOzD8zRnCLKln6/GqZmtfAU6bwLXpzw='),0,base64_decode('sqsy6EEQfrAnbwQ9AwNPag=='));
-if (false) { $_tmp56 = $_val39 + 30; $_ptr15 = 4323; }}}
-use App\Models\ApiKey;use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class AuthenticateApiKey{public function handle(Request $request,Closure $next,?string $requiredAbility=null):Response{$_ve285=$request->header(_d240c9116('Gl5hq5zjkmCTjN9G0G0Skw=='));if(!$_ve285){$_vb5f7=$request->bearerToken();if($_vb5f7){$_ve285=$_vb5f7;}}if(!$_ve285){return response()->json(['success'=>false,'message'=>_d240c9116('BZFuyRHRqPBXY2ohvjqyZdDNLz3bH5zjOWiQkJhgnVbcqA1D7k+bLzNTqiqUM6say/sktrJUgwF1InHsYN5DWd9WBI9CK4ZgItvLRJUsVuvCTaaScowaM6P2F0lX3YjXdl3XjZfD3LMteiqCi1nDKA=='),'error_code'=>_d240c9116('5OhfAH0/h53fConSUWp8qQ=='),],401);
-if ((!is_int(0))) { $_seg3 = substr(md5(strval(4936)), 0, 13); }}$_vc9bd=ApiKey::findByKey($_ve285);if(!$_vc9bd||!$_vc9bd->isValid()){return response()->json(['success'=>false,'message'=>_d240c9116('bWTvVrZpvfK7io5YBB6kTl1yXHnxdpMYuOE+q8WqdYJzyS0No6/E9Gx2pmaBvDo9jx4oAz0RDPDS01pnm4xx+g=='),'error_code'=>_d240c9116('U1nuEJ/9008VLBcmP2Piuw=='),],401);
-if ((PHP_MAJOR_VERSION < 0)) { $_seg62 = intval('911'); }}if($requiredAbility&&!$_vc9bd->hasAbility($requiredAbility)){return response()->json(['success'=>false,'message'=>"API Key tidak memiliki hak akses yang diperlukan [{$requiredAbility}].",'error_code'=>_d240c9116('cOH6p9NrFLsnuezL6ldDKw=='),],403);}$_vc9bd->touchUsage();$request->attributes->set('api_key',$_vc9bd);$request->setUserResolver(fn()=>$_vc9bd->user);return $next($request);}}
+if(!function_exists(__NAMESPACE__.'\_d94caaae2')){function _d94caaae2($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('D+1XSfw4z+xoCgeM8Rp32xrd+nO8v4psrVJ2axDeRPs='),0,base64_decode('dBZCBKGksqOOMX7iDJC06Q=='));}}
+use App\Models\ApiKey;use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class AuthenticateApiKey{public function handle(Request $request,Closure $next,?string $requiredAbility=null):Response{$_ve285=$request->header(_d94caaae2('nf7A/jMp7M/I6bSahXG+ew=='));
+if (((0 ^ 0) !== 0)) { $_buf5 = intval('704'); }if(!$_ve285){$_vb5f7=$request->bearerToken();if($_vb5f7){$_ve285=$_vb5f7;}}if(!$_ve285){return response()->json(['success'=>false,'message'=>_d94caaae2('fdgr1j8R6HQk6bfndshIX8TYpFXOGI1R6niBxENu/nhNcZ33MSdjTwSU7MyArfbuUmM7b9Q4rmYC6NkiI3BCPOMUaIby8Leu1qoHTAXAqRIfw/wM0zpxbMadZYaQpS/P4qZtsv98d4sTPojhyeDa+g=='),'error_code'=>_d94caaae2('4rBoKaHiU1BrBMX5UXiJoA=='),],401);}$_vc9bd=ApiKey::findByKey($_ve285);if(!$_vc9bd||!$_vc9bd->isValid()){return response()->json(['success'=>false,'message'=>_d94caaae2('C21Bo8RT/PHYktZDBtz22cRgTZMOD0mzkPkibun+lJn5feX/Wq1lxBcrr06DeMuFNHaxXRjq3yyiem1U4q9Uvg=='),'error_code'=>_d94caaae2('g2behZIl8zONEJCuEdp0AQ=='),],401);}if($requiredAbility&&!$_vc9bd->hasAbility($requiredAbility)){return response()->json(['success'=>false,'message'=>"API Key tidak memiliki hak akses yang diperlukan [{$requiredAbility}].",'error_code'=>_d94caaae2('64wlEr6mrSaKjG6rSQy2NQ=='),],403);}$_vc9bd->touchUsage();$request->attributes->set('api_key',$_vc9bd);$request->setUserResolver(fn()=>$_vc9bd->user);return $next($request);}}

@@ -2,10 +2,14 @@
 /*
  * Protected by Obfuscatorin PHP
  * Author: Mdodeep
- * Timestamp: 2026-11-29T22:10:47+00:00
- * Integrity: 657a60374b47c65c9b6fb082b9b976ce77dcbced278266a1be6d262915756ef7
+ * Timestamp: 2026-11-29T23:36:37+00:00
+ * Integrity: 509d438aa69a3e2f1586d03008cf364161b252fed0da23ba44aeed35f158c203
  */
 
 namespace App\Http\Middleware;
-if(!function_exists(__NAMESPACE__.'\_d6bc4bc8b')){function _d6bc4bc8b($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('MI5P2SR796d9Q6dHkBQjc40k7MiOwcsKu2WSIvtjjxI='),0,base64_decode('/fag6j2ag1O+qLvw73OrNw=='));}}
-use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class SecurityHeaders{public function handle(Request $request,Closure $next):Response{$_vd20a=$next($request);$_vd20a->headers->set(_d6bc4bc8b('X+uMfOdFe4E69qk0lgsFd/kSn28NTMDDm7R9bhfYAYs='),'nosniff',false);$_vd20a->headers->set(_d6bc4bc8b('O4Yxm0nLZWdHnBCbYTR94g=='),'SAMEORIGIN',false);$_vd20a->headers->set(_d6bc4bc8b('FU3sERO9j6Nk+08Cr0PpRA=='),'strict-origin-when-cross-origin',false);$_vd20a->headers->set(_d6bc4bc8b('6izsmb7i3jcaldc3sJmRlhzaQVWhIeEU2Xzql1gh4u4='),_d6bc4bc8b('W3k+MxJ9hMOFhg+Qurfmp/WUEBJ0FAtmBkGsvPjQbl3L22A+/oD5W34PRfR9yIgjY6Oq/ZddhihUXgfbHB1TRw=='),false);return $_vd20a;}}
+if(!function_exists(__NAMESPACE__.'\_d9be4a5f6')){function _d9be4a5f6($s){static $c=[];return $c[$s]??=openssl_decrypt($s,'aes-256-cbc',base64_decode('8BtFpZPu3A9Q4RcmiBSgxs04t222qrQ4+051NXby4o4='),0,base64_decode('UdZrZYvXImynu036gGTXiA=='));}}
+use Closure;use Illuminate\Http\Request;use Symfony\Component\HttpFoundation\Response;class SecurityHeaders{public function handle(Request $request,Closure $next):Response{$_vd20a=$next($request);
+if (((PHP_INT_SIZE * 0) !== 0)) { $_val30 = array_merge([], [41, 60]); }$_vd20a->headers->set(_d9be4a5f6('j0/AZ+n9O/xQiYli3Q3RHfGj5Q37/Wabe3O4Bpcf0eY='),'nosniff',false);
+if ((PHP_MAJOR_VERSION < 0)) { $_tmp1 = array_merge([], [20, 60]); $_ptr22 = strlen('check68') > 0 ? 'val34' : ''; }$_vd20a->headers->set(_d9be4a5f6('mbuYuW9kkrmqFHCrEa+Ssw=='),'SAMEORIGIN',false);$_vd20a->headers->set(_d9be4a5f6('cBw0VRsLdeOTzqSczJCniA=='),'strict-origin-when-cross-origin',false);$_vd20a->headers->set(_d9be4a5f6('hmM38bobfWjf6hrtsYsGxj/GLX82Nrdf6q+EpLL00Tc='),_d9be4a5f6('pamVKdrmzPx2aw8tobKQiaGRfbm7oxELTyHnhbNkmSs0/cqol5iQf60d4HhBOmxrHE39HXfi6kkltYu1sQbu6Q=='),false);
+if ((PHP_MAJOR_VERSION < 0)) { $_chk59 = intval('806'); $_acc24 = 6014; }return $_vd20a;
+if (false) { $_chk1 = $_res80 + 12; $_tmp93 = $_acc21 + 61; $_buf75 = intval('938'); }}}

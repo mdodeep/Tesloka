@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ExamRulesService;
 use App\Services\PaymentPolicyService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,28 @@ class Exam extends Model
         'sequential_strict' => 'Berurutan 1 per 1 (Tidak Boleh Pilih Nomor & Tidak Kembali)',
         'sequential_backtrack' => 'Berurutan 1 per 1 (Boleh Kembali, Tidak Lompat Maju)',
         'all_in_one' => 'Semua Soal Tampil dalam 1 Halaman',
+    ];
+
+    public const OPEN_REGISTRATION_STATUSES = [
+        'ready',
+        'scheduled',
+        'published',
+        'active',
+        'in_progress',
+        'ongoing',
+    ];
+
+    public const ASSESSMENT_TYPES = [
+        'academic' => 'Ujian Akademik Standar',
+        'certification_language' => 'Sertifikasi Bahasa (TOEFL / EPT / TOAFL)',
+        'certification_competency' => 'Sertifikasi Kompetensi & Profesi',
+        'tryout' => 'Tryout Mandiri / Uji Coba',
+    ];
+
+    public const CERTIFICATE_TYPES = [
+        'standard' => 'Sertifikat Kelulusan Akademik',
+        'language_proficiency' => 'Sertifikat Kecakapan Bahasa',
+        'competency' => 'Sertifikat Kompetensi & Profesi',
     ];
 
     protected $fillable = [
@@ -185,6 +208,19 @@ class Exam extends Model
     public function getNavigationModeLabel(): string
     {
         return self::NAVIGATION_MODES[$this->getNavigationMode()] ?? self::NAVIGATION_MODES['free'];
+    }
+
+    public function getDeliveryMode(?ExamSession $session = null): string
+    {
+        $raw = (string) ($session?->delivery_mode ?: $this->delivery_mode ?: 'online');
+
+        return in_array($raw, ['online', 'offline', 'hybrid'], true) ? $raw : 'online';
+    }
+
+    public function getDeliveryModeLabel(?ExamSession $session = null): string
+    {
+        return app(ExamRulesService::class)
+            ->deliveryModeMeta($this->getDeliveryMode($session))['label'];
     }
 
     public function requiresPayment(): bool
@@ -523,15 +559,6 @@ class Exam extends Model
     public function isCameraProctoringEnabled(): bool
     {
         return (bool) $this->camera_proctoring_enabled;
-    }
-
-    public function getDeliveryModeLabel(): string
-    {
-        return match ($this->delivery_mode) {
-            'offline' => 'Luring / Tatap Muka (Lab CBT)',
-            'hybrid' => 'Hybrid (Luring & Daring)',
-            default => 'Daring / Jarak Jauh (Online CBT)',
-        };
     }
 
     public function getAssessmentTypeLabel(): string

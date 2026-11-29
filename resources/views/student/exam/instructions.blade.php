@@ -23,15 +23,30 @@
         </x-cbt.alert>
     @endif
 
+    @php
+        $rulesService = app(\App\Services\ExamRulesService::class);
+        $docService = app(\App\Services\DocumentConfigService::class);
+        $deliveryMode = $exam->getDeliveryMode($participant->session);
+        $deliveryMeta = $rulesService->deliveryModeMeta($deliveryMode);
+        $cardTpl = $docService->getExamCardTemplate($exam->assessment_type ?? 'academic');
+        $examRules = $rulesService->rulesForExam($exam, $participant->session, $cardTpl['custom_rules'] ?? null);
+        $mustUseSeb = (bool) $exam->seb_required || $deliveryMode === 'offline';
+    @endphp
+
     <x-cbt.card title="Konfirmasi & Petunjuk Pelaksanaan Ujian">
         <div class="space-y-6">
             <!-- Informasi Ujian -->
             <div class="p-4 bg-default-50 border border-default-200 rounded space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="px-2.5 py-0.5 bg-primary-100 text-primary-800 text-xs font-bold rounded uppercase">
-                        {{ $exam->exam_type }}
-                    </span>
-                    <span class="text-xs text-default-500 font-mono">Kode: {{ $exam->code }}</span>
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2.5 py-0.5 bg-primary-100 text-primary-800 text-xs font-bold rounded uppercase">
+                            {{ $exam->exam_type }}
+                        </span>
+                        <x-cbt.badge color="{{ $deliveryMeta['badge_color'] }}">
+                            {{ $deliveryMeta['label'] }}
+                        </x-cbt.badge>
+                    </div>
+                    <span class="text-xs text-default-500 font-mono">Mode: {{ $exam->getNavigationModeLabel() }}</span>
                 </div>
                 <h2 class="text-xl font-bold text-default-900">{{ $exam->title }}</h2>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-2 border-t border-default-200 text-default-700">
@@ -45,15 +60,12 @@
                     </div>
                     <div>
                         <span class="text-default-400 block">Ruang Pelaksanaan:</span>
-                        <strong>{{ $participant->session->room->name ?? '-' }}</strong>
+                        <strong>{{ $participant->session->room->name ?? ($deliveryMode === 'online' ? 'Daring (Online)' : '-') }}</strong>
                     </div>
                     <div>
                         <span class="text-default-400 block">Nomor Kursi:</span>
                         <strong class="text-primary font-mono">{{ $participant->seat_number ?? '-' }}</strong>
                     </div>
-                </div>
-                <div class="pt-2 border-t border-default-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="text-default-500">Mode Navigasi Soal: <strong class="text-default-800">{{ $exam->getNavigationModeLabel() }}</strong></span>
                 </div>
                 <div class="pt-2 flex justify-end">
                     <a href="{{ route('student.exam.card', $exam) }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-white border border-default-200 hover:bg-default-50 text-default-700 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
@@ -155,35 +167,42 @@
                 @endif
             </div>
 
-            @if($exam->seb_required)
+            @if($mustUseSeb)
                 <div class="p-4 bg-amber-50 border border-amber-200 rounded flex items-center justify-between gap-4 flex-wrap">
                     <div class="flex items-center gap-3">
                         <div class="size-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                             <i data-lucide="lock" class="size-5"></i>
                         </div>
                         <div>
-                            <span class="text-xs font-bold text-amber-900 uppercase">Ujian Ini Mewajibkan Safe Exam Browser</span>
-                            <p class="text-xs text-amber-700">Buka ujian ini menggunakan aplikasi Safe Exam Browser resmi.</p>
+                            <span class="text-xs font-bold text-amber-900 uppercase">
+                                {{ $deliveryMode === 'offline' ? 'Ujian Tatap Muka Wajib Safe Exam Browser (SEB)' : 'Ujian Ini Mewajibkan Safe Exam Browser' }}
+                            </span>
+                            <p class="text-xs text-amber-700">
+                                {{ $deliveryMode === 'offline' ? 'Pelaksanaan ujian luring/hadir di ruang ujian wajib menggunakan Safe Exam Browser yang telah disediakan. Pastikan hadir maksimal 15 menit sebelum sesi dimulai.' : 'Buka ujian ini menggunakan aplikasi Safe Exam Browser resmi.' }}
+                            </p>
                         </div>
                     </div>
-                    <a href="{{ route('student.exam.seb-config', $exam) }}" class="btn btn-sm bg-amber-600 hover:bg-amber-700 text-white font-semibold inline-flex items-center gap-1.5 shadow-xs">
-                        <i data-lucide="download" class="size-4"></i>
-                        <span>Unduh File .seb</span>
-                    </a>
+                    @if($mustUseSeb)
+                        <a href="{{ route('student.exam.seb-config', $exam) }}" class="btn btn-sm bg-amber-600 hover:bg-amber-700 text-white font-semibold inline-flex items-center gap-1.5 shadow-xs">
+                            <i data-lucide="download" class="size-4"></i>
+                            <span>Unduh File .seb</span>
+                        </a>
+                    @endif
                 </div>
             @endif
 
-            <!-- Tata Tertib & Ketentuan CBT -->
+            <!-- Tata Tertib & Ketentuan CBT Sesuai Mode Pelaksanaan -->
             <div class="space-y-3">
-                <h3 class="text-sm font-bold text-default-800 uppercase tracking-wide flex items-center gap-2">
-                    <i data-lucide="clipboard-list" class="size-4.5 text-primary"></i>
-                    <span>Tata Tertib & Ketentuan Pengerjaan:</span>
-                </h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-default-800 uppercase tracking-wide flex items-center gap-2">
+                        <i data-lucide="clipboard-list" class="size-4.5 text-primary"></i>
+                        <span>Tata Tertib &amp; Ketentuan Pengerjaan ({{ $deliveryMeta['short_label'] }}):</span>
+                    </h3>
+                </div>
                 <ul class="text-xs text-default-600 space-y-2 list-disc list-inside bg-white p-4 border border-default-200 rounded leading-relaxed">
-                    <li><strong>Waktu Server:</strong> Hitung mundur pengerjaan menggunakan jam server resmi {{ $branding['system_label'] ?? 'Ujian' }}. Menutup browser atau memuat ulang halaman tidak menghentikan maupun menambah durasi timer.</li>
-                    <li><strong>Penyimpanan Jawaban:</strong> Jawaban yang Anda pilih disimpan secara otomatis dan instan (*real-time autosave*) ke basis data server.</li>
-                    <li><strong>Integritas Layar Penuh:</strong> Anda diharapkan tetap berada pada jendela ujian. Tindakan berpindah tab, membuka aplikasi lain, atau keluar dari layar penuh akan dicatat ke dalam log insiden sistem.</li>
-                    <li><strong>Pengumpulan Ujian:</strong> Klik tombol <strong>Selesai Ujian</strong> jika telah memeriksa seluruh jawaban Anda. Sistem akan menerbitkan <strong>Bukti Tanda Terima Digital</strong> sah sebagai konfirmasi akhir.</li>
+                    @foreach($examRules as $ruleItem)
+                        <li><strong>{{ $ruleItem['title'] }}:</strong> {{ $ruleItem['body'] }}</li>
+                    @endforeach
                 </ul>
             </div>
 

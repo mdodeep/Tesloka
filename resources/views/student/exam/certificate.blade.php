@@ -34,34 +34,13 @@
         $isExpired = $attempt->isCertificateExpired();
         $issuanceCity = trim((string) ($doc['city'] ?? ''));
 
-        // Konfigurasi Desain & Palet Warna sesuai Tipe Sertifikat
-        $certPrimaryColor = \App\Models\SystemSetting::get('branding.cert_primary_color', '#14213d');
-        $certAccentColor = \App\Models\SystemSetting::get('branding.cert_accent_color', '#c59b27');
-        $certTitle = \App\Models\SystemSetting::get('branding.cert_title', 'SERTIFIKAT KELULUSAN');
-        $certSubtitle = \App\Models\SystemSetting::get('branding.cert_subtitle', 'CERTIFICATE OF ACHIEVEMENT');
-
-        if ($certType === 'language_proficiency') {
-            $certPrimaryColor = '#0f3d3e';
-            $certAccentColor = '#0f9b8e';
-            $certTitle = 'SERTIFIKAT KECAKAPAN BAHASA';
-            $certSubtitle = 'CERTIFICATE OF LANGUAGE PROFICIENCY';
-        } elseif ($certType === 'competency') {
-            $certPrimaryColor = '#1e293b';
-            $certAccentColor = '#2e33ff';
-            $certTitle = 'SERTIFIKAT KOMPETENSI & PROFESI';
-            $certSubtitle = 'PROFESSIONAL COMPETENCY CREDENTIAL';
-        }
-
-        // Template Narasi Pernyataan Kelulusan Sertifikat
-        $defaultNarration = match ($certType) {
-            'language_proficiency' => 'Telah mengikuti dan menyelesaikan evaluasi uji kecakapan bahasa pada program {{mata pelajaran}} ({{nama ujian}}) yang diselenggarakan oleh {{nama institusi}} pada tanggal '.$examTakenAt->translatedFormat('d F Y').' dengan perolehan capaian sebagai berikut:',
-            'competency' => 'Telah memenuhi standar asesmen uji kompetensi keahlian pada bidang {{mata pelajaran}} melalui ujian {{nama ujian}} yang diselenggarakan oleh {{nama institusi}} pada tanggal '.$examTakenAt->translatedFormat('d F Y').' dengan hasil kualifikasi:',
-            default => 'Atas keberhasilan menuntaskan seluruh rangkaian evaluasi terstandar pada mata pelajaran {{mata pelajaran}} dalam ujian "{{nama ujian}}" yang diselenggarakan oleh '.$instName.' pada tanggal '.$examTakenAt->translatedFormat('d F Y').' dengan capaian:',
-        };
-        $rawStatementTemplate = \App\Models\SystemSetting::get('branding.cert_statement_template');
-        if ($certType !== 'standard' || trim((string) $rawStatementTemplate) === '') {
-            $rawStatementTemplate = $defaultNarration;
-        }
+        // Konfigurasi Desain, Palet Warna & Redaksi yang Dapat Dikustomisasi untuk Seluruh Tipe Sertifikat
+        $certTpl = $docService->getCertificateTemplate((string) $certType);
+        $certPrimaryColor = $certTpl['primary_color'];
+        $certAccentColor = $certTpl['accent_color'];
+        $certTitle = $certTpl['title'];
+        $certSubtitle = $certTpl['subtitle'];
+        $rawStatementTemplate = $certTpl['statement_template'];
 
         $subjectName = $attempt->exam->subject->name ?? 'Evaluasi Ujian';
         $examTitle = $attempt->exam->title ?? 'Ujian';
@@ -69,6 +48,7 @@
         $studentId = $attempt->student->identity_number ?? ($attempt->student->username ?? '-');
         $gradeSummary = ($letterGrade ?? '') . ' (' . ($gradePredicate ?? '') . ')';
         $issuedDateFormatted = $issuedAt->translatedFormat('d F Y');
+        $examTakenDateFormatted = $examTakenAt->translatedFormat('d F Y');
 
         $statementReplacements = [
             '{{mata pelajaran}}' => '<strong>' . e($subjectName) . '</strong>',
@@ -117,6 +97,14 @@
             '{{predikat}}' => '<strong>' . e($gradeSummary) . '</strong>',
             '[predikat]' => '<strong>' . e($gradeSummary) . '</strong>',
             '{predikat}' => '<strong>' . e($gradeSummary) . '</strong>',
+
+            '{{cefr}}' => '<strong>' . e($cefrLevel) . '</strong>',
+            '[cefr]' => '<strong>' . e($cefrLevel) . '</strong>',
+            '{cefr}' => '<strong>' . e($cefrLevel) . '</strong>',
+
+            '{{tanggal ujian}}' => '<strong>' . e($examTakenDateFormatted) . '</strong>',
+            '{{tanggal_ujian}}' => '<strong>' . e($examTakenDateFormatted) . '</strong>',
+            '[tanggal ujian]' => '<strong>' . e($examTakenDateFormatted) . '</strong>',
 
             '{{tanggal}}' => '<strong>' . e($issuedDateFormatted) . '</strong>',
             '[tanggal]' => '<strong>' . e($issuedDateFormatted) . '</strong>',

@@ -7,39 +7,67 @@
 
 @section('content')
 <div class="space-y-6 w-full">
-    <!-- Navigation Tabs Bar -->
-    <div class="border-b border-default-200 overflow-x-auto scrollbar-none -mx-3.5 px-3.5 sm:mx-0 sm:px-0">
-        <nav class="flex space-x-2 sm:space-x-4 min-w-max pb-0.5" aria-label="Tabs" id="settingsTabs">
-            <!-- Tab 1: Profil Institusi -->
-            <button type="button" onclick="switchSettingsTab('profile')" id="tab-btn-profile" class="tab-btn py-3 px-3.5 text-xs font-semibold border-b-2 border-primary text-primary transition flex items-center gap-2 cursor-pointer shrink-0">
+    <!-- Category Cards Navigation Grid -->
+    <div role="tablist" aria-label="Kategori Pengaturan" id="settingsTabs" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+        <button type="button" role="tab" aria-selected="true" onclick="switchSettingsTab('profile')" id="tab-btn-profile" class="tab-btn group text-left p-3 rounded-xl border border-primary bg-primary/[0.06] ring-1 ring-primary/20 shadow-2xs transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-primary text-white flex items-center justify-center shrink-0 transition">
                 <i data-lucide="building" class="size-4"></i>
-                <span>1. Profil Institusi</span>
-            </button>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-primary leading-tight">1. Profil Institusi</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">Identitas &amp; alamat resmi</span>
+            </span>
+        </button>
 
-            <!-- Tab 2: Branding & Visual -->
-            <button type="button" onclick="switchSettingsTab('branding')" id="tab-btn-branding" class="tab-btn py-3 px-3.5 text-xs font-semibold border-b-2 border-transparent text-default-500 hover:text-default-700 transition flex items-center gap-2 cursor-pointer shrink-0">
+        <button type="button" role="tab" aria-selected="false" onclick="switchSettingsTab('branding')" id="tab-btn-branding" class="tab-btn group text-left p-3 rounded-xl border border-default-200 bg-white hover:border-primary/40 hover:bg-default-50/70 transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-default-100 text-default-600 flex items-center justify-center shrink-0 transition">
                 <i data-lucide="palette" class="size-4"></i>
-                <span>2. Branding &amp; Visual</span>
-            </button>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-default-800 leading-tight">2. Branding &amp; Visual</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">Warna, logo &amp; halaman masuk</span>
+            </span>
+        </button>
 
-            <!-- Tab 3: Blangko & Sertifikat -->
-            <button type="button" onclick="switchSettingsTab('certificate')" id="tab-btn-certificate" class="tab-btn py-3 px-3.5 text-xs font-semibold border-b-2 border-transparent text-default-500 hover:text-default-700 transition flex items-center gap-2 cursor-pointer shrink-0">
+        <button type="button" role="tab" aria-selected="false" onclick="switchSettingsTab('certificate')" id="tab-btn-certificate" class="tab-btn group text-left p-3 rounded-xl border border-default-200 bg-white hover:border-primary/40 hover:bg-default-50/70 transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-default-100 text-default-600 flex items-center justify-center shrink-0 transition">
                 <i data-lucide="award" class="size-4"></i>
-                <span>3. Blangko &amp; Sertifikat</span>
-            </button>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-default-800 leading-tight">3. Sertifikat &amp; Blangko</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">3 tipe sertifikat, TTD &amp; kop</span>
+            </span>
+        </button>
 
-            <!-- Tab 4: Sistem & Parameter -->
-            <button type="button" onclick="switchSettingsTab('system')" id="tab-btn-system" class="tab-btn py-3 px-3.5 text-xs font-semibold border-b-2 border-transparent text-default-500 hover:text-default-700 transition flex items-center gap-2 cursor-pointer shrink-0">
+        <button type="button" role="tab" aria-selected="false" onclick="switchSettingsTab('exam_card')" id="tab-btn-exam_card" class="tab-btn group text-left p-3 rounded-xl border border-default-200 bg-white hover:border-primary/40 hover:bg-default-50/70 transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-default-100 text-default-600 flex items-center justify-center shrink-0 transition">
+                <i data-lucide="id-card" class="size-4"></i>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-default-800 leading-tight">4. Kartu Ujian &amp; Surat</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">4 desain kartu &amp; nomor surat</span>
+            </span>
+        </button>
+
+        <button type="button" role="tab" aria-selected="false" onclick="switchSettingsTab('system')" id="tab-btn-system" class="tab-btn group text-left p-3 rounded-xl border border-default-200 bg-white hover:border-primary/40 hover:bg-default-50/70 transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-default-100 text-default-600 flex items-center justify-center shrink-0 transition">
                 <i data-lucide="sliders" class="size-4"></i>
-                <span>4. Sistem &amp; Lokalisasi</span>
-            </button>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-default-800 leading-tight">5. Sistem &amp; Pendaftaran</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">Engine, bayar &amp; SPMB</span>
+            </span>
+        </button>
 
-            <!-- Tab 5: Pemeliharaan & Alat Sistem -->
-            <button type="button" onclick="switchSettingsTab('tools')" id="tab-btn-tools" class="tab-btn py-3 px-3.5 text-xs font-semibold border-b-2 border-transparent text-default-500 hover:text-default-700 transition flex items-center gap-2 cursor-pointer shrink-0">
+        <button type="button" role="tab" aria-selected="false" onclick="switchSettingsTab('tools')" id="tab-btn-tools" class="tab-btn group text-left p-3 rounded-xl border border-default-200 bg-white hover:border-primary/40 hover:bg-default-50/70 transition cursor-pointer flex items-start gap-2.5">
+            <span class="tab-btn-icon size-8 rounded-lg bg-default-100 text-default-600 flex items-center justify-center shrink-0 transition">
                 <i data-lucide="wrench" class="size-4"></i>
-                <span>5. Pemeliharaan &amp; Alat Sistem</span>
-            </button>
-        </nav>
+            </span>
+            <span class="min-w-0">
+                <span class="tab-btn-title block text-xs font-bold text-default-800 leading-tight">6. Pemeliharaan &amp; Alat</span>
+                <span class="block text-[11px] text-default-500 mt-0.5 truncate">Diagnostik, cache &amp; backup</span>
+            </span>
+        </button>
     </div>
 
     <!-- Form Pengaturan Umum & Branding (Tabs 1-4) -->
@@ -314,7 +342,7 @@
             </x-cbt.card>
 
             <!-- Sub 4: Opsi White-Labeling (Supporter License) -->
-            <x-cbt.card title="Opsi White-Labeling &amp; Watermark Komunitas" subtitle="Pengaturan visibilitas label ekosistem TESLOKA pada footer portal ujian dan portal staf.">
+            <x-cbt.card title="Opsi White-Labeling & Watermark Komunitas" subtitle="Pengaturan visibilitas label ekosistem TESLOKA pada footer portal ujian dan portal staf.">
                 @php
                     $isSupporter = app(\App\Services\LicenseService::class)->isSupporter();
                 @endphp
@@ -373,90 +401,140 @@
                         </a>
                     </div>
 
-                    <!-- Preset Palet Warna Sertifikat -->
+                    @php
+                        $certSubtabMeta = [
+                            'standard' => [
+                                'label' => '1. Kelulusan Akademik',
+                                'desc' => 'Sertifikat kelulusan reguler, ujian akhir, dan sumatif akademik.',
+                                'prefix' => 'cert',
+                                'field_prefix' => 'cert_',
+                                'primary' => old('cert_primary_color', $settings['cert_templates']['standard']['primary_color'] ?? $settings['cert_primary_color']),
+                                'accent' => old('cert_accent_color', $settings['cert_templates']['standard']['accent_color'] ?? $settings['cert_accent_color']),
+                                'title' => old('cert_title', $settings['cert_templates']['standard']['title'] ?? $settings['cert_title']),
+                                'subtitle' => old('cert_subtitle', $settings['cert_templates']['standard']['subtitle'] ?? $settings['cert_subtitle']),
+                                'statement' => old('cert_statement_template', $settings['cert_templates']['standard']['statement_template'] ?? $settings['cert_statement_template']),
+                            ],
+                            'language_proficiency' => [
+                                'label' => '2. Kecakapan Bahasa',
+                                'desc' => 'Sertifikat uji kemahiran bahasa (TOEFL / EPT / TOAFL) lengkap dengan skor & CEFR.',
+                                'prefix' => 'cert_lang',
+                                'field_prefix' => 'cert_lang_',
+                                'primary' => old('cert_lang_primary_color', $settings['cert_templates']['language_proficiency']['primary_color'] ?? '#0f3d3e'),
+                                'accent' => old('cert_lang_accent_color', $settings['cert_templates']['language_proficiency']['accent_color'] ?? '#0f9b8e'),
+                                'title' => old('cert_lang_title', $settings['cert_templates']['language_proficiency']['title'] ?? 'SERTIFIKAT KECAKAPAN BAHASA'),
+                                'subtitle' => old('cert_lang_subtitle', $settings['cert_templates']['language_proficiency']['subtitle'] ?? 'CERTIFICATE OF LANGUAGE PROFICIENCY'),
+                                'statement' => old('cert_lang_statement_template', $settings['cert_templates']['language_proficiency']['statement_template'] ?? ''),
+                            ],
+                            'competency' => [
+                                'label' => '3. Kompetensi & Profesi',
+                                'desc' => 'Sertifikat uji kompetensi keahlian, kejuruan, dan sertifikasi profesi.',
+                                'prefix' => 'cert_comp',
+                                'field_prefix' => 'cert_comp_',
+                                'primary' => old('cert_comp_primary_color', $settings['cert_templates']['competency']['primary_color'] ?? '#1e293b'),
+                                'accent' => old('cert_comp_accent_color', $settings['cert_templates']['competency']['accent_color'] ?? '#2e33ff'),
+                                'title' => old('cert_comp_title', $settings['cert_templates']['competency']['title'] ?? 'SERTIFIKAT KOMPETENSI & PROFESI'),
+                                'subtitle' => old('cert_comp_subtitle', $settings['cert_templates']['competency']['subtitle'] ?? 'PROFESSIONAL COMPETENCY CREDENTIAL'),
+                                'statement' => old('cert_comp_statement_template', $settings['cert_templates']['competency']['statement_template'] ?? ''),
+                            ],
+                        ];
+                    @endphp
+
+                    <!-- Sub-tabs Pilih Jenis Sertifikat -->
                     <div>
-                        <label class="block text-xs font-semibold text-default-800 uppercase tracking-wider mb-2">Preset Skema Warna Siap Pakai</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                            <button type="button" onclick="setCertColors('#14213d', '#c59b27')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 hover:border-primary hover:bg-primary-50/30 transition text-left">
-                                <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #14213d 50%, #c59b27 50%);"></span>
-                                <span class="text-xs font-medium text-default-700">Royal Navy &amp; Gold</span>
-                            </button>
-                            <button type="button" onclick="setCertColors('#064e3b', '#d97706')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 hover:border-primary hover:bg-primary-50/30 transition text-left">
-                                <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #064e3b 50%, #d97706 50%);"></span>
-                                <span class="text-xs font-medium text-default-700">Emerald &amp; Gold</span>
-                            </button>
-                            <button type="button" onclick="setCertColors('#4c0519', '#eab308')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 hover:border-primary hover:bg-primary-50/30 transition text-left">
-                                <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #4c0519 50%, #eab308 50%);"></span>
-                                <span class="text-xs font-medium text-default-700">Burgundy Prestige</span>
-                            </button>
-                            <button type="button" onclick="setCertColors('#1e3a8a', '#38bdf8')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 hover:border-primary hover:bg-primary-50/30 transition text-left">
-                                <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #1e3a8a 50%, #38bdf8 50%);"></span>
-                                <span class="text-xs font-medium text-default-700">Sapphire Modern</span>
-                            </button>
-                            <button type="button" onclick="setCertColors('#18181b', '#a1a1aa')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 hover:border-primary hover:bg-primary-50/30 transition text-left">
-                                <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #18181b 50%, #a1a1aa 50%);"></span>
-                                <span class="text-xs font-medium text-default-700">Charcoal Elite</span>
-                            </button>
+                        <label class="block text-xs font-semibold text-default-800 uppercase tracking-wider mb-2">Pilih Jenis Sertifikat yang Dikustomisasi</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="tablist" aria-label="Tipe Sertifikat Resmi">
+                            @foreach($certSubtabMeta as $cKey => $cMeta)
+                                <button type="button" role="tab" onclick="switchCertTypeSubtab('{{ $cKey }}')" id="cert-subtab-btn-{{ $cKey }}" class="cert-subtab-btn text-left p-3 rounded-xl border transition cursor-pointer {{ $cKey === 'standard' ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/20' : 'border-default-200 bg-white hover:border-primary/40' }}">
+                                    <span class="block text-xs font-bold {{ $cKey === 'standard' ? 'text-primary' : 'text-default-800' }}">{{ $cMeta['label'] }}</span>
+                                    <span class="block text-[11px] text-default-500 mt-0.5 line-clamp-2">{{ $cMeta['desc'] }}</span>
+                                </button>
+                            @endforeach
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-1">
-                        <div class="space-y-1.5 min-w-0">
-                            <label for="cert_primary_color" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Utama Bingkai &amp; Judul (Hex) *</label>
-                            <div class="flex items-center gap-2">
-                                <input type="color" id="cert_primary_color_picker" value="{{ old('cert_primary_color', $settings['cert_primary_color']) }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('cert_primary_color').value = this.value">
-                                <input type="text" id="cert_primary_color" name="cert_primary_color" value="{{ old('cert_primary_color', $settings['cert_primary_color']) }}" required class="form-input flex-1 font-mono uppercase" oninput="document.getElementById('cert_primary_color_picker').value = this.value">
+                    @foreach($certSubtabMeta as $cKey => $cMeta)
+                        @php
+                            $pColId = $cMeta['field_prefix'] . 'primary_color';
+                            $aColId = $cMeta['field_prefix'] . 'accent_color';
+                            $tId = $cMeta['field_prefix'] . 'title';
+                            $stId = $cMeta['field_prefix'] . 'subtitle';
+                            $stmtId = $cMeta['field_prefix'] . 'statement_template';
+                        @endphp
+                        <div id="cert-subtab-pane-{{ $cKey }}" class="cert-subtab-pane space-y-5 p-4 sm:p-5 rounded-xl border border-default-200 bg-default-50/40 {{ $cKey === 'standard' ? '' : 'hidden' }}">
+                            <!-- Preset Palet Warna Sertifikat -->
+                            <div>
+                                <label class="block text-xs font-semibold text-default-800 uppercase tracking-wider mb-2">Preset Skema Warna ({{ $cMeta['label'] }})</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                                    <button type="button" onclick="setCertTemplateColors('{{ $cMeta['field_prefix'] }}', '#14213d', '#c59b27')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary hover:bg-primary-50/30 transition text-left cursor-pointer">
+                                        <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #14213d 50%, #c59b27 50%);"></span>
+                                        <span class="text-xs font-medium text-default-700">Royal Navy &amp; Gold</span>
+                                    </button>
+                                    <button type="button" onclick="setCertTemplateColors('{{ $cMeta['field_prefix'] }}', '#0f3d3e', '#0f9b8e')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary hover:bg-primary-50/30 transition text-left cursor-pointer">
+                                        <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #0f3d3e 50%, #0f9b8e 50%);"></span>
+                                        <span class="text-xs font-medium text-default-700">Teal Prestige</span>
+                                    </button>
+                                    <button type="button" onclick="setCertTemplateColors('{{ $cMeta['field_prefix'] }}', '#064e3b', '#d97706')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary hover:bg-primary-50/30 transition text-left cursor-pointer">
+                                        <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #064e3b 50%, #d97706 50%);"></span>
+                                        <span class="text-xs font-medium text-default-700">Emerald &amp; Gold</span>
+                                    </button>
+                                    <button type="button" onclick="setCertTemplateColors('{{ $cMeta['field_prefix'] }}', '#1e293b', '#2e33ff')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary hover:bg-primary-50/30 transition text-left cursor-pointer">
+                                        <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #1e293b 50%, #2e33ff 50%);"></span>
+                                        <span class="text-xs font-medium text-default-700">TESLOKA Cobalt</span>
+                                    </button>
+                                    <button type="button" onclick="setCertTemplateColors('{{ $cMeta['field_prefix'] }}', '#4c0519', '#eab308')" class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary hover:bg-primary-50/30 transition text-left cursor-pointer">
+                                        <span class="size-4 rounded-full border border-black/10 shrink-0" style="background: linear-gradient(135deg, #4c0519 50%, #eab308 50%);"></span>
+                                        <span class="text-xs font-medium text-default-700">Burgundy Prestige</span>
+                                    </button>
+                                </div>
                             </div>
-                            <p class="text-xs text-default-500 mt-1">Warna bingkai luar, teks institusi, dan judul sertifikat (Standar: #14213d).</p>
-                        </div>
 
-                        <div class="space-y-1.5 min-w-0">
-                            <label for="cert_accent_color" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Aksen Emas &amp; Ornamen (Hex) *</label>
-                            <div class="flex items-center gap-2">
-                                <input type="color" id="cert_accent_color_picker" value="{{ old('cert_accent_color', $settings['cert_accent_color']) }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('cert_accent_color').value = this.value">
-                                <input type="text" id="cert_accent_color" name="cert_accent_color" value="{{ old('cert_accent_color', $settings['cert_accent_color']) }}" required class="form-input flex-1 font-mono uppercase" oninput="document.getElementById('cert_accent_color_picker').value = this.value">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="space-y-1.5 min-w-0">
+                                    <label for="{{ $pColId }}" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Utama Bingkai &amp; Judul (Hex) *</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="{{ $pColId }}_picker" value="{{ $cMeta['primary'] }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('{{ $pColId }}').value = this.value">
+                                        <input type="text" id="{{ $pColId }}" name="{{ $pColId }}" value="{{ $cMeta['primary'] }}" {{ $cKey === 'standard' ? 'required' : '' }} class="form-input flex-1 font-mono uppercase bg-white" oninput="document.getElementById('{{ $pColId }}_picker').value = this.value">
+                                    </div>
+                                </div>
+
+                                <div class="space-y-1.5 min-w-0">
+                                    <label for="{{ $aColId }}" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Aksen &amp; Ornamen (Hex) *</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="color" id="{{ $aColId }}_picker" value="{{ $cMeta['accent'] }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('{{ $aColId }}').value = this.value">
+                                        <input type="text" id="{{ $aColId }}" name="{{ $aColId }}" value="{{ $cMeta['accent'] }}" {{ $cKey === 'standard' ? 'required' : '' }} class="form-input flex-1 font-mono uppercase bg-white" oninput="document.getElementById('{{ $aColId }}_picker').value = this.value">
+                                    </div>
+                                </div>
                             </div>
-                            <p class="text-xs text-default-500 mt-1">Warna garis ganda, ornamen sudut vektor, dan segel (Standar: #c59b27).</p>
-                        </div>
-                    </div>
 
-                    <!-- Teks & Redaksi Sertifikat -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2">
-                        <div class="space-y-1.5 min-w-0">
-                            <label for="cert_title" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Judul Utama Sertifikat</label>
-                            <input type="text" id="cert_title" name="cert_title" value="{{ old('cert_title', $settings['cert_title']) }}" class="form-input" placeholder="SERTIFIKAT KELULUSAN">
-                            <p class="text-xs text-default-500 mt-1">Teks judul utama yang tampil besar di tengah sertifikat.</p>
-                        </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div class="space-y-1.5 min-w-0">
+                                    <label for="{{ $tId }}" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Judul Utama Sertifikat</label>
+                                    <input type="text" id="{{ $tId }}" name="{{ $tId }}" value="{{ $cMeta['title'] }}" class="form-input bg-white">
+                                </div>
 
-                        <div class="space-y-1.5 min-w-0">
-                            <label for="cert_subtitle" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Subjudul / Status Akreditasi</label>
-                            <input type="text" id="cert_subtitle" name="cert_subtitle" value="{{ old('cert_subtitle', $settings['cert_subtitle']) }}" class="form-input" placeholder="CERTIFICATE OF ACHIEVEMENT">
-                            <p class="text-xs text-default-500 mt-1">Teks pelengkap di bawah judul dan sebelum nomor sertifikat.</p>
-                        </div>
-                    </div>
+                                <div class="space-y-1.5 min-w-0">
+                                    <label for="{{ $stId }}" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Subjudul / Status Akreditasi</label>
+                                    <input type="text" id="{{ $stId }}" name="{{ $stId }}" value="{{ $cMeta['subtitle'] }}" class="form-input bg-white">
+                                </div>
+                            </div>
 
-                    <!-- Template Teks Narasi / Pernyataan Kelulusan -->
-                    <div class="space-y-1.5 min-w-0 pt-2">
-                        <div class="flex items-center justify-between">
-                            <label for="cert_statement_template" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">
-                                Template Teks Pernyataan Kelulusan Sertifikat
-                            </label>
-                            <span class="text-[11px] text-default-400">Mendukung Tag Dinamis &#123;&#123;...&#125;&#125;</span>
+                            <div class="space-y-1.5 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <label for="{{ $stmtId }}" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">
+                                        Template Teks Pernyataan ({{ $cMeta['label'] }})
+                                    </label>
+                                    <span class="text-[11px] text-default-400">Mendukung Tag Dinamis &#123;&#123;...&#125;&#125;</span>
+                                </div>
+                                <textarea id="{{ $stmtId }}" name="{{ $stmtId }}" rows="3" class="form-textarea w-full text-xs font-normal leading-relaxed bg-white">{{ $cMeta['statement'] }}</textarea>
+                                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-default-500 mt-1">
+                                    <span class="font-medium text-default-600">Tag variabel:</span>
+                                    @foreach(['@{{mata pelajaran}}', '@{{nama ujian}}', '@{{nama institusi}}', '@{{nama siswa}}', '@{{nim}}', '@{{nilai}}', '@{{predikat}}', '@{{cefr}}', '@{{tanggal ujian}}', '@{{tanggal}}'] as $varTag)
+                                        <button type="button" onclick="insertCertTagFor('{{ $stmtId }}', '{{ $varTag }}')" class="px-2 py-0.5 rounded bg-white hover:bg-default-100 text-default-700 font-mono text-[10px] border border-default-200 transition cursor-pointer">{{ $varTag }}</button>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
-                        <textarea id="cert_statement_template" name="cert_statement_template" rows="3" class="form-textarea w-full text-xs font-normal leading-relaxed" placeholder="Atas keberhasilan menuntaskan seluruh rangkaian evaluasi terstandar pada mata pelajaran @{{mata pelajaran}} dalam ujian &quot;@{{nama ujian}}&quot; yang diselenggarakan oleh sistem TESLOKA CBT terakreditasi institusi dengan capaian:">{{ old('cert_statement_template', $settings['cert_statement_template']) }}</textarea>
-                        <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-default-500 mt-1">
-                            <span class="font-medium text-default-600">Tag variabel tersedia (klik untuk menyisipkan):</span>
-                            <button type="button" onclick="insertCertTag('@{{mata pelajaran}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Mata Pelajaran">@{{mata pelajaran}}</button>
-                            <button type="button" onclick="insertCertTag('@{{nama ujian}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Nama Ujian">@{{nama ujian}}</button>
-                            <button type="button" onclick="insertCertTag('@{{nama institusi}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Nama Institusi">@{{nama institusi}}</button>
-                            <button type="button" onclick="insertCertTag('@{{nama siswa}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Nama Siswa">@{{nama siswa}}</button>
-                            <button type="button" onclick="insertCertTag('@{{nim}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Nomor Induk / NIM">@{{nim}}</button>
-                            <button type="button" onclick="insertCertTag('@{{nilai}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Nilai Akhir">@{{nilai}}</button>
-                            <button type="button" onclick="insertCertTag('@{{predikat}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Predikat">@{{predikat}}</button>
-                            <button type="button" onclick="insertCertTag('@{{tanggal}}')" class="px-2 py-0.5 rounded bg-default-100 hover:bg-default-200 text-default-700 font-mono text-[10px] border border-default-200 transition" title="Sisipkan Tanggal Terbit">@{{tanggal}}</button>
-                        </div>
-                        <p class="text-[11px] text-default-400 mt-1">Gunakan format kurung ganda seperti <code class="text-primary font-mono">@{{mata pelajaran}}</code> atau <code class="text-primary font-mono">@{{nama ujian}}</code> untuk menyisipkan data secara otomatis.</p>
-                    </div>
+                    @endforeach
 
                     <!-- Toggles & Visibilitas Elemen Grafis -->
                     <div class="pt-2">
@@ -707,8 +785,143 @@
                 </div>
             </x-cbt.card>
 
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: KARTU UJIAN & PENOMORAN SURAT      -->
+        <!-- ========================================== -->
+        <div id="tab-pane-exam_card" class="tab-pane hidden space-y-6">
+            @php
+                $cardTplMap = $settings['exam_card_templates'] ?? \App\Services\DocumentConfigService::EXAM_CARD_TYPE_DEFAULTS;
+                $cardSubtabs = [
+                    'academic' => '1. Ujian Akademik',
+                    'certification_language' => '2. Sertifikasi Bahasa (TOEFL / EPT)',
+                    'certification_competency' => '3. Kompetensi & Profesi',
+                    'tryout' => '4. Tryout & Simulasi',
+                ];
+            @endphp
+
+            <x-cbt.card title="Desain & Redaksi Kartu Peserta Ujian Per Tipe Evaluasi" subtitle="Atur warna header, lencana tipe, judul, subjudul, catatan kaki, dan tata tertib tambahan khusus untuk setiap tipe ujian (termasuk cetak mandiri siswa dan cetak massal panitia).">
+                <div class="space-y-5">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2" role="tablist" aria-label="Tipe Kartu Peserta Ujian">
+                        @foreach($cardSubtabs as $tKey => $tLabel)
+                            <button type="button" role="tab" onclick="switchExamCardSubtab('{{ $tKey }}')" id="exam-card-subtab-btn-{{ $tKey }}" class="exam-card-subtab-btn text-left p-3 rounded-xl border transition cursor-pointer {{ $tKey === 'academic' ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/20' : 'border-default-200 bg-white hover:border-primary/40' }}">
+                                <span class="block text-xs font-bold {{ $tKey === 'academic' ? 'text-primary' : 'text-default-800' }}">{{ $tLabel }}</span>
+                                <span class="block text-[11px] text-default-500 mt-0.5 truncate">{{ $cardTplMap[$tKey]['badge_label'] ?? '' }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+
+                    @foreach($cardSubtabs as $tKey => $tLabel)
+                        @php
+                            $cData = $cardTplMap[$tKey] ?? \App\Services\DocumentConfigService::EXAM_CARD_TYPE_DEFAULTS[$tKey];
+                            $cPrim = old("exam_card_templates.$tKey.primary_color", $cData['primary_color']);
+                            $cAcc = old("exam_card_templates.$tKey.accent_color", $cData['accent_color']);
+                            $cBadge = old("exam_card_templates.$tKey.badge_label", $cData['badge_label']);
+                            $cTitle = old("exam_card_templates.$tKey.title", $cData['title']);
+                            $cSub = old("exam_card_templates.$tKey.subtitle", $cData['subtitle']);
+                            $cFoot = old("exam_card_templates.$tKey.footer_note", $cData['footer_note']);
+                            $cRules = old("exam_card_templates.$tKey.custom_rules", $cData['custom_rules'] ?? '');
+                        @endphp
+                        <div id="exam-card-subtab-pane-{{ $tKey }}" class="exam-card-subtab-pane grid grid-cols-1 xl:grid-cols-3 gap-6 p-4 sm:p-5 rounded-xl border border-default-200 bg-default-50/40 {{ $tKey === 'academic' ? '' : 'hidden' }}">
+                            <div class="xl:col-span-2 space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-default-800 uppercase tracking-wider mb-2">Preset Warna Kartu</label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" onclick="setExamCardPresetColors('{{ $tKey }}', '#14213d', '#2e33ff')" class="px-2.5 py-1.5 rounded-lg border border-default-200 bg-white hover:border-primary text-xs font-medium text-default-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                            <span class="size-3 rounded-full" style="background:#2e33ff;"></span><span>TESLOKA Cobalt</span>
+                                        </button>
+                                        <button type="button" onclick="setExamCardPresetColors('{{ $tKey }}', '#0f3d3e', '#14bba6')" class="px-2.5 py-1.5 rounded-lg border border-default-200 bg-white hover:border-primary text-xs font-medium text-default-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                            <span class="size-3 rounded-full" style="background:#14bba6;"></span><span>Bahasa Teal</span>
+                                        </button>
+                                        <button type="button" onclick="setExamCardPresetColors('{{ $tKey }}', '#1e1b4b', '#4f46e5')" class="px-2.5 py-1.5 rounded-lg border border-default-200 bg-white hover:border-primary text-xs font-medium text-default-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                            <span class="size-3 rounded-full" style="background:#4f46e5;"></span><span>Kompetensi Indigo</span>
+                                        </button>
+                                        <button type="button" onclick="setExamCardPresetColors('{{ $tKey }}', '#334155', '#d97706')" class="px-2.5 py-1.5 rounded-lg border border-default-200 bg-white hover:border-primary text-xs font-medium text-default-700 inline-flex items-center gap-1.5 cursor-pointer">
+                                            <span class="size-3 rounded-full" style="background:#d97706;"></span><span>Tryout Amber</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_primary_color" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Utama Header &amp; Garis (Hex)</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="card_{{ $tKey }}_primary_picker" value="{{ $cPrim }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('card_{{ $tKey }}_primary_color').value = this.value; updateExamCardPreview('{{ $tKey }}')">
+                                            <input type="text" id="card_{{ $tKey }}_primary_color" name="exam_card_templates[{{ $tKey }}][primary_color]" value="{{ $cPrim }}" class="form-input flex-1 font-mono uppercase bg-white" oninput="document.getElementById('card_{{ $tKey }}_primary_picker').value = this.value; updateExamCardPreview('{{ $tKey }}')">
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_accent_color" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Warna Aksen Lencana Tipe (Hex)</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="color" id="card_{{ $tKey }}_accent_picker" value="{{ $cAcc }}" class="size-9 rounded border border-default-200 cursor-pointer p-0.5 bg-card" onchange="document.getElementById('card_{{ $tKey }}_accent_color').value = this.value; updateExamCardPreview('{{ $tKey }}')">
+                                            <input type="text" id="card_{{ $tKey }}_accent_color" name="exam_card_templates[{{ $tKey }}][accent_color]" value="{{ $cAcc }}" class="form-input flex-1 font-mono uppercase bg-white" oninput="document.getElementById('card_{{ $tKey }}_accent_picker').value = this.value; updateExamCardPreview('{{ $tKey }}')">
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_badge_label" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Lencana Tipe Kartu</label>
+                                        <input type="text" id="card_{{ $tKey }}_badge_label" name="exam_card_templates[{{ $tKey }}][badge_label]" value="{{ $cBadge }}" class="form-input bg-white" oninput="updateExamCardPreview('{{ $tKey }}')">
+                                    </div>
+
+                                    <div class="space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_title" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Judul Utama Kartu</label>
+                                        <input type="text" id="card_{{ $tKey }}_title" name="exam_card_templates[{{ $tKey }}][title]" value="{{ $cTitle }}" class="form-input bg-white" oninput="updateExamCardPreview('{{ $tKey }}')">
+                                    </div>
+
+                                    <div class="md:col-span-2 space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_subtitle" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Subjudul Kartu Peserta</label>
+                                        <input type="text" id="card_{{ $tKey }}_subtitle" name="exam_card_templates[{{ $tKey }}][subtitle]" value="{{ $cSub }}" class="form-input bg-white" oninput="updateExamCardPreview('{{ $tKey }}')">
+                                    </div>
+
+                                    <div class="md:col-span-2 space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_footer_note" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Catatan Kaki Kartu Peserta</label>
+                                        <input type="text" id="card_{{ $tKey }}_footer_note" name="exam_card_templates[{{ $tKey }}][footer_note]" value="{{ $cFoot }}" class="form-input bg-white" oninput="updateExamCardPreview('{{ $tKey }}')">
+                                    </div>
+
+                                    <div class="md:col-span-2 space-y-1.5 min-w-0">
+                                        <label for="card_{{ $tKey }}_custom_rules" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Butir Tata Tertib Tambahan (Opsional, 1 baris = 1 butir)</label>
+                                        <textarea id="card_{{ $tKey }}_custom_rules" name="exam_card_templates[{{ $tKey }}][custom_rules]" rows="3" class="form-textarea w-full text-xs bg-white" placeholder="Kosongkan untuk menggunakan daftar tata tertib dinamis sesuai mode ujian (Offline / Online / Hybrid).">{{ $cRules }}</textarea>
+                                        <p class="text-[11px] text-default-500">Jika diisi, butir-butir di atas menggantikan daftar tata tertib standar khusus untuk tipe ujian ini.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pratinjau Mini Kartu Ujian -->
+                            <div class="space-y-2">
+                                <span class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Pratinjau Mini Kartu Siswa</span>
+                                <div id="exam-card-preview-{{ $tKey }}" class="rounded-xl border-2 bg-white overflow-hidden shadow-xs" style="border-color: {{ $cPrim }};">
+                                    <div class="h-1.5 w-full" id="exam-card-preview-stripe-{{ $tKey }}" style="background: linear-gradient(90deg, {{ $cPrim }}, {{ $cAcc }});"></div>
+                                    <div class="p-3.5 space-y-2.5">
+                                        <div class="flex items-center justify-between border-b border-default-200 pb-2.5">
+                                            <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-default-800">
+                                                <span class="size-5 rounded bg-default-100 border border-default-200 inline-flex items-center justify-center"><i data-lucide="shield-check" class="size-3 text-primary"></i></span>
+                                                <span>Logo Institusi Saja</span>
+                                            </div>
+                                            <span id="exam-card-preview-badge-{{ $tKey }}" class="px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider text-white" style="background-color: {{ $cAcc }};">{{ $cBadge }}</span>
+                                        </div>
+                                        <div>
+                                            <p id="exam-card-preview-title-{{ $tKey }}" class="text-xs font-extrabold uppercase tracking-tight" style="color: {{ $cPrim }};">{{ $cTitle }}</p>
+                                            <p id="exam-card-preview-subtitle-{{ $tKey }}" class="text-[11px] text-default-500">{{ $cSub }}</p>
+                                        </div>
+                                        <div class="p-2.5 rounded-lg bg-default-50 border border-default-200 space-y-1 text-[11px]">
+                                            <div class="flex justify-between gap-2"><span class="text-default-500">Nama Ujian</span><span class="font-bold text-default-900 truncate">Evaluasi Akademik Utama</span></div>
+                                            <div class="flex justify-between gap-2"><span class="text-default-500">Peserta</span><span class="font-semibold text-default-800 truncate">Ahmad Fauzi</span></div>
+                                            <div class="flex justify-between gap-2"><span class="text-default-500">Mode</span><span class="font-semibold text-default-800">Hadir / Daring</span></div>
+                                        </div>
+                                        <p id="exam-card-preview-footer-{{ $tKey }}" class="text-[10px] text-default-500 leading-relaxed border-t border-default-200 pt-2">{{ $cFoot }}</p>
+                                    </div>
+                                </div>
+                                <p class="text-[11px] text-default-500">Kartu cetak siswa tidak menampilkan paket soal dan kode ujian, serta otomatis memuat logo resmi institusi Anda saja.</p>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </x-cbt.card>
+
             <!-- Sub 3: Penomoran Surat Resmi, Subjudul Kop, & Teknisi Dokumen Cetak -->
-            <x-cbt.card title="Penomoran Surat Resmi, Kop &amp; Teknisi Dokumen Cetak" subtitle="Sesuaikan format nomor dokumen resmi institusi, teks subjudul kop surat, dan identitas petugas teknisi default.">
+            <x-cbt.card title="Penomoran Surat Resmi, Kop & Teknisi Dokumen Cetak" subtitle="Sesuaikan format nomor dokumen resmi institusi, teks subjudul kop surat, dan identitas petugas teknisi default.">
                 <div class="space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div class="md:col-span-2 space-y-1.5 min-w-0">
@@ -821,10 +1034,10 @@
         </div>
 
         <!-- ========================================== -->
-        <!-- TAB 4: SISTEM & LOKALISASI                 -->
+        <!-- TAB 5: SISTEM & PENDAFTARAN                -->
         <!-- ========================================== -->
         <div id="tab-pane-system" class="tab-pane hidden space-y-6">
-            <x-cbt.card title="Lokalisasi & Parameter Engine CBT" subtitle="Konfigurasi zona waktu server pelaksanaan, autosave interval PostgreSQL, idle session, dan format tanggal/waktu.">
+            <x-cbt.card title="1. Lokalisasi & Parameter Engine CBT" subtitle="Konfigurasi zona waktu server pelaksanaan, autosave interval PostgreSQL, idle session, dan format tanggal/waktu.">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div class="space-y-1.5 min-w-0">
                         <label for="timezone" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Zona Waktu Server Pelaksanaan *</label>
@@ -866,25 +1079,70 @@
                             <option value="h:i A" {{ old('time_format', $settings['time_format']) === 'h:i A' ? 'selected' : '' }}>12 Jam AM/PM (02:30 PM)</option>
                         </select>
                     </div>
+                </div>
+            </x-cbt.card>
 
-                    <input type="hidden" name="registration_settings_present" value="1">
-                    @php
-                        $studentRegisterUrl = route('student.register');
-                        $staffRegisterUrl = route('staff.register');
-                        $selectedStaffRegRoles = old('staff_registration_allowed_roles', $settings['staff_registration_allowed_roles'] ?? ['teacher', 'proctor']);
-                    @endphp
+            @php
+                $studentRegisterUrl = route('student.register');
+                $staffRegisterUrl = route('staff.register');
+                $selectedStaffRegRoles = old('staff_registration_allowed_roles', $settings['staff_registration_allowed_roles'] ?? ['teacher', 'proctor']);
+            @endphp
 
+            <x-cbt.card title="2. Kebijakan Pembayaran Ujian & Batas Waktu Bayar" subtitle="Aktifkan kewajiban pembayaran pendaftaran sesi ujian oleh peserta serta batas waktu unggah bukti bayar sebelum kursi dilepas otomatis.">
+                <input type="hidden" name="payment_settings_present" value="1">
+                <div class="space-y-4">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <label for="require_exam_payment" class="text-xs font-bold text-default-800 uppercase tracking-wider block cursor-pointer">
+                                Wajibkan Pembayaran Ujian Sebelum Mengikuti Ujian
+                            </label>
+                            <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
+                                Aktifkan agar peserta wajib melunasi biaya ujian sebelum masuk ruang ujian dan memunculkan menu <strong>Pembayaran &amp; Rekening</strong> di Sidebar &amp; Dashboard Admin.
+                            </p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="require_exam_payment" name="require_exam_payment" value="1" {{ old('require_exam_payment', $settings['require_exam_payment'] ?? false) ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-default-200/80">
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="payment_deadline_minutes" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Batas Waktu Pembayaran Sesi (Menit) *</label>
+                            <input type="number" min="5" max="10080" id="payment_deadline_minutes" name="payment_deadline_minutes" value="{{ old('payment_deadline_minutes', $settings['payment_deadline_minutes'] ?? 60) }}" class="form-input font-mono text-xs bg-white">
+                            <p class="text-[11px] text-default-500">Default 60 menit (1 jam). Jika lewat belum mengunggah bukti transfer, pendaftaran peserta otomatis dihapus dari sesi agar kuota terbuka kembali.</p>
+                        </div>
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="payment_default_fee" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Biaya Default Ujian (Rp)</label>
+                            <input type="number" min="0" step="1000" id="payment_default_fee" name="payment_default_fee" value="{{ old('payment_default_fee', $settings['payment_default_fee'] ?? 50000) }}" class="form-input font-mono text-xs bg-white">
+                            <p class="text-[11px] text-default-500">Digunakan apabila ujian belum menetapkan nominal biaya pendaftaran tersendiri.</p>
+                        </div>
+                    </div>
+
+                    @if(!empty($settings['require_exam_payment']))
+                        <div class="pt-1">
+                            <a href="{{ route('staff.payments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                                <i data-lucide="credit-card" class="size-3.5"></i>
+                                <span>Buka Menu Pembayaran &amp; Rekening</span>
+                            </a>
+                        </div>
+                    @endif
+                </div>
+            </x-cbt.card>
+
+            <x-cbt.card title="3. Pendaftaran Mandiri Peserta (SPMB) & Dosen/Staf" subtitle="Kelola tautan pendaftaran publik bagi peserta didik baru (SPMB) dan tenaga pendidik/pengawas dengan kode undangan serta persetujuan admin.">
+                <input type="hidden" name="registration_settings_present" value="1">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <!-- Panel Pendaftaran Mandiri Peserta Baru (SPMB) -->
-                    <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">
+                    <div class="p-4 bg-default-50 border border-default-200 rounded-xl space-y-4">
                         <div class="flex items-start justify-between gap-4">
-                            <div>
+                            <div class="min-w-0">
                                 <label for="allow_student_self_registration" class="text-xs font-bold text-default-800 uppercase tracking-wider block cursor-pointer">
-                                    Pendaftaran Mandiri Peserta Baru (SPMB / Registrasi Publik)
+                                    Pendaftaran Peserta Baru (SPMB)
                                 </label>
-                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
-                                    Izinkan calon peserta ujian mendaftar mandiri melalui URL publik:
+                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed break-all">
+                                    URL Publik:
                                     <code class="px-1.5 py-0.5 rounded bg-white border border-default-200 font-mono text-[11px] text-primary">{{ $studentRegisterUrl }}</code>
-                                    <span class="text-default-400">(atau alias <code>/register</code> pada domain portal ujian)</span>
                                 </p>
                                 <div class="mt-2 flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="copyTextToClipboard('{{ $studentRegisterUrl }}', this)" class="px-2.5 py-1 rounded border border-default-200 bg-white hover:bg-default-100 text-[11px] font-semibold text-default-700 inline-flex items-center gap-1 cursor-pointer transition">
@@ -893,7 +1151,7 @@
                                     </button>
                                     <a href="{{ $studentRegisterUrl }}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-primary/20 bg-primary/5 hover:bg-primary/10 text-[11px] font-semibold text-primary inline-flex items-center gap-1 transition">
                                         <i data-lucide="external-link" class="size-3"></i>
-                                        <span>Buka Formulir Peserta</span>
+                                        <span>Buka Formulir</span>
                                     </a>
                                 </div>
                             </div>
@@ -903,51 +1161,47 @@
                             </label>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-default-200/80">
-                            <div class="space-y-3">
-                                <label class="flex items-start gap-2.5 text-xs cursor-pointer">
-                                    <input type="checkbox" name="student_registration_require_approval" value="1" {{ old('student_registration_require_approval', $settings['student_registration_require_approval'] ?? false) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
-                                    <span>
-                                        <strong class="block text-default-800">Wajib Persetujuan Admin Sebelum Login</strong>
-                                        <span class="text-[11px] text-default-500">Akun berstatus Menunggu Persetujuan hingga disetujui di Manajemen Pengguna.</span>
-                                    </span>
-                                </label>
-                                <label class="flex items-start gap-2.5 text-xs cursor-pointer">
-                                    <input type="checkbox" name="student_registration_allow_class_choice" value="1" {{ old('student_registration_allow_class_choice', $settings['student_registration_allow_class_choice'] ?? true) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
-                                    <span>
-                                        <strong class="block text-default-800">Izinkan Pilihan Rombel / Kelas Saat Mendaftar</strong>
-                                        <span class="text-[11px] text-default-500">Peserta dapat memilih kelas aktif yang masih memiliki sisa kuota.</span>
-                                    </span>
-                                </label>
-                            </div>
+                        <div class="space-y-3 pt-3 border-t border-default-200/80">
+                            <label class="flex items-start gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" name="student_registration_require_approval" value="1" {{ old('student_registration_require_approval', $settings['student_registration_require_approval'] ?? false) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
+                                <span>
+                                    <strong class="block text-default-800">Wajib Persetujuan Admin Sebelum Login</strong>
+                                    <span class="text-[11px] text-default-500">Akun berstatus Menunggu Persetujuan hingga disetujui di Manajemen Pengguna.</span>
+                                </span>
+                            </label>
+                            <label class="flex items-start gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" name="student_registration_allow_class_choice" value="1" {{ old('student_registration_allow_class_choice', $settings['student_registration_allow_class_choice'] ?? true) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
+                                <span>
+                                    <strong class="block text-default-800">Izinkan Pilihan Rombel / Kelas Saat Mendaftar</strong>
+                                    <span class="text-[11px] text-default-500">Peserta dapat memilih kelas aktif yang masih memiliki sisa kuota.</span>
+                                </span>
+                            </label>
                             <div class="space-y-1.5 min-w-0">
                                 <label for="student_registration_code" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Kode Pendaftaran SPMB (Opsional)</label>
-                                <input type="text" id="student_registration_code" name="student_registration_code" value="{{ old('student_registration_code', $settings['student_registration_code'] ?? '') }}" placeholder="Kosongkan jika pendaftaran terbuka tanpa kode" class="form-input font-mono text-xs">
-                                <p class="text-[11px] text-default-500">Jika diisi, pendaftar wajib memasukkan kode ini.</p>
+                                <input type="text" id="student_registration_code" name="student_registration_code" value="{{ old('student_registration_code', $settings['student_registration_code'] ?? '') }}" placeholder="Kosongkan jika pendaftaran terbuka tanpa kode" class="form-input font-mono text-xs bg-white">
                             </div>
                         </div>
                     </div>
 
                     <!-- Panel Pendaftaran Mandiri Dosen / Guru / Staf -->
-                    <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">
+                    <div class="p-4 bg-default-50 border border-default-200 rounded-xl space-y-4">
                         <div class="flex items-start justify-between gap-4">
-                            <div>
+                            <div class="min-w-0">
                                 <label for="allow_staff_self_registration" class="text-xs font-bold text-default-800 uppercase tracking-wider block cursor-pointer">
-                                    Pendaftaran Mandiri Dosen, Guru &amp; Staf Pengawas
+                                    Pendaftaran Dosen, Guru &amp; Pengawas
                                 </label>
-                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
-                                    Izinkan dosen, guru, korektor, atau pengawas mendaftar mandiri melalui URL:
+                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed break-all">
+                                    URL Staf:
                                     <code class="px-1.5 py-0.5 rounded bg-white border border-default-200 font-mono text-[11px] text-primary">{{ $staffRegisterUrl }}</code>
-                                    <span class="text-default-400">(atau alias <code>/register</code> pada domain portal staf)</span>
                                 </p>
                                 <div class="mt-2 flex flex-wrap items-center gap-2">
                                     <button type="button" onclick="copyTextToClipboard('{{ $staffRegisterUrl }}', this)" class="px-2.5 py-1 rounded border border-default-200 bg-white hover:bg-default-100 text-[11px] font-semibold text-default-700 inline-flex items-center gap-1 cursor-pointer transition">
                                         <i data-lucide="copy" class="size-3"></i>
-                                        <span>Salin URL Dosen/Staf</span>
+                                        <span>Salin URL Staf</span>
                                     </button>
                                     <a href="{{ $staffRegisterUrl }}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-primary/20 bg-primary/5 hover:bg-primary/10 text-[11px] font-semibold text-primary inline-flex items-center gap-1 transition">
                                         <i data-lucide="external-link" class="size-3"></i>
-                                        <span>Buka Formulir Dosen/Staf</span>
+                                        <span>Buka Formulir</span>
                                     </a>
                                 </div>
                             </div>
@@ -957,191 +1211,133 @@
                             </label>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-default-200/80">
-                            <div class="space-y-3">
-                                <label class="flex items-start gap-2.5 text-xs cursor-pointer">
-                                    <input type="checkbox" name="staff_registration_require_approval" value="1" {{ old('staff_registration_require_approval', $settings['staff_registration_require_approval'] ?? true) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
-                                    <span>
-                                        <strong class="block text-default-800">Wajib Persetujuan Administrator (Direkomendasikan)</strong>
-                                        <span class="text-[11px] text-default-500">Mencegah akun dosen/staf tak terverifikasi mengakses portal internal sebelum ditinjau admin.</span>
-                                    </span>
-                                </label>
-                                <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                                    Peran hak tinggi (<strong>Administrator</strong>, <strong>Admin Institusi</strong>, <strong>Pejabat Penyetuju</strong>, <strong>Auditor</strong>) dikunci secara permanen dari pendaftaran mandiri.
-                                </div>
-                            </div>
+                        <div class="space-y-3 pt-3 border-t border-default-200/80">
+                            <label class="flex items-start gap-2.5 text-xs cursor-pointer">
+                                <input type="checkbox" name="staff_registration_require_approval" value="1" {{ old('staff_registration_require_approval', $settings['staff_registration_require_approval'] ?? true) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
+                                <span>
+                                    <strong class="block text-default-800">Wajib Persetujuan Administrator (Direkomendasikan)</strong>
+                                    <span class="text-[11px] text-default-500">Mencegah akun dosen/staf tak terverifikasi mengakses portal internal sebelum ditinjau admin.</span>
+                                </span>
+                            </label>
                             <div class="space-y-1.5 min-w-0">
                                 <label for="staff_registration_code" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Kode Undangan Staf (Direkomendasikan)</label>
-                                <input type="text" id="staff_registration_code" name="staff_registration_code" value="{{ old('staff_registration_code', $settings['staff_registration_code'] ?? '') }}" placeholder="Contoh: STAF-PTIQ-2026" class="form-input font-mono text-xs">
-                                <p class="text-[11px] text-default-500">Bagikan kode ini hanya kepada dosen atau pengawas yang berhak mendaftar.</p>
+                                <input type="text" id="staff_registration_code" name="staff_registration_code" value="{{ old('staff_registration_code', $settings['staff_registration_code'] ?? '') }}" placeholder="Contoh: STAF-PTIQ-2026" class="form-input font-mono text-xs bg-white">
                             </div>
-                        </div>
-
-                        <div class="pt-3 border-t border-default-200/80 space-y-2">
-                            <span class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Peran yang Diizinkan Saat Dosen / Staf Mendaftar Mandiri</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                                @foreach($registrableStaffRoles ?? [] as $staffRole)
-                                    <label class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary/40 text-xs cursor-pointer">
-                                        <input type="checkbox" name="staff_registration_allowed_roles[]" value="{{ $staffRole->name }}" {{ in_array($staffRole->name, is_array($selectedStaffRegRoles) ? $selectedStaffRegRoles : [], true) ? 'checked' : '' }} class="form-checkbox rounded text-primary">
-                                        <span class="font-medium text-default-800 truncate">{{ $staffRole->display_name }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Panel Kebijakan Pembayaran Ujian & Batas Waktu Bayar -->
-                    <input type="hidden" name="payment_settings_present" value="1">
-                    <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <label for="require_exam_payment" class="text-xs font-bold text-default-800 uppercase tracking-wider block cursor-pointer">
-                                    Wajibkan Pembayaran Ujian Sebelum Mengikuti Ujian
-                                </label>
-                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
-                                    Aktifkan agar peserta wajib melunasi biaya ujian sebelum masuk ruang ujian dan memunculkan menu <strong>Pembayaran &amp; Rekening</strong> di Sidebar &amp; Dashboard Admin.
-                                </p>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="require_exam_payment" name="require_exam_payment" value="1" {{ old('require_exam_payment', $settings['require_exam_payment'] ?? false) ? 'checked' : '' }} class="sr-only peer">
-                                <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                            </label>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-default-200/80">
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="payment_deadline_minutes" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Batas Waktu Pembayaran Sesi (Menit) *</label>
-                                <input type="number" min="5" max="10080" id="payment_deadline_minutes" name="payment_deadline_minutes" value="{{ old('payment_deadline_minutes', $settings['payment_deadline_minutes'] ?? 60) }}" class="form-input font-mono text-xs bg-white">
-                                <p class="text-[11px] text-default-500">Default 60 menit (1 jam). Jika lewat belum mengunggah bukti transfer, pendaftaran peserta otomatis dihapus dari sesi agar kuota terbuka kembali.</p>
-                            </div>
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="payment_default_fee" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Biaya Default Ujian (Rp)</label>
-                                <input type="number" min="0" step="1000" id="payment_default_fee" name="payment_default_fee" value="{{ old('payment_default_fee', $settings['payment_default_fee'] ?? 50000) }}" class="form-input font-mono text-xs bg-white">
-                                <p class="text-[11px] text-default-500">Digunakan apabila ujian belum menetapkan nominal biaya pendaftaran tersendiri.</p>
-                            </div>
-                        </div>
-
-                        @if(!empty($settings['require_exam_payment']))
-                            <div class="pt-1">
-                                <a href="{{ route('staff.payments.index') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
-                                    <i data-lucide="credit-card" class="size-3.5"></i>
-                                    <span>Buka Menu Pembayaran &amp; Rekening</span>
-                                </a>
-                            </div>
-                        @endif
-                    </div>
-
-                    <!-- Panel Monitoring Real-Time (Reverb) & Kamera Live Video WebRTC (LiveKit SFU) -->
-                    <input type="hidden" name="proctoring_settings_present" value="1">
-                    <div class="sm:col-span-2 p-4 sm:p-5 bg-default-50 border border-default-200 rounded-xl space-y-4">
-                        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                            <div>
-                                <h4 class="text-xs font-bold text-default-800 uppercase tracking-wider">
-                                    Monitoring Real-Time (Reverb WebSocket) &amp; Kamera Live Video (LiveKit SFU)
-                                </h4>
-                                <p class="text-xs text-default-500 mt-0.5 leading-relaxed">
-                                    Konfigurasikan pemantauan instan via WebSocket dan video kamera bergerak (WebRTC SFU LiveKit). Tanpa LiveKit, sistem otomatis memakai mode Snapshot &amp; Near-Live Zoom yang hemat CPU/RAM.
-                                </p>
-                            </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                @if(!empty($settings['reverb_enabled']) && !empty($settings['reverb_reachable']))
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Reverb Live Aktif</span>
-                                @elseif(!empty($settings['reverb_enabled']))
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Reverb Menunggu Daemon</span>
-                                @else
-                                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-default-700">Mode HTTP Polling ({{ $settings['reverb_driver'] ?? 'null' }})</span>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="p-3 rounded-lg bg-white border border-default-200 flex flex-wrap items-center justify-between gap-3 text-xs">
-                            <div>
-                                <strong class="text-default-800 block">Status Saluran WebSocket Laravel Reverb</strong>
-                                <span class="text-[11px] text-default-500">
-                                    Driver: <code class="font-mono text-primary">{{ $settings['reverb_driver'] ?? 'null' }}</code>
-                                    @if(!empty($settings['reverb_enabled']))
-                                        &bull; Target: <code class="font-mono">{{ $settings['reverb_host'] }}:{{ $settings['reverb_port'] }}</code>
-                                    @else
-                                        &bull; Atur <code>BROADCAST_CONNECTION=reverb</code> di file <code>.env</code> dan jalankan <code>php artisan reverb:start</code> untuk push &lt; 1 detik.
-                                    @endif
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between gap-4 pt-2 border-t border-default-200/80">
-                            <div>
-                                <label for="livekit_enabled" class="text-xs font-bold text-default-800 block cursor-pointer">
-                                    Aktifkan Streaming Live Video WebRTC (LiveKit SFU)
-                                </label>
-                                <span class="text-[11px] text-default-500">Bila aktif, kamera siswa melakukan streaming video bergerak 10-15 FPS ke Grid Kamera Pengawas (membutuhkan server LiveKit Cloud atau Docker LiveKit).</span>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                                <input type="checkbox" id="livekit_enabled" name="livekit_enabled" value="1" {{ old('livekit_enabled', $settings['livekit_enabled'] ?? false) ? 'checked' : '' }} class="sr-only peer">
-                                <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
-                            </label>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="livekit_url" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">URL Server WebSocket LiveKit</label>
-                                <input type="text" id="livekit_url" name="livekit_url" value="{{ old('livekit_url', $settings['livekit_url'] ?? '') }}" placeholder="Contoh: wss://livekit.institusi.ac.id" class="form-input font-mono text-xs">
-                            </div>
-
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="livekit_video_resolution" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Resolusi Streaming Video Peserta</label>
-                                <select id="livekit_video_resolution" name="livekit_video_resolution" class="form-select text-xs">
-                                    @foreach(\App\Services\RealtimeConfigService::VIDEO_PROFILES as $resKey => $resMeta)
-                                        <option value="{{ $resKey }}" {{ old('livekit_video_resolution', $settings['livekit_video_resolution'] ?? '360p') === $resKey ? 'selected' : '' }}>{{ $resMeta['label'] }}</option>
+                            <div class="space-y-1.5">
+                                <span class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Peran yang Diizinkan</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    @foreach($registrableStaffRoles ?? [] as $staffRole)
+                                        <label class="flex items-center gap-2 p-2 rounded-lg border border-default-200 bg-white hover:border-primary/40 text-xs cursor-pointer">
+                                            <input type="checkbox" name="staff_registration_allowed_roles[]" value="{{ $staffRole->name }}" {{ in_array($staffRole->name, is_array($selectedStaffRegRoles) ? $selectedStaffRegRoles : [], true) ? 'checked' : '' }} class="form-checkbox rounded text-primary">
+                                            <span class="font-medium text-default-800 truncate">{{ $staffRole->display_name }}</span>
+                                        </label>
                                     @endforeach
-                                </select>
-                            </div>
-
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="livekit_api_key" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">LiveKit API Key</label>
-                                <input type="text" id="livekit_api_key" name="livekit_api_key" value="{{ old('livekit_api_key', $settings['livekit_api_key'] ?? '') }}" placeholder="APIxxxxx" class="form-input font-mono text-xs">
-                            </div>
-
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="livekit_api_secret" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">
-                                    LiveKit API Secret
-                                    @if(!empty($settings['livekit_has_secret']))
-                                        <span class="text-emerald-600 font-normal normal-case">(Tersimpan Terenkripsi)</span>
-                                    @endif
-                                </label>
-                                <input type="password" id="livekit_api_secret" name="livekit_api_secret" value="" placeholder="{{ !empty($settings['livekit_has_secret']) ? 'Biarkan kosong jika tidak ingin mengganti secret' : 'Masukkan API Secret LiveKit' }}" class="form-input font-mono text-xs" autocomplete="new-password">
-                            </div>
-
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="snapshot_interval_seconds" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Interval Snapshot Berkala (Detik)</label>
-                                <input type="number" id="snapshot_interval_seconds" name="snapshot_interval_seconds" min="15" max="120" value="{{ old('snapshot_interval_seconds', $settings['snapshot_interval_seconds'] ?? 30) }}" class="form-input font-mono text-xs">
-                                <p class="text-[11px] text-default-500">Default 30 detik (15-120 detik). Digunakan sebagai cadangan maupun bukti arsip insiden.</p>
-                            </div>
-
-                            <div class="space-y-1.5 min-w-0">
-                                <label for="zoom_snapshot_interval_seconds" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Interval Near-Live Zoom Modal (Detik)</label>
-                                <input type="number" id="zoom_snapshot_interval_seconds" name="zoom_snapshot_interval_seconds" min="2" max="15" value="{{ old('zoom_snapshot_interval_seconds', $settings['zoom_snapshot_interval_seconds'] ?? 3) }}" class="form-input font-mono text-xs">
-                                <p class="text-[11px] text-default-500">Kecepatan refresh frame sementara saat pengawas membuka modal Zoom peserta tanpa LiveKit (default 3 detik).</p>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-default-200/80">
-                            <label class="flex items-start gap-2.5 text-xs cursor-pointer">
-                                <input type="checkbox" name="enforce_camera_before_start" value="1" {{ old('enforce_camera_before_start', $settings['enforce_camera_before_start'] ?? false) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
-                                <span>
-                                    <strong class="block text-default-800">Wajibkan Uji Kamera Lulus Sebelum Tombol Mulai Ujian</strong>
-                                    <span class="text-[11px] text-default-500">Jika ujian memakai kamera pengawas, tombol Mulai Ujian pada halaman Petunjuk dikunci sampai peserta mengizinkan kamera.</span>
-                                </span>
-                            </label>
-
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="testLiveKitServerConnection()" id="btnTestLiveKit" class="btn btn-sm bg-white border border-default-300 hover:bg-default-100 text-default-800 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
-                                    <i data-lucide="wifi" class="size-3.5 text-primary"></i>
-                                    <span>Uji Koneksi LiveKit</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div id="livekitTestResult" class="hidden p-3 rounded-lg text-xs font-medium"></div>
                     </div>
+                </div>
+            </x-cbt.card>
+
+            <x-cbt.card title="4. Monitoring Real-Time (Reverb WebSocket) & Kamera Live Video (LiveKit SFU)" subtitle="Konfigurasikan pemantauan instan via WebSocket dan video kamera bergerak (WebRTC SFU LiveKit). Tanpa LiveKit, sistem otomatis memakai mode Snapshot & Near-Live Zoom yang hemat CPU/RAM.">
+                <input type="hidden" name="proctoring_settings_present" value="1">
+                <div class="space-y-4">
+                    <div class="p-3 rounded-lg bg-default-50 border border-default-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div>
+                            <strong class="text-default-800 block">Status Saluran WebSocket Laravel Reverb</strong>
+                            <span class="text-[11px] text-default-500">
+                                Driver: <code class="font-mono text-primary">{{ $settings['reverb_driver'] ?? 'null' }}</code>
+                                @if(!empty($settings['reverb_enabled']))
+                                    &bull; Target: <code class="font-mono">{{ $settings['reverb_host'] }}:{{ $settings['reverb_port'] }}</code>
+                                @else
+                                    &bull; Atur <code>BROADCAST_CONNECTION=reverb</code> di file <code>.env</code> dan jalankan <code>php artisan reverb:start</code> untuk push &lt; 1 detik.
+                                @endif
+                            </span>
+                        </div>
+                        <div class="shrink-0">
+                            @if(!empty($settings['reverb_enabled']) && !empty($settings['reverb_reachable']))
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Reverb Live Aktif</span>
+                            @elseif(!empty($settings['reverb_enabled']))
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Reverb Menunggu Daemon</span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-default-700">Mode HTTP Polling ({{ $settings['reverb_driver'] ?? 'null' }})</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-4 pt-2 border-t border-default-200/80">
+                        <div>
+                            <label for="livekit_enabled" class="text-xs font-bold text-default-800 block cursor-pointer">
+                                Aktifkan Streaming Live Video WebRTC (LiveKit SFU)
+                            </label>
+                            <span class="text-[11px] text-default-500">Bila aktif, kamera siswa melakukan streaming video bergerak 10-15 FPS ke Grid Kamera Pengawas (membutuhkan server LiveKit Cloud atau Docker LiveKit).</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="livekit_enabled" name="livekit_enabled" value="1" {{ old('livekit_enabled', $settings['livekit_enabled'] ?? false) ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="livekit_url" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">URL Server WebSocket LiveKit</label>
+                            <input type="text" id="livekit_url" name="livekit_url" value="{{ old('livekit_url', $settings['livekit_url'] ?? '') }}" placeholder="Contoh: wss://livekit.institusi.ac.id" class="form-input font-mono text-xs">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="livekit_video_resolution" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Resolusi Streaming Video Peserta</label>
+                            <select id="livekit_video_resolution" name="livekit_video_resolution" class="form-select text-xs">
+                                @foreach(\App\Services\RealtimeConfigService::VIDEO_PROFILES as $resKey => $resMeta)
+                                    <option value="{{ $resKey }}" {{ old('livekit_video_resolution', $settings['livekit_video_resolution'] ?? '360p') === $resKey ? 'selected' : '' }}>{{ $resMeta['label'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="livekit_api_key" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">LiveKit API Key</label>
+                            <input type="text" id="livekit_api_key" name="livekit_api_key" value="{{ old('livekit_api_key', $settings['livekit_api_key'] ?? '') }}" placeholder="APIxxxxx" class="form-input font-mono text-xs">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="livekit_api_secret" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">
+                                LiveKit API Secret
+                                @if(!empty($settings['livekit_has_secret']))
+                                    <span class="text-emerald-600 font-normal normal-case">(Tersimpan Terenkripsi)</span>
+                                @endif
+                            </label>
+                            <input type="password" id="livekit_api_secret" name="livekit_api_secret" value="" placeholder="{{ !empty($settings['livekit_has_secret']) ? 'Biarkan kosong jika tidak ingin mengganti secret' : 'Masukkan API Secret LiveKit' }}" class="form-input font-mono text-xs" autocomplete="new-password">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="snapshot_interval_seconds" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Interval Snapshot Berkala (Detik)</label>
+                            <input type="number" id="snapshot_interval_seconds" name="snapshot_interval_seconds" min="15" max="120" value="{{ old('snapshot_interval_seconds', $settings['snapshot_interval_seconds'] ?? 30) }}" class="form-input font-mono text-xs">
+                            <p class="text-[11px] text-default-500">Default 30 detik (15-120 detik). Digunakan sebagai cadangan maupun bukti arsip insiden.</p>
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="zoom_snapshot_interval_seconds" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Interval Near-Live Zoom Modal (Detik)</label>
+                            <input type="number" id="zoom_snapshot_interval_seconds" name="zoom_snapshot_interval_seconds" min="2" max="15" value="{{ old('zoom_snapshot_interval_seconds', $settings['zoom_snapshot_interval_seconds'] ?? 3) }}" class="form-input font-mono text-xs">
+                            <p class="text-[11px] text-default-500">Kecepatan refresh frame sementara saat pengawas membuka modal Zoom peserta tanpa LiveKit (default 3 detik).</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-default-200/80">
+                        <label class="flex items-start gap-2.5 text-xs cursor-pointer">
+                            <input type="checkbox" name="enforce_camera_before_start" value="1" {{ old('enforce_camera_before_start', $settings['enforce_camera_before_start'] ?? false) ? 'checked' : '' }} class="form-checkbox mt-0.5 rounded text-primary">
+                            <span>
+                                <strong class="block text-default-800">Wajibkan Uji Kamera Lulus Sebelum Tombol Mulai Ujian</strong>
+                                <span class="text-[11px] text-default-500">Jika ujian memakai kamera pengawas, tombol Mulai Ujian pada halaman Petunjuk dikunci sampai peserta mengizinkan kamera.</span>
+                            </span>
+                        </label>
+
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="testLiveKitServerConnection()" id="btnTestLiveKit" class="btn btn-sm bg-white border border-default-300 hover:bg-default-100 text-default-800 font-semibold text-xs inline-flex items-center gap-1.5 cursor-pointer transition">
+                                <i data-lucide="wifi" class="size-3.5 text-primary"></i>
+                                <span>Uji Koneksi LiveKit</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="livekitTestResult" class="hidden p-3 rounded-lg text-xs font-medium"></div>
                 </div>
             </x-cbt.card>
         </div>
@@ -1754,20 +1950,42 @@
         // Hide all panes
         document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
 
-        // Reset all buttons
+        // Reset all category card buttons
         document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.classList.remove('border-primary', 'text-primary');
-            btn.classList.add('border-transparent', 'text-default-500');
+            btn.setAttribute('aria-selected', 'false');
+            btn.classList.remove('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20', 'shadow-2xs');
+            btn.classList.add('border-default-200', 'bg-white');
+            const iconWrap = btn.querySelector('.tab-btn-icon');
+            if (iconWrap) {
+                iconWrap.classList.remove('bg-primary', 'text-white');
+                iconWrap.classList.add('bg-default-100', 'text-default-600');
+            }
+            const titleEl = btn.querySelector('.tab-btn-title');
+            if (titleEl) {
+                titleEl.classList.remove('text-primary');
+                titleEl.classList.add('text-default-800');
+            }
         });
 
-        // Activate selected pane and button
+        // Activate selected pane and category card button
         const activePane = document.getElementById('tab-pane-' + tabId);
         const activeBtn = document.getElementById('tab-btn-' + tabId);
 
         if (activePane) activePane.classList.remove('hidden');
         if (activeBtn) {
-            activeBtn.classList.remove('border-transparent', 'text-default-500');
-            activeBtn.classList.add('border-primary', 'text-primary');
+            activeBtn.setAttribute('aria-selected', 'true');
+            activeBtn.classList.remove('border-default-200', 'bg-white');
+            activeBtn.classList.add('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20', 'shadow-2xs');
+            const iconWrap = activeBtn.querySelector('.tab-btn-icon');
+            if (iconWrap) {
+                iconWrap.classList.remove('bg-default-100', 'text-default-600');
+                iconWrap.classList.add('bg-primary', 'text-white');
+            }
+            const titleEl = activeBtn.querySelector('.tab-btn-title');
+            if (titleEl) {
+                titleEl.classList.remove('text-default-800');
+                titleEl.classList.add('text-primary');
+            }
         }
 
         // Update hidden active_tab input in form
@@ -1855,14 +2073,26 @@
     }
 
     function setCertColors(primary, accent) {
-        document.getElementById('cert_primary_color').value = primary;
-        document.getElementById('cert_primary_color_picker').value = primary;
-        document.getElementById('cert_accent_color').value = accent;
-        document.getElementById('cert_accent_color_picker').value = accent;
+        setCertTemplateColors('cert_', primary, accent);
+    }
+
+    function setCertTemplateColors(prefix, primary, accent) {
+        const pIn = document.getElementById(prefix + 'primary_color');
+        const pPick = document.getElementById(prefix + 'primary_color_picker');
+        const aIn = document.getElementById(prefix + 'accent_color');
+        const aPick = document.getElementById(prefix + 'accent_color_picker');
+        if (pIn) pIn.value = primary;
+        if (pPick) pPick.value = primary;
+        if (aIn) aIn.value = accent;
+        if (aPick) aPick.value = accent;
     }
 
     function insertCertTag(tag) {
-        const textarea = document.getElementById('cert_statement_template');
+        insertCertTagFor('cert_statement_template', tag);
+    }
+
+    function insertCertTagFor(textareaId, tag) {
+        const textarea = document.getElementById(textareaId);
         if (!textarea) return;
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
@@ -1870,6 +2100,98 @@
         textarea.value = text.substring(0, start) + tag + text.substring(end);
         textarea.focus();
         textarea.selectionStart = textarea.selectionEnd = start + tag.length;
+    }
+
+    function switchCertTypeSubtab(typeKey) {
+        document.querySelectorAll('.cert-subtab-pane').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.cert-subtab-btn').forEach(btn => {
+            btn.classList.remove('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20');
+            btn.classList.add('border-default-200', 'bg-white');
+            const titleEl = btn.querySelector('span');
+            if (titleEl) {
+                titleEl.classList.remove('text-primary');
+                titleEl.classList.add('text-default-800');
+            }
+        });
+        const activePane = document.getElementById('cert-subtab-pane-' + typeKey);
+        const activeBtn = document.getElementById('cert-subtab-btn-' + typeKey);
+        if (activePane) activePane.classList.remove('hidden');
+        if (activeBtn) {
+            activeBtn.classList.remove('border-default-200', 'bg-white');
+            activeBtn.classList.add('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20');
+            const titleEl = activeBtn.querySelector('span');
+            if (titleEl) {
+                titleEl.classList.remove('text-default-800');
+                titleEl.classList.add('text-primary');
+            }
+        }
+    }
+
+    function switchExamCardSubtab(typeKey) {
+        document.querySelectorAll('.exam-card-subtab-pane').forEach(el => el.classList.add('hidden'));
+        document.querySelectorAll('.exam-card-subtab-btn').forEach(btn => {
+            btn.classList.remove('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20');
+            btn.classList.add('border-default-200', 'bg-white');
+            const titleEl = btn.querySelector('span');
+            if (titleEl) {
+                titleEl.classList.remove('text-primary');
+                titleEl.classList.add('text-default-800');
+            }
+        });
+        const activePane = document.getElementById('exam-card-subtab-pane-' + typeKey);
+        const activeBtn = document.getElementById('exam-card-subtab-btn-' + typeKey);
+        if (activePane) activePane.classList.remove('hidden');
+        if (activeBtn) {
+            activeBtn.classList.remove('border-default-200', 'bg-white');
+            activeBtn.classList.add('border-primary', 'bg-primary/[0.06]', 'ring-1', 'ring-primary/20');
+            const titleEl = activeBtn.querySelector('span');
+            if (titleEl) {
+                titleEl.classList.remove('text-default-800');
+                titleEl.classList.add('text-primary');
+            }
+        }
+        updateExamCardPreview(typeKey);
+    }
+
+    function setExamCardPresetColors(typeKey, primary, accent) {
+        const pIn = document.getElementById('card_' + typeKey + '_primary_color');
+        const pPick = document.getElementById('card_' + typeKey + '_primary_picker');
+        const aIn = document.getElementById('card_' + typeKey + '_accent_color');
+        const aPick = document.getElementById('card_' + typeKey + '_accent_picker');
+        if (pIn) pIn.value = primary;
+        if (pPick) pPick.value = primary;
+        if (aIn) aIn.value = accent;
+        if (aPick) aPick.value = accent;
+        updateExamCardPreview(typeKey);
+    }
+
+    function updateExamCardPreview(typeKey) {
+        const prim = (document.getElementById('card_' + typeKey + '_primary_color')?.value || '#14213d').trim();
+        const acc = (document.getElementById('card_' + typeKey + '_accent_color')?.value || '#2e33ff').trim();
+        const badge = document.getElementById('card_' + typeKey + '_badge_label')?.value || '';
+        const title = document.getElementById('card_' + typeKey + '_title')?.value || '';
+        const subtitle = document.getElementById('card_' + typeKey + '_subtitle')?.value || '';
+        const footer = document.getElementById('card_' + typeKey + '_footer_note')?.value || '';
+
+        const box = document.getElementById('exam-card-preview-' + typeKey);
+        const stripe = document.getElementById('exam-card-preview-stripe-' + typeKey);
+        const badgeEl = document.getElementById('exam-card-preview-badge-' + typeKey);
+        const titleEl = document.getElementById('exam-card-preview-title-' + typeKey);
+        const subEl = document.getElementById('exam-card-preview-subtitle-' + typeKey);
+        const footEl = document.getElementById('exam-card-preview-footer-' + typeKey);
+
+        if (box) box.style.borderColor = prim;
+        if (stripe) stripe.style.background = 'linear-gradient(90deg, ' + prim + ', ' + acc + ')';
+        if (badgeEl) {
+            badgeEl.style.backgroundColor = acc;
+            badgeEl.textContent = badge;
+        }
+        if (titleEl) {
+            titleEl.style.color = prim;
+            titleEl.textContent = title;
+        }
+        if (subEl) subEl.textContent = subtitle;
+        if (footEl) footEl.textContent = footer;
     }
 
     function testLiveKitServerConnection() {
@@ -1932,7 +2254,7 @@
 
     // Auto-restore tab from query param, hash, or sessionStorage on load
     document.addEventListener('DOMContentLoaded', function () {
-        const validTabs = ['profile', 'branding', 'certificate', 'system', 'tools'];
+        const validTabs = ['profile', 'branding', 'certificate', 'exam_card', 'system', 'tools'];
         const urlParams = new URLSearchParams(window.location.search);
         const queryTab = urlParams.get('tab');
         const hash = window.location.hash.replace('#', '');

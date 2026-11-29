@@ -3,13 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kartu Peserta Ujian - {{ $student->name }} - {{ $exam->code }}</title>
+    <title>Kartu Peserta Ujian - {{ $student->name }}</title>
     @php
         $branding = $branding ?? app(\App\Services\BrandingService::class)->getBranding();
         $cardInst = $exam->institution ?? \App\Models\Institution::first();
         $cardInstName = $cardInst?->name ?: $branding['institution_name'];
         $cardLogoUrl = $cardInst?->logo_url ?: $branding['logo_url'];
-        $doc = app(\App\Services\DocumentConfigService::class)->getSettings($cardInst);
+        $docService = app(\App\Services\DocumentConfigService::class);
+        $doc = $docService->getSettings($cardInst);
+        $assessmentType = (string) ($exam->assessment_type ?: 'academic');
+        $cardTpl = $docService->getExamCardTemplate($assessmentType);
+        $rulesService = app(\App\Services\ExamRulesService::class);
+        $deliveryMode = $exam->getDeliveryMode($participant->session);
+        $deliveryMeta = $rulesService->deliveryModeMeta($deliveryMode);
+        $cardRules = $rulesService->rulesForExam($exam, $participant->session, $cardTpl['custom_rules'] ?? null);
+
         $scheme = request()->getScheme() ?: 'https';
         $studentHost = config('cbt.student_domain', 'ujian.tesloka.test');
         $studentIdent = $student->identity_number ?? $student->username;
@@ -26,6 +34,10 @@
             font-style: normal;
             font-display: swap;
         }
+        :root {
+            --card-primary: {{ $cardTpl['primary_color'] }};
+            --card-accent: {{ $cardTpl['accent_color'] }};
+        }
         @page {
             size: A4 portrait;
             margin: 15mm 20mm;
@@ -35,7 +47,7 @@
         }
         body {
             font-family: 'Sora', system-ui, -apple-system, sans-serif;
-            color: #14213d;
+            color: var(--card-primary);
             background: #f8fafc;
             margin: 0;
             padding: 0;
@@ -53,7 +65,7 @@
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
         .btn-print {
-            background: #2e33ff;
+            background: var(--card-accent);
             color: #ffffff;
             border: none;
             padding: 8px 18px;
@@ -80,44 +92,61 @@
             max-width: 720px;
             margin: 0 auto;
             background: #ffffff;
-            border: 2px solid #14213d;
+            border: 2px solid var(--card-primary);
+            border-top: 7px solid var(--card-accent);
             border-radius: 8px;
             padding: 22px 24px;
             box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
             box-sizing: border-box;
+            @if($assessmentType === 'certification_language')
+                background-image: radial-gradient(circle at top right, rgba(20, 187, 166, 0.06), transparent 42%);
+            @elseif($assessmentType === 'certification_competency')
+                border-style: solid;
+                box-shadow: inset 0 0 0 2px rgba(79, 70, 229, 0.08), 0 4px 12px rgba(15, 23, 42, 0.08);
+            @elseif($assessmentType === 'tryout')
+                border-style: dashed;
+                border-top-style: solid;
+            @endif
         }
         .header {
-            border-bottom: 2px solid #14213d;
+            border-bottom: 1.5px solid #e2e8f0;
             padding-bottom: 12px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
+            justify-content: flex-start;
         }
-        .inst-title {
-            text-align: right;
+        .card-title-block {
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 10px;
         }
-        .inst-name {
-            font-size: 11.5pt;
-            font-weight: 800;
+        .type-pill {
+            display: inline-block;
+            background: var(--card-accent);
+            color: #ffffff;
+            font-size: 7.5pt;
+            font-weight: 700;
+            letter-spacing: 0.9px;
             text-transform: uppercase;
-            color: #14213d;
-        }
-        .inst-sub {
-            font-size: 8.5pt;
-            color: #64728b;
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
         }
         .card-title {
-            text-align: center;
-            font-size: 13pt;
+            font-size: 13.5pt;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: #14213d;
-            margin-bottom: 16px;
-            border-bottom: 1px dashed #cbd5e1;
-            padding-bottom: 8px;
+            color: var(--card-primary);
+            margin: 0;
+        }
+        .card-subtitle {
+            font-size: 8.5pt;
+            color: #64728b;
+            margin-top: 2px;
+            font-weight: 500;
         }
         .main-content {
             display: flex;
@@ -165,11 +194,12 @@
         }
         .info-table td.val {
             font-weight: 600;
-            color: #14213d;
+            color: var(--card-primary);
         }
         .schedule-box {
             background: #f8fafc;
             border: 1px solid #cbd5e1;
+            border-left: 3.5px solid var(--card-accent);
             border-radius: 6px;
             padding: 12px;
             margin-bottom: 14px;
@@ -179,7 +209,7 @@
             font-size: 9pt;
             font-weight: 700;
             text-transform: uppercase;
-            color: #14213d;
+            color: var(--card-primary);
         }
         .rules-box {
             font-size: 8pt;
@@ -192,6 +222,19 @@
         .rules-box ol {
             margin: 4px 0;
             padding-left: 18px;
+        }
+        .rules-box li {
+            margin-bottom: 3px;
+        }
+        .card-footer-note {
+            font-size: 7.8pt;
+            color: var(--card-primary);
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 5px;
+            padding: 6px 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
         }
         .footer-signs {
             display: flex;
@@ -280,7 +323,8 @@
             }
             .card-wrapper {
                 box-shadow: none !important;
-                border: 1.5px solid #000 !important;
+                border-color: var(--card-primary) !important;
+                border-top-color: var(--card-accent) !important;
                 padding: 15px !important;
                 max-width: 100% !important;
                 margin: 0 !important;
@@ -293,7 +337,7 @@
     <div class="no-print">
         <div>
             <a href="{{ route('student.exam.index') }}" style="color: #64728b; text-decoration: none; font-size: 13px;">&larr; Kembali ke Daftar Ujian</a>
-            <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">Kartu Peserta Ujian Resmi</div>
+            <div style="font-size: 11px; color: #94a3b8; margin-top: 2px;">{{ $cardTpl['title'] }} ({{ $cardTpl['label'] }})</div>
         </div>
         <button onclick="window.print()" class="btn-print">
             <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
@@ -303,16 +347,18 @@
 
     <div class="doc-viewport-container">
         <div class="card-wrapper">
-            <!-- HEADER KOP -->
+            <!-- HEADER KOP: Logo Institusi Saja -->
             <div class="header">
                 <img src="{{ $cardLogoUrl }}" alt="{{ $cardInstName }}" style="width: auto; height: auto; max-height: 46px; max-width: 240px; object-fit: contain; flex-shrink: 0;">
-                <div class="inst-title">
-                    <div class="inst-name">{{ $cardInstName }}</div>
-                    <div class="inst-sub">KARTU TANDA PESERTA EVALUASI AKADEMIK</div>
-                </div>
             </div>
 
-            <div class="card-title">KARTU PESERTA UJIAN</div>
+            <div class="card-title-block">
+                <span class="type-pill">{{ $cardTpl['badge_label'] }}</span>
+                <div class="card-title">{{ $cardTpl['title'] }}</div>
+                @if(!empty($cardTpl['subtitle']))
+                    <div class="card-subtitle">{{ $cardTpl['subtitle'] }}</div>
+                @endif
+            </div>
 
             <div class="main-content">
                 <div style="display: flex; flex-direction: column; gap: 8px; align-items: center;">
@@ -320,8 +366,8 @@
                         <img src="{{ $student->photo_url }}" alt="{{ $student->name }}">
                     </div>
                     <div style="font-family: monospace; font-size: 7.5pt; text-align: center; border: 1px solid #cbd5e1; padding: 4px; border-radius: 4px; background: #f8fafc; width: 110px;">
-                        <div style="font-weight: 700; color: #2e33ff;">TOKEN VERIFIKASI</div>
-                        <div style="font-size: 8.5pt; letter-spacing: 1px;">{{ strtoupper(substr(md5($participant->id . $exam->code), 0, 8)) }}</div>
+                        <div style="font-weight: 700; color: var(--card-accent);">TOKEN VERIFIKASI</div>
+                        <div style="font-size: 8.5pt; letter-spacing: 1px;">{{ strtoupper(substr(md5($participant->id . $exam->title), 0, 8)) }}</div>
                     </div>
                 </div>
 
@@ -347,14 +393,19 @@
                         <td class="val">{{ $exam->subject->name ?? '-' }}</td>
                     </tr>
                     <tr>
-                        <td class="label">Nama &amp; Kode Ujian</td>
+                        <td class="label">Nama Ujian</td>
                         <td class="colon">:</td>
-                        <td class="val">{{ $exam->title }} (<code>{{ $exam->code }}</code>)</td>
+                        <td class="val">{{ $exam->title }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Mode Pelaksanaan</td>
+                        <td class="colon">:</td>
+                        <td class="val">{{ $deliveryMeta['label'] }}</td>
                     </tr>
                     <tr>
                         <td class="label">Nomor Kursi</td>
                         <td class="colon">:</td>
-                        <td class="val" style="color: #2e33ff; font-weight: 800; font-size: 10.5pt;">{{ $participant->seat_number ?? '-' }}</td>
+                        <td class="val" style="color: var(--card-accent); font-weight: 800; font-size: 10.5pt;">{{ $participant->seat_number ?? '-' }}</td>
                     </tr>
                 </table>
             </div>
@@ -363,12 +414,12 @@
                 <h4>Jadwal &amp; Lokasi Pelaksanaan Sesi:</h4>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 9pt;">
                     <div>
-                        <span style="color: #64728b; display: block; font-size: 8pt;">Sesi &amp; Kode:</span>
-                        <strong>{{ $participant->session->name ?? 'Sesi Ujian' }} ({{ $participant->session->session_code ?? '-' }})</strong>
+                        <span style="color: #64728b; display: block; font-size: 8pt;">Sesi Ujian:</span>
+                        <strong>{{ $participant->session->name ?? 'Sesi Ujian' }}</strong>
                     </div>
                     <div>
                         <span style="color: #64728b; display: block; font-size: 8pt;">Ruang Ujian:</span>
-                        <strong>{{ $participant->session->room->name ?? 'Ruang Ujian' }}</strong>
+                        <strong>{{ $participant->session->room->name ?? ($deliveryMode === 'online' ? 'Daring (Online)' : 'Ruang Ujian') }}</strong>
                     </div>
                     <div>
                         <span style="color: #64728b; display: block; font-size: 8pt;">Waktu Mulai:</span>
@@ -378,14 +429,19 @@
             </div>
 
             <div class="rules-box">
-                <strong>TATA TERTIB RINGKAS PESERTA UJIAN:</strong>
+                <strong>TATA TERTIB PESERTA UJIAN ({{ strtoupper($deliveryMeta['short_label']) }}):</strong>
                 <ol>
-                    <li>Peserta wajib hadir di ruang ujian 15 menit sebelum sesi dimulai dengan membawa Kartu Peserta ini dan kartu identitas resmi.</li>
-                    <li>Dilarang membawa alat komunikasi, catatan, contekan, gawai elektronik tambahan, atau perangkat perekam ke dalam ruang ujian.</li>
-                    <li>Pengerjaan ujian wajib menggunakan browser resmi yang ditentukan (Safe Exam Browser bila diwajibkan oleh panitia).</li>
-                    <li>Setiap bentuk kecurangan, membuka tab browser lain, atau keluar dari jendela ujian akan dicatat otomatis ke dalam sistem pengawasan.</li>
+                    @foreach($cardRules as $ruleItem)
+                        <li><strong>{{ $ruleItem['title'] }}:</strong> {{ $ruleItem['body'] }}</li>
+                    @endforeach
                 </ol>
             </div>
+
+            @if(!empty($cardTpl['footer_note']))
+                <div class="card-footer-note">
+                    Catatan Khusus: {{ $cardTpl['footer_note'] }}
+                </div>
+            @endif
 
             <div class="footer-signs">
                 <div class="sign-col">

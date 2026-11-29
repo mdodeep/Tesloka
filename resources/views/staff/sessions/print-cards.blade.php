@@ -7,6 +7,7 @@
     @php
         $branding = $branding ?? app(\App\Services\BrandingService::class)->getBranding();
         $institution = $session->exam->institution ?? \App\Models\Institution::first();
+        $sessionCardTpl = app(\App\Services\DocumentConfigService::class)->getExamCardTemplate($session->exam->assessment_type ?? 'academic');
         $logoUrl = $institution?->logo_url ?: $branding['logo_url'];
         $instName = $institution?->name ?: $branding['institution_name'];
         $isPdfMode = (bool) ($isPdf ?? false);
@@ -529,7 +530,7 @@
                                                 <table style="width: 100%; border-collapse: collapse;">
                                                     <tr>
                                                         <td style="vertical-align: middle;">
-                                                            <div class="title">KARTU PESERTA UJIAN</div>
+                                                            <div class="title">{{ $sessionCardTpl['title'] }}</div>
                                                             <div class="subtitle">{{ $instName }}</div>
                                                         </td>
                                                         <td style="text-align: right; vertical-align: middle;">
@@ -609,7 +610,7 @@
                                     <div class="header-brand">
                                         <img src="{{ $logoUrl }}" alt="Logo" class="card-logo">
                                         <div style="min-width: 0;">
-                                            <div class="title">KARTU PESERTA UJIAN</div>
+                                            <div class="title">{{ $sessionCardTpl['title'] }}</div>
                                             <div class="subtitle">{{ $instName }}</div>
                                         </div>
                                     </div>

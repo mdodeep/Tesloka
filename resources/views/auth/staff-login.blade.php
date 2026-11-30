@@ -39,6 +39,8 @@
             </label>
         </div>
 
+        <x-cbt.captcha action="staff_login" />
+
         <button type="submit" class="btn btn-primary w-full py-2.5 rounded-lg shadow-xs font-bold text-sm tracking-wide transition-all">
             Masuk ke Portal Staf
         </button>

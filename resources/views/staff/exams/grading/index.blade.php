@@ -113,7 +113,7 @@
                                 {{ $res->student->name }}
                             </td>
                             <td class="px-3 py-3.5 font-mono text-default-500 whitespace-nowrap">
-                                {{ $res->student->nisn ?? $res->student->username }}
+                                {{ $res->student->identity_number ?? $res->student->username }}
                             </td>
                             <td class="px-3 py-3.5 text-center font-mono font-bold text-default-800 text-sm whitespace-nowrap">
                                 {{ number_format($res->total_score, 1) }} / {{ number_format($res->max_score, 1) }}

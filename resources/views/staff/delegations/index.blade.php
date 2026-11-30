@@ -80,7 +80,6 @@
                                 @if ($del->status === 'active')
                                     <form method="POST" action="{{ route('staff.delegations.revoke', $del) }}" class="inline" onsubmit="return confirm('Cabut delegasi ini?')">
                                         @csrf
-                                        @method('PATCH')
                                         <button type="submit" class="btn btn-sm bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 rounded-lg text-xs font-semibold transition cursor-pointer">
                                             Cabut
                                         </button>
@@ -173,11 +172,12 @@
             <div>
                 <label class="block text-[11px] font-bold uppercase tracking-wider text-default-600 mb-1.5">Cakupan Kewenangan (Scope)</label>
                 <select name="scope" required class="form-select w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                    <option value="exam.publish">Persetujuan & Penerbitan Ujian (exam.publish)</option>
-                    <option value="grading.regrade">Persetujuan Regrade Nilai (grading.regrade)</option>
-                    <option value="proctoring.manage">Kontrol Sesi Peserta & Waktu Tambahan (proctoring.manage)</option>
-                    <option value="questions.approve">Persetujuan Publikasi Soal (questions.approve)</option>
-                    <option value="*">Seluruh Wewenang Administratif (*)</option>
+                    @foreach(($delegatablePermissions ?? collect()) as $perm)
+                        <option value="{{ $perm->name }}">{{ $perm->display_name }} ({{ $perm->name }})</option>
+                    @endforeach
+                    @if(auth('staff')->user()?->isAdmin())
+                        <option value="*">Seluruh Wewenang Administratif (*)</option>
+                    @endif
                 </select>
             </div>
 

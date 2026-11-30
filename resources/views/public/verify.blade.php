@@ -39,7 +39,7 @@
         </div>
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-primary text-xs font-bold border border-blue-200">
             <i data-lucide="shield-check" class="size-3.5"></i>
-            Public Validator
+            Verifikasi Resmi
         </span>
     </header>
 
@@ -162,7 +162,7 @@
                     <div class="p-4 rounded-xl bg-secondary text-slate-100 font-mono text-xs space-y-2 border border-secondary-800 shadow-2xs">
                         <div class="flex items-center justify-between text-default-400 text-[10px] uppercase font-bold border-b border-secondary-800 pb-2">
                             <span>Integritas Kriptografis (SHA-256)</span>
-                            <span class="text-emerald-400">Database Record Match</span>
+                            <span class="text-emerald-400">Tercatat Resmi di Sistem</span>
                         </div>
                         <div class="break-all">
                             <span class="text-default-500">Receipt Token :</span> <span class="text-amber-300 font-bold">{{ $attempt->submission_receipt }}</span>

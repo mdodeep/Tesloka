@@ -68,56 +68,68 @@
                             </a>
                         </li>
 
+                        @php $staffUser = auth('staff')->user(); @endphp
+
                         <!-- 2. MASTER DATA -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin']))
+                        @if($staffUser->hasAnyPermission(['academic.manage', 'users.view', 'users.manage']))
                             <li class="menu-title">
                                 <span>Master Data</span>
                             </li>
-                            <li class="menu-item">
-                                <a href="{{ route('staff.academic.index') }}" class="menu-link {{ request()->routeIs('staff.academic.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="building-2" class="size-4.5"></i></span>
-                                    <span class="menu-text">Struktur Akademik</span>
-                                </a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="{{ route('staff.users.index') }}" class="menu-link {{ request()->routeIs('staff.users.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="users" class="size-4.5"></i></span>
-                                    <span class="menu-text">Manajemen Pengguna</span>
-                                </a>
-                            </li>
+                            @if($staffUser->hasPermission('academic.manage'))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.academic.index') }}" class="menu-link {{ request()->routeIs('staff.academic.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="building-2" class="size-4.5"></i></span>
+                                        <span class="menu-text">Struktur Akademik</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasAnyPermission(['users.view', 'users.manage']))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.users.index') }}" class="menu-link {{ request()->routeIs('staff.users.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="users" class="size-4.5"></i></span>
+                                        <span class="menu-text">Manajemen Pengguna</span>
+                                    </a>
+                                </li>
+                            @endif
                         @endif
 
                         <!-- 3. KONTEN & ASESMEN -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'exam_coordinator', 'academic_coordinator', 'approver']))
+                        @if($staffUser->hasAnyPermission(['questions.view', 'questions.create', 'questions.edit', 'questions.approve', 'exams.view', 'exams.create', 'exams.edit']))
                             <li class="menu-title">
                                 <span>Konten &amp; Asesmen</span>
                             </li>
-                            <li class="menu-item">
-                                <a href="{{ route('staff.question-banks.index') }}" class="menu-link {{ request()->routeIs('staff.question-banks.*', 'staff.questions.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="file-question" class="size-4.5"></i></span>
-                                    <span class="menu-text">Bank Soal &amp; Konten</span>
-                                </a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="{{ route('staff.media.index') }}" class="menu-link {{ request()->routeIs('staff.media.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="image" class="size-4.5"></i></span>
-                                    <span class="menu-text">Pustaka Media</span>
-                                </a>
-                            </li>
-                            <li class="menu-item">
-                                <a href="{{ route('staff.exams.index') }}" class="menu-link {{ request()->routeIs('staff.exams.*') && !request()->routeIs('staff.exams.grading.*', 'staff.exams.reports.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="file-text" class="size-4.5"></i></span>
-                                    <span class="menu-text">Perancangan Ujian</span>
-                                </a>
-                            </li>
+                            @if($staffUser->hasAnyPermission(['questions.view', 'questions.create', 'questions.edit', 'questions.approve']))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.question-banks.index') }}" class="menu-link {{ request()->routeIs('staff.question-banks.*', 'staff.questions.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="file-question" class="size-4.5"></i></span>
+                                        <span class="menu-text">Bank Soal &amp; Konten</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasAnyPermission(['questions.view', 'questions.create', 'questions.edit', 'exams.create', 'exams.edit']))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.media.index') }}" class="menu-link {{ request()->routeIs('staff.media.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="image" class="size-4.5"></i></span>
+                                        <span class="menu-text">Pustaka Media</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasAnyPermission(['exams.view', 'exams.create', 'exams.edit']))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.exams.index') }}" class="menu-link {{ request()->routeIs('staff.exams.*') && !request()->routeIs('staff.exams.grading.*', 'staff.exams.reports.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="file-text" class="size-4.5"></i></span>
+                                        <span class="menu-text">Perancangan Ujian</span>
+                                    </a>
+                                </li>
+                            @endif
                         @endif
 
                         <!-- 4. PELAKSANAAN CBT -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'proctor', 'exam_coordinator', 'academic_coordinator', 'academic_operator', 'technical_officer', 'helpdesk_officer', 'auditor']))
+                        @if($staffUser->hasAnyPermission(['rooms.manage', 'exams.view', 'exams.assign', 'proctoring.view', 'payments.manage']))
                             <li class="menu-title">
                                 <span>Pelaksanaan Ujian</span>
                             </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'proctor', 'exam_coordinator', 'academic_coordinator', 'academic_operator', 'technical_officer', 'auditor']))
+                            @if($staffUser->hasPermission('rooms.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.rooms.index') }}" class="menu-link {{ request()->routeIs('staff.rooms.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="door-open" class="size-4.5"></i></span>
@@ -125,13 +137,15 @@
                                     </a>
                                 </li>
                             @endif
-                            <li class="menu-item">
-                                <a href="{{ route('staff.sessions.index') }}" class="menu-link {{ request()->routeIs('staff.sessions.*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="calendar-clock" class="size-4.5"></i></span>
-                                    <span class="menu-text">Sesi &amp; Penjadwalan</span>
-                                </a>
-                            </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'exam_coordinator', 'academic_operator']) && app(\App\Services\PaymentPolicyService::class)->isPaymentMenuVisible())
+                            @if($staffUser->hasAnyPermission(['exams.view', 'exams.assign', 'proctoring.view']))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.sessions.index') }}" class="menu-link {{ request()->routeIs('staff.sessions.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="calendar-clock" class="size-4.5"></i></span>
+                                        <span class="menu-text">Sesi &amp; Penjadwalan</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasPermission('payments.manage') && app(\App\Services\PaymentPolicyService::class)->isPaymentMenuVisible())
                                 @php $pendingPaymentsCount = \App\Models\ExamPayment::where('status', 'pending')->count(); @endphp
                                 <li class="menu-item">
                                     <a href="{{ route('staff.payments.index') }}" class="menu-link {{ request()->routeIs('staff.payments.*') ? 'active !bg-primary !text-white' : '' }}">
@@ -146,11 +160,11 @@
                         @endif
 
                         <!-- 5. EVALUASI & KELULUSAN -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'academic_coordinator', 'exam_coordinator', 'grader', 'grading_moderator', 'approver', 'auditor', 'academic_operator']))
+                        @if($staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate', 'results.view', 'results.publish', 'reports.view']))
                             <li class="menu-title">
                                 <span>Evaluasi &amp; Kelulusan</span>
                             </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'exam_coordinator', 'grader', 'grading_moderator', 'approver']))
+                            @if($staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.grading.overview') }}" class="menu-link {{ request()->routeIs('staff.grading.*', 'staff.exams.grading.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="award" class="size-4.5"></i></span>
@@ -158,13 +172,15 @@
                                     </a>
                                 </li>
                             @endif
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'academic_coordinator', 'exam_coordinator', 'grading_moderator', 'approver', 'auditor', 'academic_operator']))
+                            @if($staffUser->hasAnyPermission(['results.view', 'results.publish']))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.graduation.index') }}" class="menu-link {{ request()->routeIs('staff.graduation.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="check-check" class="size-4.5"></i></span>
                                         <span class="menu-text">Hasil &amp; Kelulusan</span>
                                     </a>
                                 </li>
+                            @endif
+                            @if($staffUser->hasPermission('reports.view'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.reports.overview') }}" class="menu-link {{ request()->routeIs('staff.reports.*', 'staff.exams.reports.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="bar-chart-3" class="size-4.5"></i></span>
@@ -175,11 +191,19 @@
                         @endif
 
                         <!-- 6. TATA KELOLA & KEPATUHAN -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'academic_coordinator', 'exam_coordinator', 'approver', 'teacher', 'auditor', 'technical_officer']))
+                        @if($staffUser->hasAnyPermission(['roles.manage', 'delegations.manage', 'approvals.manage', 'exams.publish', 'grading.regrade', 'questions.approve', 'results.publish', 'audit.view']))
                             <li class="menu-title">
                                 <span>Tata Kelola &amp; Kepatuhan</span>
                             </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'academic_coordinator', 'exam_coordinator', 'approver']))
+                            @if($staffUser->hasPermission('roles.manage'))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.roles.index') }}" class="menu-link {{ request()->routeIs('staff.roles.*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="key-round" class="size-4.5"></i></span>
+                                        <span class="menu-text">Peran &amp; Hak Akses</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasPermission('delegations.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.delegations.index') }}" class="menu-link {{ request()->routeIs('staff.delegations.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="shield-check" class="size-4.5"></i></span>
@@ -187,7 +211,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'academic_coordinator', 'exam_coordinator', 'approver', 'teacher']))
+                            @if($staffUser->hasAnyPermission(['approvals.manage', 'exams.publish', 'grading.regrade', 'questions.approve', 'results.publish']))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.approvals.index') }}" class="menu-link {{ request()->routeIs('staff.approvals.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="user-check" class="size-4.5"></i></span>
@@ -195,7 +219,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'auditor', 'technical_officer']))
+                            @if($staffUser->hasPermission('audit.view'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.security.audit-logs') }}" class="menu-link {{ request()->routeIs('staff.security.audit-logs*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="file-spreadsheet" class="size-4.5"></i></span>
@@ -206,11 +230,11 @@
                         @endif
 
                         <!-- 7. SISTEM & INTEGRASI -->
-                        @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'technical_officer']))
+                        @if($staffUser->hasAnyPermission(['settings.manage', 'system.preflight', 'backups.manage', 'integrations.manage']))
                             <li class="menu-title">
                                 <span>Sistem &amp; Integrasi</span>
                             </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin']))
+                            @if($staffUser->hasPermission('settings.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.settings.general') }}" class="menu-link {{ request()->routeIs('staff.settings.general*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="sliders-horizontal" class="size-4.5"></i></span>
@@ -218,19 +242,23 @@
                                     </a>
                                 </li>
                             @endif
-                            <li class="menu-item">
-                                <a href="{{ route('staff.system.health') }}" class="menu-link {{ request()->routeIs('staff.system.health*') ? 'active !bg-primary !text-white' : '' }}">
-                                    <span class="menu-icon"><i data-lucide="activity" class="size-4.5"></i></span>
-                                    <span class="menu-text">Kesehatan Sistem (Health)</span>
-                                </a>
-                            </li>
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin']))
+                            @if($staffUser->hasPermission('system.preflight'))
+                                <li class="menu-item">
+                                    <a href="{{ route('staff.system.health') }}" class="menu-link {{ request()->routeIs('staff.system.health*') ? 'active !bg-primary !text-white' : '' }}">
+                                        <span class="menu-icon"><i data-lucide="activity" class="size-4.5"></i></span>
+                                        <span class="menu-text">Kesehatan Sistem (Health)</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if($staffUser->hasPermission('backups.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.backups.index') }}" class="menu-link {{ request()->routeIs('staff.backups.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="database" class="size-4.5"></i></span>
                                         <span class="menu-text">Cadangan &amp; Arsip</span>
                                     </a>
                                 </li>
+                            @endif
+                            @if($staffUser->hasPermission('integrations.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.integrations.index') }}" class="menu-link {{ request()->routeIs('staff.integrations.*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="cpu" class="size-4.5"></i></span>
@@ -238,7 +266,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin']))
+                            @if($staffUser->hasPermission('settings.manage'))
                                 <li class="menu-item">
                                     <a href="{{ route('staff.settings.smtp.index') }}" class="menu-link {{ request()->routeIs('staff.settings.smtp*') ? 'active !bg-primary !text-white' : '' }}">
                                         <span class="menu-icon"><i data-lucide="mail" class="size-4.5"></i></span>

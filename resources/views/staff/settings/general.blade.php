@@ -1340,6 +1340,55 @@
                     <div id="livekitTestResult" class="hidden p-3 rounded-lg text-xs font-medium"></div>
                 </div>
             </x-cbt.card>
+
+            <x-cbt.card title="5. Keamanan CAPTCHA Portal (Google reCAPTCHA &amp; Cloudflare Turnstile)" subtitle="Lindungi halaman masuk, pendaftaran mandiri, dan cek sertifikat dari serangan bot. Nonaktif secara bawaan agar tetap berfungsi pada jaringan sekolah tanpa internet.">
+                <input type="hidden" name="captcha_settings_present" value="1">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <div>
+                            <label for="captcha_enabled" class="text-xs font-bold text-default-800 block cursor-pointer">
+                                Aktifkan Verifikasi CAPTCHA
+                            </label>
+                            <span class="text-[11px] text-default-500">Hanya aktifkan jika server sekolah terhubung ke internet. Matikan saat pelaksanaan ujian offline/LAN lokal.</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="captcha_enabled" name="captcha_enabled" value="1" {{ old('captcha_enabled', $settings['captcha_enabled'] ?? false) ? 'checked' : '' }} class="sr-only peer">
+                            <div class="w-11 h-6 bg-default-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-default-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-default-200/80">
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="captcha_provider" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Penyedia Layanan CAPTCHA</label>
+                            <select id="captcha_provider" name="captcha_provider" class="form-select text-xs">
+                                @foreach(\App\Services\CaptchaService::PROVIDERS as $provKey => $provLabel)
+                                    <option value="{{ $provKey }}" {{ old('captcha_provider', $settings['captcha_provider'] ?? 'recaptcha_v2') === $provKey ? 'selected' : '' }}>{{ $provLabel }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="captcha_v3_min_score" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Skor Minimum reCAPTCHA v3 (0.1 - 1.0)</label>
+                            <input type="number" id="captcha_v3_min_score" name="captcha_v3_min_score" step="0.1" min="0.1" max="1" value="{{ old('captcha_v3_min_score', $settings['captcha_v3_min_score'] ?? 0.5) }}" class="form-input font-mono text-xs">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="captcha_site_key" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">Site Key (Kunci Publik)</label>
+                            <input type="text" id="captcha_site_key" name="captcha_site_key" value="{{ old('captcha_site_key', $settings['captcha_site_key'] ?? '') }}" placeholder="Contoh: 6Lc... atau 0x4AAA..." class="form-input font-mono text-xs">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="captcha_secret_key" class="block text-xs font-semibold text-default-800 uppercase tracking-wider">
+                                Secret Key (Kunci Rahasia)
+                                @if(!empty($settings['captcha_has_secret']))
+                                    <span class="text-emerald-600 font-normal normal-case">(Tersimpan Terenkripsi)</span>
+                                @endif
+                            </label>
+                            <input type="password" id="captcha_secret_key" name="captcha_secret_key" value="" placeholder="{{ !empty($settings['captcha_has_secret']) ? 'Kosongkan jika tidak ingin mengganti Secret Key' : 'Masukkan Secret Key penyedia' }}" class="form-input font-mono text-xs" autocomplete="new-password">
+                        </div>
+                    </div>
+                </div>
+            </x-cbt.card>
         </div>
 
         <!-- Action Submit for Tabs 1-4 -->

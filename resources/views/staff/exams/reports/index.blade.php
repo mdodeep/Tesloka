@@ -439,7 +439,7 @@
                             <tr class="hover:bg-default-50/80 transition">
                                 <td class="ps-4 sm:ps-6 pe-3 py-3.5 text-center font-bold text-default-500 whitespace-nowrap">{{ $loop->iteration }}</td>
                                 <td class="px-3 py-3.5 font-bold text-default-900 whitespace-nowrap">{{ $rem->student->name }}</td>
-                                <td class="px-3 py-3.5 font-mono text-default-500 whitespace-nowrap">{{ $rem->student->nisn ?? $rem->student->username }}</td>
+                                <td class="px-3 py-3.5 font-mono text-default-500 whitespace-nowrap">{{ $rem->student->identity_number ?? $rem->student->username }}</td>
                                 <td class="px-3 py-3.5 text-center font-mono font-bold whitespace-nowrap">{{ number_format($rem->effective_score ?? $rem->total_score, $isScaledExam ? 0 : 1) }}</td>
                                 <td class="px-3 py-3.5 text-center font-bold text-rose-600 whitespace-nowrap">{{ number_format($rem->percentage, 1) }}%</td>
                                 <td class="px-3 py-3.5 text-center font-mono text-amber-700 whitespace-nowrap">-{{ number_format($diff, $isScaledExam ? 0 : 1) }}{{ $isScaledExam ? '' : '%' }}</td>

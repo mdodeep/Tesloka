@@ -46,7 +46,7 @@
                 <div>
                     <span class="text-xs text-default-400 font-bold block mb-1 uppercase tracking-wider">Nama Peserta:</span>
                     <strong class="text-default-900 text-base font-bold">{{ Auth::guard('student')->user()->name }}</strong>
-                    <span class="text-xs text-default-500 block font-mono mt-0.5">NIS/NISN: {{ Auth::guard('student')->user()->nisn ?? Auth::guard('student')->user()->username }}</span>
+                    <span class="text-xs text-default-500 block font-mono mt-0.5">NIS/NISN: {{ Auth::guard('student')->user()->identity_number ?? Auth::guard('student')->user()->username }}</span>
                 </div>
                 <div>
                     <span class="text-xs text-default-400 font-bold block mb-1 uppercase tracking-wider">Mata Pelajaran &amp; Ujian:</span>
@@ -90,7 +90,7 @@
                         <p class="text-xs text-primary-700 mt-0.5">Hasil penilaian otomatis butir soal pilihan ganda.</p>
                     </div>
                     <div class="text-right">
-                        <span class="text-3xl sm:text-4xl font-black text-primary font-mono">{{ number_format($attempt->final_score ?? 0, 1) }}</span>
+                        <span class="text-3xl sm:text-4xl font-black text-primary font-mono">{{ number_format($attempt->total_score ?? 0, 1) }}</span>
                     </div>
                 </div>
             @else

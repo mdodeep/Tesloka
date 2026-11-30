@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsurePortalAccess;
 use App\Http\Middleware\EnsureProfileComplete;
 use App\Http\Middleware\EnsureSafeExamBrowser;
 use App\Http\Middleware\EnsureUserActive;
+use App\Http\Middleware\EnsureUserHasPermission;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\SecurityHeaders;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'portal' => EnsurePortalAccess::class,
             'role' => EnsureUserHasRole::class,
+            'permission' => EnsureUserHasPermission::class,
             'active' => EnsureUserActive::class,
             'profile.complete' => EnsureProfileComplete::class,
             'seb' => EnsureSafeExamBrowser::class,

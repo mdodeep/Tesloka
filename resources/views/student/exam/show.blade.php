@@ -456,19 +456,41 @@
                         $snap = $pq->question_snapshot;
                         $ans = $answersMap->get($pq->id);
                         $snapMeta = is_array($snap['metadata'] ?? null) ? $snap['metadata'] : [];
+                        $qType = (string) ($snap['type'] ?? 'multiple_choice');
                         $resolvedQMediaUrl = \App\Services\MediaStorageService::resolveMediaUrl($snap['media_path'] ?? $snap['media_url'] ?? null);
                         $resolvedQMediaType = $snap['media_type'] ?? \App\Services\MediaStorageService::inferMediaType($snap['media_path'] ?? $snap['media_url'] ?? null);
                         $snapStimulus = $snap['stimulus'] ?? null;
                         if (is_array($snapStimulus)) {
                             $snapStimulus['media_url'] = \App\Services\MediaStorageService::resolveMediaUrl($snapStimulus['media_path'] ?? $snapStimulus['media_url'] ?? null);
                             $snapStimulus['media_type'] = $snapStimulus['media_type'] ?? \App\Services\MediaStorageService::inferMediaType($snapStimulus['media_path'] ?? $snapStimulus['media_url'] ?? null);
+                            $snapStimulus['content'] = \App\Services\HtmlSanitizerService::clean((string) ($snapStimulus['content'] ?? ''));
+                        }
+                        $sanitizedContent = \App\Services\HtmlSanitizerService::clean((string) ($snap['content'] ?? ''));
+                        $rawOptions = is_array($snap['options'] ?? null) ? $snap['options'] : [];
+                        $matchingChoices = [];
+                        $clientOptions = [];
+                        foreach ($rawOptions as $optItem) {
+                            if ($qType === 'matching' && ! empty($optItem['pair_match'])) {
+                                $matchingChoices[] = (string) $optItem['pair_match'];
+                            }
+                            $clientOptions[] = [
+                                'id' => $optItem['id'] ?? null,
+                                'key' => $optItem['key'] ?? ($optItem['option_key'] ?? ''),
+                                'display_key' => $optItem['display_key'] ?? ($optItem['key'] ?? ($optItem['option_key'] ?? '')),
+                                'content' => \App\Services\HtmlSanitizerService::clean((string) ($optItem['content'] ?? '')),
+                                'order_position' => $optItem['order_position'] ?? null,
+                            ];
+                        }
+                        if ($qType === 'matching' && count($matchingChoices) > 1) {
+                            $matchingChoices = array_values(array_unique($matchingChoices));
+                            usort($matchingChoices, fn ($a, $b) => crc32($attempt->id.'-'.$pq->id.'-'.$a) <=> crc32($attempt->id.'-'.$pq->id.'-'.$b));
                         }
                     @endphp
                     {
                         packageQuestionId: {{ $pq->id }},
                         number: {{ $idx + 1 }},
-                        type: "{{ $snap['type'] ?? 'multiple_choice' }}",
-                        content: {!! json_encode($snap['content'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
+                        type: "{{ $qType }}",
+                        content: {!! json_encode($sanitizedContent, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
                         media_type: "{{ $resolvedQMediaType ?? '' }}",
                         media_path: {!! json_encode($snap['media_path'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
                         media_url: {!! json_encode($resolvedQMediaUrl ?? '', JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
@@ -478,7 +500,8 @@
                         audioMaxPlays: {!! isset($snapMeta['audio_max_plays']) && $snapMeta['audio_max_plays'] !== '' ? (int) $snapMeta['audio_max_plays'] : 'null' !!},
                         rtlOptionStyle: {!! json_encode($snapMeta['rtl_option_style'] ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
                         stimulus: {!! json_encode($snapStimulus, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
-                        options: {!! json_encode($snap['options'] ?? [], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
+                        options: {!! json_encode($clientOptions, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
+                        matchingChoices: {!! json_encode($matchingChoices, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
                         currentAnswer: {!! json_encode($ans?->answer_payload ?? null, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!},
                         isFlagged: {{ !empty($ans?->is_flagged) ? 'true' : 'false' }},
                         isAnswered: {{ !empty($ans?->is_answered) ? 'true' : 'false' }},
@@ -859,6 +882,38 @@
                         <p class="text-xs text-default-500">Jawaban tersimpan otomatis saat mengetik atau berpindah soal.</p>
                     </div>
                 `;
+            } else if (q.type === 'matching') {
+                optBox.removeAttribute('role');
+                optBox.removeAttribute('aria-label');
+                const currentMap = (q.currentAnswer && typeof q.currentAnswer === 'object' && !Array.isArray(q.currentAnswer)) ? q.currentAnswer : {};
+                const choices = Array.isArray(q.matchingChoices) ? q.matchingChoices : [];
+                let rowsHtml = '<div class="space-y-3">';
+                q.options.forEach(opt => {
+                    const selectedVal = currentMap[opt.key] || '';
+                    const displayLabel = formatOptionLabel(opt.display_key || opt.key, q.isRtl, q.rtlOptionStyle);
+                    let optionsHtml = '<option value="">-- Pilih pasangan yang tepat --</option>';
+                    choices.forEach(choice => {
+                        const safeChoiceAttr = escapeCbtAttr(choice);
+                        const safeChoiceText = escapeCbtHtml(choice);
+                        const selAttr = selectedVal === choice ? 'selected' : '';
+                        optionsHtml += `<option value="${safeChoiceAttr}" ${selAttr}>${safeChoiceText}</option>`;
+                    });
+                    rowsHtml += `
+                        <div class="p-3.5 rounded-xl border border-default-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start sm:items-center gap-3 flex-1">
+                                <span class="size-7 rounded-lg bg-default-100 text-default-700 flex items-center justify-center font-bold text-xs shrink-0">${escapeCbtHtml(displayLabel)}</span>
+                                <span class="text-sm sm:text-base text-default-900 font-medium leading-snug ${q.isRtl ? 'text-right font-serif text-lg' : ''}" ${q.isRtl ? 'dir="rtl"' : ''}>${opt.content}</span>
+                            </div>
+                            <div class="w-full sm:w-64 shrink-0">
+                                <select onchange="selectMatchingPairFor(${qIdx}, '${escapeCbtAttr(opt.key)}', this.value)" class="form-select w-full h-10 text-sm border-default-200 rounded-lg bg-slate-50 focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                        </div>
+                    `;
+                });
+                rowsHtml += '</div>';
+                optBox.innerHTML = rowsHtml;
             } else {
                 optBox.removeAttribute('role');
                 optBox.removeAttribute('aria-label');
@@ -959,6 +1014,8 @@
             }, 350);
         }
 
+        let pendingAutosaveRequests = [];
+
         function flushActiveTextAnswer() {
             Object.keys(textAutosaveTimers).forEach(key => {
                 if (textAutosaveTimers[key]) {
@@ -966,17 +1023,23 @@
                     textAutosaveTimers[key] = null;
                 }
             });
+            const promises = [...pendingAutosaveRequests];
             if (navigationMode === 'all_in_one') {
                 window.CBT_DATA.questions.forEach((q, idx) => {
                     const inputEl = document.getElementById(`shortAnswerInput_${idx}`) || document.getElementById(`essayInput_${idx}`);
-                    if (inputEl) saveTextAnswerFor(idx, inputEl.value);
+                    if (inputEl) {
+                        const p = saveTextAnswerFor(idx, inputEl.value);
+                        if (p) promises.push(p);
+                    }
                 });
-                return;
+                return Promise.allSettled(promises);
             }
             const activeInput = document.getElementById('shortAnswerInput') || document.getElementById('essayInput');
             if (activeInput) {
-                saveTextAnswerFor(currentIndex, activeInput.value);
+                const p = saveTextAnswerFor(currentIndex, activeInput.value);
+                if (p) promises.push(p);
             }
+            return Promise.allSettled(promises);
         }
 
         async function syncSequentialProgress(targetIdx) {
@@ -1104,7 +1167,7 @@
         }
 
         function saveTextAnswer(val) {
-            saveTextAnswerFor(currentIndex, val);
+            return saveTextAnswerFor(currentIndex, val);
         }
 
         function saveTextAnswerFor(qIdx, val) {
@@ -1114,8 +1177,26 @@
                 q.isAnswered = (val.trim().length > 0);
                 q.revisionSequence++;
                 updatePaletteCurrent();
-                triggerAutosave(q);
+                return triggerAutosave(q);
             }
+            return null;
+        }
+
+        function selectMatchingPairFor(qIdx, optionKey, selectedValue) {
+            const q = window.CBT_DATA.questions[qIdx];
+            const nextMap = (q.currentAnswer && typeof q.currentAnswer === 'object' && !Array.isArray(q.currentAnswer))
+                ? { ...q.currentAnswer }
+                : {};
+            if (selectedValue === '') {
+                delete nextMap[optionKey];
+            } else {
+                nextMap[optionKey] = selectedValue;
+            }
+            q.currentAnswer = nextMap;
+            q.isAnswered = Object.keys(nextMap).length > 0;
+            q.revisionSequence++;
+            updatePaletteCurrent();
+            triggerAutosave(q);
         }
 
         function toggleCurrentFlag() {
@@ -1158,7 +1239,7 @@
             statusText.innerText = 'Menyimpan...';
             indicator.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-medium border border-amber-200';
 
-            fetch(window.CBT_DATA.saveUrl, {
+            const reqPromise = fetch(window.CBT_DATA.saveUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1191,7 +1272,13 @@
             .catch(() => {
                 statusText.innerText = 'Menunggu Koneksi...';
                 indicator.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 font-medium border border-rose-200';
+            })
+            .finally(() => {
+                pendingAutosaveRequests = pendingAutosaveRequests.filter(p => p !== reqPromise);
             });
+
+            pendingAutosaveRequests.push(reqPromise);
+            return reqPromise;
         }
 
         function isPaletteLocked(idx) {
@@ -1281,11 +1368,12 @@
                     document.getElementById('cbtTimerDisplay').innerText = '00:00:00';
                     if (timerExpiredHandled) return;
                     timerExpiredHandled = true;
-                    flushActiveTextAnswer();
                     isRedirectingOut = true;
                     stopCameraAndStreams();
-                    alert('Waktu ujian telah habis! Sistem akan mengumpulkan lembar jawaban secara otomatis.');
-                    document.getElementById('submitExamForm').submit();
+                    Promise.resolve(flushActiveTextAnswer()).finally(() => {
+                        alert('Waktu ujian telah habis! Sistem akan mengumpulkan lembar jawaban secara otomatis.');
+                        document.getElementById('submitExamForm').submit();
+                    });
                     return;
                 }
 
@@ -1437,7 +1525,7 @@
                                 badgeEl.innerText = 'Live Video Aktif';
                                 badgeEl.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800';
                             }
-                            if (statusTextEl) statusTextEl.innerText = 'WebRTC Streaming Aktif';
+                            if (statusTextEl) statusTextEl.innerText = 'Kamera Pengawas Aktif';
                             sendHeartbeat({ camera_status: 'livekit_streaming' });
                         } else if (state === 'disconnected' || state === 'failed') {
                             if (isCameraActive) {
@@ -2096,6 +2184,27 @@
             if (savedScale > 0) {
                 currentScale = savedScale;
                 applyFontSize(currentScale);
+            }
+
+            const submitForm = document.getElementById('submitExamForm');
+            if (submitForm) {
+                submitForm.addEventListener('submit', function (e) {
+                    if (submitForm.dataset.flushCompleted === '1') {
+                        return;
+                    }
+                    e.preventDefault();
+                    const submitBtn = submitForm.querySelector('button[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-70', 'cursor-wait');
+                    }
+                    Promise.resolve(flushActiveTextAnswer()).finally(() => {
+                        submitForm.dataset.flushCompleted = '1';
+                        isRedirectingOut = true;
+                        stopCameraAndStreams();
+                        HTMLFormElement.prototype.submit.call(submitForm);
+                    });
+                });
             }
 
             // Offline Resilience Listeners

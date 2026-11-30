@@ -136,6 +136,10 @@ class ExamAttempt extends Model
             /** @var self $locked */
             $locked = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
 
+            if ($locked->status === 'terminated') {
+                throw new \DomainException('Percobaan ujian telah dihentikan secara resmi oleh pengawas dan tidak dapat dikumpulkan.');
+            }
+
             if ($locked->status === 'submitted' && $locked->submission_receipt) {
                 $this->syncOriginal();
                 $this->setRawAttributes($locked->getAttributes(), true);
@@ -144,6 +148,11 @@ class ExamAttempt extends Model
             }
 
             $receiptCode = 'RCP-'.strtoupper(Str::random(4)).'-'.strtoupper(Str::random(4)).'-'.strtoupper(Str::random(4));
+            $receiptHmac = hash_hmac(
+                'sha256',
+                $locked->id.'|'.$locked->student_id.'|'.$locked->exam_id.'|'.$receiptCode,
+                (string) config('app.key')
+            );
 
             $locked->update([
                 'status' => 'submitted',
@@ -152,6 +161,7 @@ class ExamAttempt extends Model
                 'metadata' => array_merge($locked->metadata ?? [], [
                     'submit_reason' => $reason,
                     'submitted_ip' => request()->ip(),
+                    'receipt_hmac' => $receiptHmac,
                 ]),
             ]);
 

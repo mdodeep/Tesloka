@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\CaptchaService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +43,13 @@ class StudentLoginRequest extends FormRequest
 
     public function authenticate(): void
     {
+        $captchaResult = app(CaptchaService::class)->verifyRequest($this);
+        if (! $captchaResult['ok']) {
+            throw ValidationException::withMessages([
+                'captcha' => $captchaResult['message'],
+            ]);
+        }
+
         $this->ensureIsNotRateLimited();
 
         $login = $this->input('login');

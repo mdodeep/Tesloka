@@ -18,7 +18,7 @@
             </div>
             <h2 class="text-2xl font-bold">{{ $attempt->student->name }}</h2>
             <p class="text-xs text-default-400 mt-1">
-                NISN: <span class="text-slate-200 font-mono">{{ $attempt->student->nisn ?? $attempt->student->username }}</span> |
+                Nomor Induk (NISN/NIM): <span class="text-slate-200 font-mono">{{ $attempt->student->identity_number ?? $attempt->student->username }}</span> |
                 Waktu Selesai: <span class="text-slate-200">{{ $attempt->submitted_at ? $attempt->submitted_at->format('d/m/Y H:i:s') : '-' }}</span>
             </p>
         </div>
@@ -69,11 +69,17 @@
                     </div>
 
                     <!-- Options / Answer Display -->
-                    @if(in_array($q->type, ['single_choice', 'true_false']))
+                    @if(in_array($q->type, ['single_choice', 'multiple_choice', 'true_false'], true))
+                        @php
+                            $selectedSingle = is_array($payload)
+                                ? ($payload['selected_option'] ?? $payload['selected_option_id'] ?? null)
+                                : $payload;
+                        @endphp
                         <div class="space-y-2 pt-2 border-t border-default-100">
                             @foreach($q->options as $opt)
                                 @php
-                                    $isSelected = ((string)($payload['selected_option'] ?? '') === (string)$opt->id || (string)($payload['selected_option'] ?? '') === (string)$opt->option_key);
+                                    $isSelected = $selectedSingle !== null && $selectedSingle !== ''
+                                        && ((string) $selectedSingle === (string) $opt->id || strcasecmp((string) $selectedSingle, (string) $opt->option_key) === 0);
                                     $isCorrectKey = $opt->is_correct;
                                 @endphp
                                 <div class="p-2.5 rounded border text-xs flex items-center justify-between {{ $isSelected && $isCorrectKey ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : ($isSelected && !$isCorrectKey ? 'bg-rose-50 border-rose-300 text-rose-900' : ($isCorrectKey ? 'bg-default-100 border-default-200 font-semibold text-default-800' : 'bg-white border-default-200 text-default-600')) }}">
@@ -96,14 +102,102 @@
                                 </div>
                             @endforeach
                         </div>
+                    @elseif($q->type === 'multiple_choice_complex')
+                        @php
+                            $selectedComplex = is_array($payload)
+                                ? (array) ($payload['selected_options'] ?? $payload)
+                                : ($payload !== null && $payload !== '' ? [$payload] : []);
+                            $selectedComplexStr = array_map(fn ($v) => (string) $v, array_filter($selectedComplex, fn ($v) => ! is_array($v)));
+                        @endphp
+                        <div class="space-y-2 pt-2 border-t border-default-100">
+                            @foreach($q->options as $opt)
+                                @php
+                                    $isSelected = in_array((string) $opt->id, $selectedComplexStr, true)
+                                        || in_array((string) $opt->option_key, $selectedComplexStr, true);
+                                    $isCorrectKey = $opt->is_correct;
+                                @endphp
+                                <div class="p-2.5 rounded border text-xs flex items-center justify-between {{ $isSelected && $isCorrectKey ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : ($isSelected && !$isCorrectKey ? 'bg-rose-50 border-rose-300 text-rose-900' : ($isCorrectKey ? 'bg-default-100 border-default-200 font-semibold text-default-800' : 'bg-white border-default-200 text-default-600')) }}">
+                                    <div class="flex items-center gap-2">
+                                        <span class="font-bold font-mono">{{ $opt->option_key }}.</span>
+                                        <span>{{ strip_tags($opt->content) }}</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        @if($isSelected)
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ $isCorrectKey ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white' }}">
+                                                Dipilih Peserta
+                                            </span>
+                                        @endif
+                                        @if($isCorrectKey)
+                                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-white">
+                                                Kunci Benar
+                                            </span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @elseif(in_array($q->type, ['short_answer', 'numeric'], true))
+                        @php
+                            $studentShortVal = is_array($payload)
+                                ? ($payload['text_answer'] ?? $payload['answer'] ?? '')
+                                : (is_scalar($payload) ? (string) $payload : '');
+                            $expectedKeys = $q->options->where('is_correct', true)->pluck('content')->map(fn ($c) => trim(strip_tags((string) $c)))->filter()->values();
+                        @endphp
+                        <div class="p-3.5 bg-default-50 border border-default-200 rounded space-y-2">
+                            <div>
+                                <span class="text-xs font-bold text-default-600 block mb-1">Jawaban Peserta:</span>
+                                <div class="p-2.5 bg-white border border-default-200 rounded font-mono text-sm text-default-900">
+                                    {{ trim((string) $studentShortVal) !== '' ? $studentShortVal : '(Tidak dijawab)' }}
+                                </div>
+                            </div>
+                            @if($expectedKeys->isNotEmpty())
+                                <div class="text-xs text-default-700">
+                                    <strong>Kunci Jawaban Resmi:</strong>
+                                    <span class="font-mono text-emerald-700">{{ $expectedKeys->implode(' / ') }}</span>
+                                </div>
+                            @endif
+                        </div>
+                    @elseif($q->type === 'matching')
+                        @php
+                            $studentMatchMap = is_array($payload) ? ($payload['matches'] ?? $payload) : [];
+                        @endphp
+                        <div class="space-y-2 pt-2 border-t border-default-100">
+                            @foreach($q->options as $opt)
+                                @php
+                                    $chosenMatch = is_array($studentMatchMap)
+                                        ? ($studentMatchMap[(string) $opt->option_key] ?? $studentMatchMap[(string) $opt->id] ?? null)
+                                        : null;
+                                    $isPairCorrect = is_scalar($chosenMatch)
+                                        && $opt->pair_match !== null
+                                        && strcasecmp(trim((string) $chosenMatch), trim((string) $opt->pair_match)) === 0;
+                                @endphp
+                                <div class="p-2.5 rounded border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 {{ $isPairCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-default-200' }}">
+                                    <div>
+                                        <span class="font-bold font-mono">{{ $opt->option_key }}.</span>
+                                        <span class="font-medium text-default-900">{{ strip_tags($opt->content) }}</span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded bg-default-100 text-default-800">
+                                            Pilihan Peserta: <strong>{{ is_scalar($chosenMatch) && trim((string) $chosenMatch) !== '' ? $chosenMatch : '-' }}</strong>
+                                        </span>
+                                        <span class="px-2 py-0.5 rounded bg-slate-800 text-white">
+                                            Kunci: {{ $opt->pair_match ?? '-' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
                     @elseif($q->type === 'essay')
+                        @php
+                            $essayText = is_array($payload)
+                                ? ($payload['text_answer'] ?? $payload['essay_answer'] ?? '')
+                                : (is_scalar($payload) ? (string) $payload : '');
+                        @endphp
                         <!-- Essay Response & Rubric-guided Manual Grading Form -->
                         <div class="p-4 bg-default-50 border border-default-200 rounded space-y-3">
                             <div>
                                 <span class="text-xs font-bold text-default-600 block mb-1">Jawaban Siswa:</span>
-                                <div class="p-3 bg-white border border-default-200 rounded-lg text-sm text-default-800 min-h-[60px] whitespace-pre-wrap">
-                                    {{ $payload['text_answer'] ?? ($payload['essay_answer'] ?? 'Peserta tidak memberikan jawaban tertulis.') }}
-                                </div>
+                                <div class="p-3 bg-white border border-default-200 rounded-lg text-sm text-default-800 min-h-[60px] whitespace-pre-wrap">{{ trim((string) $essayText) !== '' ? $essayText : 'Peserta tidak memberikan jawaban tertulis.' }}</div>
                             </div>
 
                             <!-- Rubric Reference Checklist -->

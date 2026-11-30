@@ -139,6 +139,8 @@
             </div>
         </div>
 
+        <x-cbt.captcha action="student_register" />
+
         <button type="submit" class="btn btn-primary w-full py-2.5 rounded-lg font-bold shadow-xs transition">
             {{ !empty($requiresApproval) ? 'Ajukan Pendaftaran Peserta' : 'Daftar Sekarang & Masuk Ujian' }}
         </button>

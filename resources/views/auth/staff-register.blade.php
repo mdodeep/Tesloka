@@ -137,6 +137,8 @@
             </div>
         </div>
 
+        <x-cbt.captcha action="staff_register" />
+
         <button type="submit" class="btn btn-primary w-full py-2.5 rounded-lg font-bold shadow-xs transition">
             {{ !empty($requiresApproval) ? 'Ajukan Akun Dosen / Staf' : 'Daftar Sekarang & Masuk Portal Staf' }}
         </button>

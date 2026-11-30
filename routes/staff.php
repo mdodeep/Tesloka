@@ -31,6 +31,7 @@ use App\Http\Controllers\Staff\NotificationTemplateController;
 use App\Http\Controllers\Staff\QuestionBankController;
 use App\Http\Controllers\Staff\QuestionController;
 use App\Http\Controllers\Staff\QuestionStimulusController;
+use App\Http\Controllers\Staff\RolePermissionController;
 use App\Http\Controllers\Staff\SmtpSettingsController;
 use App\Http\Controllers\Staff\StaffSecurityController;
 use App\Http\Controllers\Staff\SystemHealthController;
@@ -64,8 +65,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
             return app(ProfileController::class)->changePassword($request, 'staff');
         })->name('password.update');
 
-        // Academic Structure Management (Admin & Institution Admin)
-        Route::prefix('academic')->middleware('role:admin,super_admin,institution_admin')->name('academic.')->group(function () {
+        // Academic Structure Management
+        Route::prefix('academic')->middleware('permission:academic.manage')->name('academic.')->group(function () {
             Route::get('/', [AcademicStructureController::class, 'index'])->name('index');
 
             // Tahun Ajaran
@@ -102,29 +103,34 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::patch('subjects/{subject}/toggle', [AcademicStructureController::class, 'toggleSubjectStatus'])->name('subjects.toggle');
         });
 
-        // User Management & Bulk Operations (Admin & Institution Admin)
-        Route::prefix('users')->middleware('role:admin,super_admin,institution_admin')->name('users.')->group(function () {
-            Route::get('/', [UserController::class, 'index'])->name('index');
-            Route::post('/', [UserController::class, 'store'])->name('store');
-            Route::post('bulk-import', [UserController::class, 'bulkImport'])->name('bulk-import');
-            Route::post('bulk-delete', [UserController::class, 'bulkDestroy'])->name('bulk-delete');
-            Route::post('bulk-status', [UserController::class, 'bulkStatus'])->name('bulk-status');
-            Route::get('export-csv', [UserController::class, 'exportCsv'])->name('export-csv');
-            Route::get('{user}', [UserController::class, 'show'])->whereNumber('user')->name('show');
-            Route::put('{user}', [UserController::class, 'update'])->whereNumber('user')->name('update');
-            Route::delete('{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('destroy');
-            Route::patch('{user}/status', [UserController::class, 'updateStatus'])->whereNumber('user')->name('status');
-            Route::post('{user}/approve', [UserController::class, 'approveRegistration'])->whereNumber('user')->name('approve');
-            Route::post('{user}/reject', [UserController::class, 'rejectRegistration'])->whereNumber('user')->name('reject');
-            Route::post('{user}/reset-password', [UserController::class, 'resetPassword'])->whereNumber('user')->name('reset-password');
-            Route::post('{user}/reset-photo', [UserController::class, 'resetPhoto'])->whereNumber('user')->name('reset-photo');
+        // User Management & Bulk Operations
+        Route::prefix('users')->name('users.')->group(function () {
+            Route::middleware('permission:users.view,users.manage')->group(function () {
+                Route::get('/', [UserController::class, 'index'])->name('index');
+                Route::get('export-csv', [UserController::class, 'exportCsv'])->name('export-csv');
+                Route::get('{user}', [UserController::class, 'show'])->whereNumber('user')->name('show');
+            });
+
+            Route::middleware('permission:users.manage')->group(function () {
+                Route::post('/', [UserController::class, 'store'])->name('store');
+                Route::post('bulk-import', [UserController::class, 'bulkImport'])->name('bulk-import');
+                Route::post('bulk-delete', [UserController::class, 'bulkDestroy'])->name('bulk-delete');
+                Route::post('bulk-status', [UserController::class, 'bulkStatus'])->name('bulk-status');
+                Route::put('{user}', [UserController::class, 'update'])->whereNumber('user')->name('update');
+                Route::delete('{user}', [UserController::class, 'destroy'])->whereNumber('user')->name('destroy');
+                Route::patch('{user}/status', [UserController::class, 'updateStatus'])->whereNumber('user')->name('status');
+                Route::post('{user}/approve', [UserController::class, 'approveRegistration'])->whereNumber('user')->name('approve');
+                Route::post('{user}/reject', [UserController::class, 'rejectRegistration'])->whereNumber('user')->name('reject');
+                Route::post('{user}/reset-password', [UserController::class, 'resetPassword'])->whereNumber('user')->name('reset-password');
+                Route::post('{user}/reset-photo', [UserController::class, 'resetPhoto'])->whereNumber('user')->name('reset-photo');
+            });
         });
 
         // Question Banks & Content Management (FULL-FEATURE Sec 6, 7, 50)
-        Route::middleware('role:admin,super_admin,institution_admin,teacher,exam_coordinator,academic_coordinator,approver')->group(function () {
+        Route::middleware('permission:questions.view,questions.create,questions.edit,questions.delete,questions.approve,questions.import_export')->group(function () {
             Route::prefix('question-banks')->name('question-banks.')->group(function () {
                 Route::get('/', [QuestionBankController::class, 'index'])->name('index');
-                Route::post('/', [QuestionBankController::class, 'store'])->name('store');
+                Route::post('/', [QuestionBankController::class, 'store'])->middleware('permission:questions.create,questions.edit')->name('store');
                 Route::get('template-xlsx', [QuestionBankController::class, 'downloadTemplateXlsx'])->name('template-xlsx');
                 Route::get('template-csv', [QuestionBankController::class, 'downloadTemplateCsv'])->name('template-csv');
                 Route::get('template-json', [QuestionBankController::class, 'downloadTemplateJson'])->name('template-json');
@@ -132,40 +138,45 @@ Route::prefix('staff')->name('staff.')->group(function () {
                 Route::get('template-aiken', [QuestionBankController::class, 'downloadTemplateAiken'])->name('template-aiken');
                 Route::get('template-gift', [QuestionBankController::class, 'downloadTemplateGift'])->name('template-gift');
                 Route::get('{questionBank}', [QuestionBankController::class, 'show'])->name('show');
-                Route::put('{questionBank}', [QuestionBankController::class, 'update'])->name('update');
-                Route::delete('{questionBank}', [QuestionBankController::class, 'destroy'])->name('destroy');
-                Route::post('{questionBank}/duplicate', [QuestionBankController::class, 'duplicate'])->name('duplicate');
-                Route::get('{questionBank}/export-csv', [QuestionBankController::class, 'exportCsv'])->name('export-csv');
-                Route::get('{questionBank}/export-docx', [QuestionBankController::class, 'exportDocx'])->name('export-docx');
-                Route::get('{questionBank}/export-zip', [QuestionBankController::class, 'exportZip'])->name('export-zip');
-                Route::post('{questionBank}/import-preview', [QuestionBankController::class, 'previewImport'])->name('import-preview');
-                Route::post('{questionBank}/import-csv', [QuestionBankController::class, 'importCsv'])->name('import-csv');
-                Route::post('{questionBank}/stimuli', [QuestionStimulusController::class, 'store'])->name('stimuli.store');
-                Route::get('{questionBank}/questions/create', [QuestionController::class, 'create'])->name('questions.create');
-                Route::post('{questionBank}/questions', [QuestionController::class, 'store'])->name('questions.store');
+                Route::put('{questionBank}', [QuestionBankController::class, 'update'])->middleware('permission:questions.edit')->name('update');
+                Route::delete('{questionBank}', [QuestionBankController::class, 'destroy'])->middleware('permission:questions.delete')->name('destroy');
+                Route::post('{questionBank}/duplicate', [QuestionBankController::class, 'duplicate'])->middleware('permission:questions.create')->name('duplicate');
+                Route::get('{questionBank}/export-csv', [QuestionBankController::class, 'exportCsv'])->middleware('permission:questions.import_export,questions.view')->name('export-csv');
+                Route::get('{questionBank}/export-docx', [QuestionBankController::class, 'exportDocx'])->middleware('permission:questions.import_export,questions.view')->name('export-docx');
+                Route::get('{questionBank}/export-zip', [QuestionBankController::class, 'exportZip'])->middleware('permission:questions.import_export,questions.view')->name('export-zip');
+                Route::post('{questionBank}/import-preview', [QuestionBankController::class, 'previewImport'])->middleware('permission:questions.import_export,questions.create')->name('import-preview');
+                Route::post('{questionBank}/import-csv', [QuestionBankController::class, 'importCsv'])->middleware('permission:questions.import_export,questions.create')->name('import-csv');
+                Route::post('{questionBank}/stimuli', [QuestionStimulusController::class, 'store'])->middleware('permission:questions.create,questions.edit')->name('stimuli.store');
+                Route::get('{questionBank}/questions/create', [QuestionController::class, 'create'])->middleware('permission:questions.create')->name('questions.create');
+                Route::post('{questionBank}/questions', [QuestionController::class, 'store'])->middleware('permission:questions.create')->name('questions.store');
             });
 
             Route::prefix('questions')->name('questions.')->group(function () {
                 Route::get('{question}', [QuestionController::class, 'show'])->name('show');
-                Route::get('{question}/edit', [QuestionController::class, 'edit'])->name('edit');
-                Route::put('{question}', [QuestionController::class, 'update'])->name('update');
-                Route::post('{question}/duplicate', [QuestionController::class, 'duplicate'])->name('duplicate');
-                Route::post('{question}/restore/{versionNumber}', [QuestionController::class, 'restoreVersion'])->name('restore');
-                Route::delete('{question}', [QuestionController::class, 'destroy'])->name('destroy');
+                Route::get('{question}/edit', [QuestionController::class, 'edit'])->middleware('permission:questions.edit,questions.approve')->name('edit');
+                Route::put('{question}', [QuestionController::class, 'update'])->middleware('permission:questions.edit,questions.approve')->name('update');
+                Route::post('{question}/duplicate', [QuestionController::class, 'duplicate'])->middleware('permission:questions.create')->name('duplicate');
+                Route::post('{question}/restore/{versionNumber}', [QuestionController::class, 'restoreVersion'])->middleware('permission:questions.edit')->name('restore');
+                Route::delete('{question}', [QuestionController::class, 'destroy'])->middleware('permission:questions.delete')->name('destroy');
             });
 
-            Route::put('stimuli/{stimulus}', [QuestionStimulusController::class, 'update'])->name('stimuli.update');
-            Route::delete('stimuli/{stimulus}', [QuestionStimulusController::class, 'destroy'])->name('stimuli.destroy');
+            Route::put('stimuli/{stimulus}', [QuestionStimulusController::class, 'update'])->middleware('permission:questions.edit')->name('stimuli.update');
+            Route::delete('stimuli/{stimulus}', [QuestionStimulusController::class, 'destroy'])->middleware('permission:questions.delete,questions.edit')->name('stimuli.destroy');
         });
 
-        // Delegations & Four-Eyes Approvals
-        Route::prefix('delegations')->middleware('role:admin,super_admin,institution_admin,academic_coordinator,exam_coordinator,approver')->name('delegations.')->group(function () {
+        // Delegations, Roles Matrix & Four-Eyes Approvals
+        Route::prefix('roles')->middleware('permission:roles.manage')->name('roles.')->group(function () {
+            Route::get('/', [RolePermissionController::class, 'index'])->name('index');
+            Route::put('{role}', [RolePermissionController::class, 'update'])->name('update');
+        });
+
+        Route::prefix('delegations')->middleware('permission:delegations.manage')->name('delegations.')->group(function () {
             Route::get('/', [DelegationApprovalController::class, 'indexDelegations'])->name('index');
             Route::post('/', [DelegationApprovalController::class, 'storeDelegation'])->name('store');
             Route::post('{delegation}/revoke', [DelegationApprovalController::class, 'revokeDelegation'])->name('revoke');
         });
 
-        Route::prefix('approvals')->middleware('role:admin,super_admin,institution_admin,academic_coordinator,exam_coordinator,approver,teacher')->name('approvals.')->group(function () {
+        Route::prefix('approvals')->middleware('permission:approvals.manage,exams.publish,grading.regrade,questions.approve,results.publish')->name('approvals.')->group(function () {
             Route::get('/', [DelegationApprovalController::class, 'indexApprovals'])->name('index');
             Route::post('{approvalRequest}/approve', [DelegationApprovalController::class, 'approveRequest'])->name('approve');
             Route::post('{approvalRequest}/reject', [DelegationApprovalController::class, 'rejectRequest'])->name('reject');
@@ -173,50 +184,54 @@ Route::prefix('staff')->name('staff.')->group(function () {
 
         // Exam Design, Blueprint, & Package Generator (FULL-FEATURE Sec 8, 9, 12)
         Route::prefix('exams')->name('exams.')->group(function () {
-            Route::get('/', [ExamController::class, 'index'])->name('index');
-            Route::get('create', [ExamController::class, 'create'])->name('create');
-            Route::post('/', [ExamController::class, 'store'])->name('store');
-            Route::get('{exam}', [ExamController::class, 'show'])->name('show');
-            Route::get('{exam}/seb-config', [ExamSebConfigController::class, 'downloadStaff'])->name('seb-config');
-            Route::get('{exam}/edit', [ExamController::class, 'edit'])->name('edit');
-            Route::put('{exam}', [ExamController::class, 'update'])->name('update');
-            Route::post('{exam}/duplicate', [ExamController::class, 'duplicate'])->name('duplicate');
-            Route::get('{exam}/remedial', [ExamController::class, 'createRemedial'])->name('remedial');
-            Route::post('{exam}/remedial', [ExamController::class, 'storeRemedial'])->name('remedial.store');
-            Route::delete('{exam}', [ExamController::class, 'destroy'])->name('destroy');
+            Route::get('/', [ExamController::class, 'index'])->middleware('permission:exams.view,exams.create,exams.edit')->name('index');
+            Route::middleware('permission:exams.create,exams.edit')->group(function () {
+                Route::get('create', [ExamController::class, 'create'])->name('create');
+                Route::post('/', [ExamController::class, 'store'])->name('store');
+                Route::get('{exam}/edit', [ExamController::class, 'edit'])->name('edit');
+                Route::put('{exam}', [ExamController::class, 'update'])->name('update');
+                Route::post('{exam}/duplicate', [ExamController::class, 'duplicate'])->name('duplicate');
+                Route::get('{exam}/remedial', [ExamController::class, 'createRemedial'])->name('remedial');
+                Route::post('{exam}/remedial', [ExamController::class, 'storeRemedial'])->name('remedial.store');
+                Route::delete('{exam}', [ExamController::class, 'destroy'])->name('destroy');
+                Route::post('{exam}/blueprints', [ExamBlueprintController::class, 'store'])->name('blueprints.store');
+                Route::delete('blueprints/{blueprint}', [ExamBlueprintController::class, 'destroy'])->name('blueprints.destroy');
+                Route::post('{exam}/generate-packages', [ExamPublishController::class, 'generatePackages'])->name('generate-packages');
+                Route::post('{exam}/request-approval', [ExamPublishController::class, 'requestApproval'])->name('request-approval');
+            });
 
-            // Blueprints
-            Route::post('{exam}/blueprints', [ExamBlueprintController::class, 'store'])->name('blueprints.store');
-            Route::delete('blueprints/{blueprint}', [ExamBlueprintController::class, 'destroy'])->name('blueprints.destroy');
+            Route::get('{exam}', [ExamController::class, 'show'])->middleware('permission:exams.view,exams.create,exams.edit')->name('show');
+            Route::get('{exam}/seb-config', [ExamSebConfigController::class, 'downloadStaff'])->middleware('permission:exams.view,proctoring.view,system.preflight')->name('seb-config');
 
-            // Packages & Publishing Lifecycle
-            Route::post('{exam}/generate-packages', [ExamPublishController::class, 'generatePackages'])->name('generate-packages');
-            Route::post('{exam}/request-approval', [ExamPublishController::class, 'requestApproval'])->name('request-approval');
-            Route::post('{exam}/approve', [ExamPublishController::class, 'approve'])->name('approve');
-            Route::post('{exam}/reject', [ExamPublishController::class, 'reject'])->name('reject');
+            Route::middleware('permission:exams.publish,approvals.manage')->group(function () {
+                Route::post('{exam}/approve', [ExamPublishController::class, 'approve'])->name('approve');
+                Route::post('{exam}/reject', [ExamPublishController::class, 'reject'])->name('reject');
+            });
 
             // Automated Grading, Manual Essay Marking, & Regrade (FULL-FEATURE Sec 25, 26, 27, 28, 29)
-            Route::get('{exam}/grading', [ExamGradingController::class, 'index'])->name('grading.index');
-            Route::get('{exam}/grading/attempts/{attempt}', [ExamGradingController::class, 'showAttempt'])->name('grading.attempt');
-            Route::post('{exam}/grading/attempts/{attempt}/essay/{packageQuestion}', [ExamGradingController::class, 'gradeEssay'])->name('grading.essay');
-            Route::post('{exam}/grading/recalculate', [ExamGradingController::class, 'recalculateAll'])->name('grading.recalculate');
-            Route::post('{exam}/grading/regrade/preview', [ExamGradingController::class, 'previewRegrade'])->name('grading.regrade.preview');
-            Route::post('{exam}/grading/regrade/execute', [ExamGradingController::class, 'executeRegrade'])->name('grading.regrade.execute');
-            Route::post('{exam}/grading/moderate/{attempt}', [ExamGradingController::class, 'moderateGrade'])->name('grading.moderate');
-            Route::post('{exam}/grading/approve', [ExamGradingController::class, 'approveGrades'])->name('grading.approve');
-            Route::post('{exam}/grading/publish', [ExamGradingController::class, 'publishResults'])->name('grading.publish');
+            Route::get('{exam}/grading', [ExamGradingController::class, 'index'])->middleware('permission:grading.view,grading.evaluate,grading.moderate,exams.view')->name('grading.index');
+            Route::get('{exam}/grading/attempts/{attempt}', [ExamGradingController::class, 'showAttempt'])->middleware('permission:grading.view,grading.evaluate,grading.moderate')->name('grading.attempt');
+            Route::post('{exam}/grading/attempts/{attempt}/essay/{packageQuestion}', [ExamGradingController::class, 'gradeEssay'])->middleware('permission:grading.evaluate')->name('grading.essay');
+            Route::post('{exam}/grading/recalculate', [ExamGradingController::class, 'recalculateAll'])->middleware('permission:grading.evaluate,grading.moderate')->name('grading.recalculate');
+            Route::post('{exam}/grading/regrade/preview', [ExamGradingController::class, 'previewRegrade'])->middleware('permission:grading.regrade')->name('grading.regrade.preview');
+            Route::post('{exam}/grading/regrade/execute', [ExamGradingController::class, 'executeRegrade'])->middleware('permission:grading.regrade')->name('grading.regrade.execute');
+            Route::post('{exam}/grading/moderate/{attempt}', [ExamGradingController::class, 'moderateGrade'])->middleware('permission:grading.moderate')->name('grading.moderate');
+            Route::post('{exam}/grading/approve', [ExamGradingController::class, 'approveGrades'])->middleware('permission:grading.moderate,results.publish,exams.publish')->name('grading.approve');
+            Route::post('{exam}/grading/publish', [ExamGradingController::class, 'publishResults'])->middleware('permission:results.publish')->name('grading.publish');
 
             // Reports, Psychometrics, Item Analysis, & Export (FULL-FEATURE Sec 30, 31, 32, 33, 34)
-            Route::get('{exam}/reports', [ExamReportController::class, 'index'])->name('reports.index');
-            Route::get('{exam}/reports/export-csv', [ExamReportController::class, 'exportCsv'])->name('reports.export-csv');
-            Route::get('{exam}/reports/export-pdf', [ExamReportController::class, 'downloadOfficialReportPdf'])->name('reports.export-pdf');
-            Route::get('{exam}/reports/print-official', [ExamReportController::class, 'printOfficialReport'])->name('reports.print-official');
+            Route::middleware('permission:reports.view')->group(function () {
+                Route::get('{exam}/reports', [ExamReportController::class, 'index'])->name('reports.index');
+                Route::get('{exam}/reports/export-csv', [ExamReportController::class, 'exportCsv'])->name('reports.export-csv');
+                Route::get('{exam}/reports/export-pdf', [ExamReportController::class, 'downloadOfficialReportPdf'])->name('reports.export-pdf');
+                Route::get('{exam}/reports/print-official', [ExamReportController::class, 'printOfficialReport'])->name('reports.print-official');
+            });
         });
 
         // Central Evaluation, Grading & Results Management (FULL-FEATURE Sec 25 - 41)
-        Route::get('grading', [ExamGradingController::class, 'overview'])->name('grading.overview');
+        Route::get('grading', [ExamGradingController::class, 'overview'])->middleware('permission:grading.view,grading.evaluate,grading.moderate')->name('grading.overview');
 
-        Route::prefix('graduation')->name('graduation.')->group(function () {
+        Route::prefix('graduation')->middleware('permission:results.view,results.publish')->name('graduation.')->group(function () {
             Route::get('/', [GraduationController::class, 'index'])->name('index');
             Route::get('{finalResult}/certificate', [GraduationController::class, 'certificate'])->name('certificate');
             Route::get('{finalResult}/transcript', [GraduationController::class, 'transcript'])->name('transcript');
@@ -224,10 +239,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::get('export/csv', [GraduationController::class, 'exportCsv'])->name('export-csv');
         });
 
-        Route::get('reports', [ExamReportController::class, 'overview'])->name('reports.overview');
+        Route::get('reports', [ExamReportController::class, 'overview'])->middleware('permission:reports.view')->name('reports.overview');
 
         // Pembayaran Ujian & Rekening Bank Institusi
-        Route::prefix('payments')->middleware('role:admin,super_admin,institution_admin,exam_coordinator,academic_operator')->name('payments.')->group(function () {
+        Route::prefix('payments')->middleware('permission:payments.manage')->name('payments.')->group(function () {
             Route::get('/', [ExamPaymentController::class, 'index'])->name('index');
             Route::post('policy', [ExamPaymentController::class, 'updatePolicy'])->name('policy.update');
             Route::post('{payment}/approve', [ExamPaymentController::class, 'approve'])->name('approve');
@@ -239,8 +254,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::delete('bank-accounts/{bankAccount}', [ExamPaymentController::class, 'destroyBank'])->name('banks.destroy');
         });
 
-        // Exam Rooms Management (DEC-001 max 30)
-        Route::prefix('rooms')->name('rooms.')->group(function () {
+        // Exam Rooms Management (max 30)
+        Route::prefix('rooms')->middleware('permission:rooms.manage')->name('rooms.')->group(function () {
             Route::get('/', [ExamRoomController::class, 'index'])->name('index');
             Route::post('/', [ExamRoomController::class, 'store'])->name('store');
             Route::put('{room}', [ExamRoomController::class, 'update'])->name('update');
@@ -248,26 +263,31 @@ Route::prefix('staff')->name('staff.')->group(function () {
         });
 
         // Exam Sessions, Proctors & Participants (FULL-FEATURE Sec 10, 11)
-        Route::prefix('sessions')->middleware('role:admin,super_admin,institution_admin,proctor,teacher,exam_coordinator,academic_coordinator,academic_operator,auditor')->name('sessions.')->group(function () {
+        Route::prefix('sessions')->middleware('permission:exams.view,exams.assign,proctoring.view,reports.view')->name('sessions.')->group(function () {
             Route::get('/', [ExamSessionController::class, 'index'])->name('index');
-            Route::get('create', [ExamSessionController::class, 'create'])->name('create');
-            Route::post('/', [ExamSessionController::class, 'store'])->name('store');
+
+            // Pengelolaan & Penjadwalan Sesi (termasuk pembuatan sesi, token, penugasan ruang/peserta/pengawas)
+            Route::middleware('permission:exams.create,exams.edit,exams.assign,proctoring.manage')->group(function () {
+                Route::get('create', [ExamSessionController::class, 'create'])->name('create');
+                Route::post('/', [ExamSessionController::class, 'store'])->name('store');
+                Route::get('{session}/edit', [ExamSessionController::class, 'edit'])->name('edit');
+                Route::put('{session}', [ExamSessionController::class, 'update'])->name('update');
+                Route::delete('{session}', [ExamSessionController::class, 'destroy'])->name('destroy');
+                Route::post('{session}/generate-token', [ExamSessionController::class, 'generateToken'])->name('generate-token');
+                Route::post('{session}/notify-participants', [ExamSessionController::class, 'notifyParticipants'])->name('notify-participants');
+                Route::post('{session}/assign-class', [ExamSessionController::class, 'assignClass'])->name('assign-class');
+                Route::post('{session}/assign-student', [ExamSessionController::class, 'assignStudent'])->name('assign-student');
+                Route::post('{session}/proctors', [ExamSessionController::class, 'storeProctor'])->name('proctors.store');
+                Route::delete('proctors/{proctor}', [ExamSessionController::class, 'destroyProctor'])->name('proctors.destroy');
+                Route::patch('participants/{participant}/attendance', [ExamSessionController::class, 'updateAttendance'])->name('participants.attendance');
+                Route::patch('participants/{participant}/accommodation', [ExamSessionController::class, 'updateParticipantAccommodation'])->name('participants.accommodation');
+                Route::delete('participants/{participant}', [ExamSessionController::class, 'removeParticipant'])->name('participants.destroy');
+                Route::patch('{session}/status', [ExamSessionController::class, 'updateStatus'])->name('update-status');
+                Route::post('{session}/generate-card-passwords', [ExamSessionController::class, 'generateSessionCardPasswords'])->name('generate-card-passwords');
+            });
+
             Route::get('{session}', [ExamSessionController::class, 'show'])->name('show');
-            Route::get('{session}/edit', [ExamSessionController::class, 'edit'])->name('edit');
-            Route::put('{session}', [ExamSessionController::class, 'update'])->name('update');
-            Route::delete('{session}', [ExamSessionController::class, 'destroy'])->name('destroy');
-            Route::post('{session}/generate-token', [ExamSessionController::class, 'generateToken'])->name('generate-token');
-            Route::post('{session}/notify-participants', [ExamSessionController::class, 'notifyParticipants'])->name('notify-participants');
-            Route::post('{session}/assign-class', [ExamSessionController::class, 'assignClass'])->name('assign-class');
-            Route::post('{session}/assign-student', [ExamSessionController::class, 'assignStudent'])->name('assign-student');
-            Route::post('{session}/proctors', [ExamSessionController::class, 'storeProctor'])->name('proctors.store');
-            Route::delete('proctors/{proctor}', [ExamSessionController::class, 'destroyProctor'])->name('proctors.destroy');
-            Route::patch('participants/{participant}/attendance', [ExamSessionController::class, 'updateAttendance'])->name('participants.attendance');
-            Route::patch('participants/{participant}/accommodation', [ExamSessionController::class, 'updateParticipantAccommodation'])->name('participants.accommodation');
-            Route::delete('participants/{participant}', [ExamSessionController::class, 'removeParticipant'])->name('participants.destroy');
-            Route::patch('{session}/status', [ExamSessionController::class, 'updateStatus'])->name('update-status');
             Route::get('{session}/print-cards', [ExamSessionController::class, 'printCards'])->name('print-cards');
-            Route::post('{session}/generate-card-passwords', [ExamSessionController::class, 'generateSessionCardPasswords'])->name('generate-card-passwords');
             Route::get('{session}/print-attendance', [ExamSessionController::class, 'printAttendance'])->name('print-attendance');
             Route::get('{session}/print-minutes', [ExamSessionController::class, 'printMinutes'])->name('print-minutes');
             Route::get('{session}/print-desk-labels', [ExamSessionController::class, 'printDeskLabels'])->name('print-desk-labels');
@@ -278,12 +298,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::get('{session}/pdf/attendance', [ExamSessionController::class, 'downloadAttendancePdf'])->name('pdf.attendance');
             Route::get('{session}/pdf/minutes', [ExamSessionController::class, 'downloadMinutesPdf'])->name('pdf.minutes');
 
-            // Proctor Live Monitoring & Incident Management (Baca: Pengawas, Guru, Koordinator, Auditor)
-            Route::middleware('role:admin,super_admin,institution_admin,proctor,teacher,exam_coordinator,academic_coordinator,auditor')->group(function () {
+            // Proctor Live Monitoring & Incident Management
+            Route::middleware('permission:proctoring.view,proctoring.camera,proctoring.manage')->group(function () {
                 Route::get('{session}/monitor', [ExamProctorMonitoringController::class, 'show'])->name('monitor');
                 Route::get('{session}/monitor/feed', [ExamProctorMonitoringController::class, 'feed'])->name('monitor.feed');
-
-                // WebRTC Live-Only Camera Proctoring & Incident Snapshots
                 Route::get('{session}/camera-grid', [ExamCameraController::class, 'cameraGrid'])->name('camera-grid');
                 Route::get('{session}/camera-feed', [ExamCameraController::class, 'cameraFeed'])->name('camera-feed');
                 Route::post('{session}/livekit-token', [ExamCameraController::class, 'livekitTokenForStaff'])->name('livekit-token');
@@ -291,8 +309,8 @@ Route::prefix('staff')->name('staff.')->group(function () {
                 Route::get('snapshots/{snapshot}', [ExamCameraController::class, 'viewSnapshot'])->name('snapshots.view');
             });
 
-            // Aksi Intervensi Pengawas (Khusus Admin, Pengawas, dan Koordinator)
-            Route::middleware('role:admin,super_admin,institution_admin,proctor,exam_coordinator,academic_coordinator')->group(function () {
+            // Aksi Intervensi Pengawas
+            Route::middleware('permission:proctoring.manage,proctoring.incident,proctoring.camera')->group(function () {
                 Route::post('{session}/attempts/{attempt}/add-time', [ExamProctorMonitoringController::class, 'addTime'])->name('monitor.add-time');
                 Route::post('{session}/attempts/{attempt}/force-refresh', [ExamProctorMonitoringController::class, 'forceRefresh'])->name('monitor.force-refresh');
                 Route::post('{session}/attempts/{attempt}/force-stop', [ExamProctorMonitoringController::class, 'forceStop'])->name('monitor.force-stop');
@@ -323,14 +341,14 @@ Route::prefix('staff')->name('staff.')->group(function () {
             Route::post('two-factor/disable', [StaffSecurityController::class, 'disableTwoFactor'])->name('two-factor.disable');
 
             // Audit Logs Trail & Export (FULL-FEATURE 48)
-            Route::middleware('role:admin,super_admin,institution_admin,auditor,technical_officer')->group(function () {
+            Route::middleware('permission:audit.view')->group(function () {
                 Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs');
                 Route::get('audit-logs/export-csv', [AuditLogController::class, 'exportCsv'])->name('audit-logs.export-csv');
             });
         });
 
         // Media Library & Isolated File Management (FULL-FEATURE Sec 47, 50)
-        Route::prefix('media')->middleware('role:admin,super_admin,institution_admin,teacher,exam_coordinator,academic_coordinator,approver')->name('media.')->group(function () {
+        Route::prefix('media')->middleware('permission:questions.view,questions.create,questions.edit,exams.create,exams.edit')->name('media.')->group(function () {
             Route::get('/', [MediaController::class, 'index'])->name('index');
             Route::get('picker', [MediaController::class, 'picker'])->name('picker');
             Route::post('/', [MediaController::class, 'store'])->name('store');
@@ -338,7 +356,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
         });
 
         // System Backup, Restore Verification & Archival (FULL-FEATURE Sec 58 - Admin Only)
-        Route::prefix('backups')->middleware('role:admin,super_admin')->name('backups.')->group(function () {
+        Route::prefix('backups')->middleware('permission:backups.manage')->name('backups.')->group(function () {
             Route::get('/', [BackupController::class, 'index'])->name('index');
             Route::post('/', [BackupController::class, 'store'])->name('store');
             Route::post('{backup}/verify', [BackupController::class, 'verify'])->name('verify');
@@ -351,10 +369,10 @@ Route::prefix('staff')->name('staff.')->group(function () {
         });
 
         // Global Search / Command Palette (Ctrl+K)
-        Route::get('global-search', [GlobalSearchController::class, 'search'])->name('global-search');
+        Route::get('global-search', [GlobalSearchController::class, 'search'])->middleware('permission:portal.staff.access')->name('global-search');
 
         // System Integrations, API Keys & Webhooks (FULL-FEATURE Sec 41, 42 - Admin Only)
-        Route::prefix('integrations')->middleware('role:admin,super_admin')->name('integrations.')->group(function () {
+        Route::prefix('integrations')->middleware('permission:integrations.manage')->name('integrations.')->group(function () {
             Route::get('/', [IntegrationController::class, 'index'])->name('index');
             Route::post('api-keys', [IntegrationController::class, 'storeApiKey'])->name('api-keys.store');
             Route::delete('api-keys/{apiKey}', [IntegrationController::class, 'destroyApiKey'])->name('api-keys.destroy');
@@ -365,13 +383,13 @@ Route::prefix('staff')->name('staff.')->group(function () {
         });
 
         // System Observability & Pre-Flight Checks (FULL-FEATURE 57 & 60)
-        Route::prefix('system')->middleware('role:admin,super_admin,institution_admin,technical_officer')->name('system.')->group(function () {
+        Route::prefix('system')->middleware('permission:system.preflight')->name('system.')->group(function () {
             Route::get('health', [SystemHealthController::class, 'index'])->name('health');
             Route::post('health/preflight', [SystemHealthController::class, 'runPreflight'])->name('health.preflight');
         });
 
-        // System Settings, SMTP, Notifications & Maintenance Mode (FULL-FEATURE Sec 40, 49, 59 - Admin Only)
-        Route::prefix('settings')->middleware('role:admin,super_admin,institution_admin')->name('settings.')->group(function () {
+        // System Settings, SMTP, Notifications & Maintenance Mode
+        Route::prefix('settings')->middleware('permission:settings.manage')->name('settings.')->group(function () {
             // General Institution & Branding Settings (FULL-FEATURE 49)
             Route::get('general', [SystemSettingController::class, 'index'])->name('general');
             Route::post('general', [SystemSettingController::class, 'update'])->name('general.update');

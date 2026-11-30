@@ -85,6 +85,8 @@
                     @enderror
                 </div>
 
+                <x-cbt.captcha action="certificate_search" />
+
                 <button type="submit" class="w-full py-3.5 px-4 bg-primary hover:bg-primary-hover text-white rounded-xl font-bold text-sm shadow-xs transition flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
                     <div id="btn-spinner" class="hidden border-2 rounded-full size-4 animate-spin border-s-transparent border-white"></div>
                     <i id="btn-icon" data-lucide="search" class="size-4"></i>

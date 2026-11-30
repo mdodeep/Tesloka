@@ -15,8 +15,8 @@
   <img src="https://img.shields.io/badge/PHP-%5E8.3%20%7C%208.4%20%7C%208.5-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP ^8.3">
   <img src="https://img.shields.io/badge/PostgreSQL-16%2B%20ACID-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 16+">
   <img src="https://img.shields.io/badge/Redis-7%2B%20Cache%20%26%20Queue-DC382D?style=flat-square&logo=redis&logoColor=white" alt="Redis 7+">
-  <img src="https://img.shields.io/badge/Tests-454%20Passed%20(100%25)-10b981?style=flat-square&logo=checkmarx&logoColor=white" alt="454 Tests Passed">
-  <img src="https://img.shields.io/badge/Assertions-3.887%20Verified-0ea5e9?style=flat-square&logo=databricks&logoColor=white" alt="3.887 Assertions">
+  <img src="https://img.shields.io/badge/Tests-457%20Passed%20(100%25)-10b981?style=flat-square&logo=checkmarx&logoColor=white" alt="457 Tests Passed">
+  <img src="https://img.shields.io/badge/Assertions-3.985%20Verified-0ea5e9?style=flat-square&logo=databricks&logoColor=white" alt="3.985 Assertions">
   <img src="https://img.shields.io/badge/UI_Kit-Tailwind%20Native-6366f1?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind Native">
   <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
   <img src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite 8">
@@ -484,7 +484,7 @@ php artisan tesloka:import-questions storage/app/PTIQ_EPT_Paket_A_Media_Bundle.z
 # 3. Uji Kesiapan Produksi (Memeriksa 8 Indikator Kritis Sistem):
 php artisan tesloka:production-check
 
-# 4. Menjalankan Seluruh Automated Test Suite (454 Tests, PHPUnit):
+# 4. Menjalankan Seluruh Automated Test Suite (457 Tests, PHPUnit):
 php artisan test --compact
 
 # 5. Simulasi Beban Pengerjaan & Autosave Bersamaan:
@@ -493,8 +493,10 @@ php artisan tesloka:simulate-load --students=50 --answers=10
 # 6. Membersihkan Seluruh Cache Laravel:
 php artisan optimize:clear
 
-# 7. Menjalankan Antrean Queue Worker secara Manual:
+# 7. Menjalankan Antrean Queue Worker & Scheduler Sesi Otomatis:
 php artisan queue:work redis --tries=3
+php artisan exams:activate-scheduled-sessions
+php artisan exams:expire-unpaid-registrations
 
 # 8. Pipeline Rilis & Obfuskasi Publik Otomatis (PowerShell):
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-obfuscated-release.ps1
@@ -506,7 +508,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\sync-obfuscated-release.ps1
 
 Sistem TESLOKA dibangun dengan standar pengujian mutlak berbasis bukti eksekusi (*evidence-based quality assurance*):
 
-- **Backend Automated Test Suite:** Seluruh unit & feature test suite terverifikasi **100% PASS (454 tests, 3.887 assertions)** pada PostgreSQL, dilengkapi perlindungan RBAC granular (`/staff/roles`), delegasi wewenang terpagar, dan CAPTCHA opsional (`Google reCAPTCHA v2/v3` & `Cloudflare Turnstile`) di `/staff/settings/general` (`docs/HASIL-PENGUJIAN.md`).
+- **Backend Automated Test Suite:** Seluruh unit & feature test suite terverifikasi **100% PASS (457 tests, 3.985 assertions)** pada PostgreSQL, dilengkapi perlindungan RBAC granular (`/staff/roles`), delegasi wewenang terpagar, dan CAPTCHA opsional (`Google reCAPTCHA v2/v3` & `Cloudflare Turnstile`) di `/staff/settings/general` (`docs/HASIL-PENGUJIAN.md`).
 - **Headless Browser Multi-Device Testing:** Pengujian interaksi peramban (Puppeteer / Chrome Headless) lintas portal (`staff`, `ujian`, `sertifikat`, dan `tesloka-donate`) pada viewport mobile, tablet, hingga desktop menghasilkan 0 error konsol dan 0 horizontal overflow.
 - **Code Style Linting:** 100% lulus standar PSR-12 via Laravel Pint (`vendor/bin/pint --test`).
 - **Frontend Asset Compilation:** Seluruh modul aset frontend terkompilasi bersih via Vite.

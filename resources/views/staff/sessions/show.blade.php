@@ -85,13 +85,17 @@
     </div>
 
     @if($session->status === 'scheduled')
+        <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium" title="Sesi berstatus Terjadwal otomatis beralih menjadi Aktif saat waktu mulai tiba">
+            <i data-lucide="clock" class="size-3.5 text-sky-600"></i>
+            <span>Aktif otomatis: {{ $session->start_time->format('d M H:i') }} WIB</span>
+        </div>
         <form action="{{ route('staff.sessions.update-status', $session) }}" method="POST" class="inline">
             @csrf
             @method('PATCH')
             <input type="hidden" name="status" value="active">
             <button type="submit" class="btn btn-sm bg-success hover:bg-emerald-700 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
                 <i data-lucide="play" class="size-4"></i>
-                <span>Mulai Sesi</span>
+                <span>Mulai Sesi Sekarang</span>
             </button>
         </form>
     @elseif($session->status === 'active')

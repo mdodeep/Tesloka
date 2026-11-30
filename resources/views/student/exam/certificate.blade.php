@@ -368,7 +368,7 @@
         }
 
         .cert-logo-wrap {
-            margin-bottom: 5px;
+            margin-bottom: 6px;
             min-height: 44px;
             max-height: 76px;
             display: flex;
@@ -382,15 +382,6 @@
             max-height: 72px;
             max-width: 400px;
             object-fit: contain;
-        }
-
-        .cert-inst-name {
-            font-size: 10.5pt;
-            font-weight: 700;
-            color: var(--cert-primary);
-            letter-spacing: 3px;
-            text-transform: uppercase;
-            margin: 0;
         }
 
         .cert-header-line {
@@ -904,10 +895,6 @@
                             <div class="cert-logo-wrap">
                                 <img src="{{ $logoUrl }}" alt="Logo Resmi Institusi" class="cert-logo-img">
                             </div>
-                        @endif
-
-                        @if(! $certBgUrl)
-                            <p class="cert-inst-name">{{ $instName }}</p>
                         @endif
 
                         <div class="cert-header-line">

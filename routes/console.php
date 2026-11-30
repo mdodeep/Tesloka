@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('exams:expire-unpaid-registrations')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('exams:activate-scheduled-sessions')
+    ->everyMinute()
+    ->withoutOverlapping();

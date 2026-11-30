@@ -85,6 +85,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Waktu Mulai Sesi (WIB) *</label>
                         <input type="datetime-local" name="start_time" value="{{ old('start_time', now()->addHour()->format('Y-m-d\TH:00')) }}" class="form-input w-full h-10 text-xs rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary" required>
+                        <p class="text-[11px] text-default-400 mt-1">Sesi terjadwal akan aktif secara otomatis begitu waktu mulai ini tiba.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-default-700 uppercase mb-1">Waktu Selesai Sesi (WIB) *</label>

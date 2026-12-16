@@ -321,8 +321,7 @@ class User extends Authenticatable
                 'approvals.manage',
             ],
             'proctor' => [
-                'portal.staff.access', 'academic.view', 'exams.view', 'rooms.manage', 'proctoring.view',
-                'proctoring.manage', 'proctoring.camera', 'proctoring.incident', 'reports.view',
+                'portal.staff.access', 'proctoring.view', 'proctoring.manage', 'proctoring.camera', 'proctoring.incident',
             ],
             'exam_coordinator' => [
                 'portal.staff.access', 'academic.view', 'exams.view', 'exams.create', 'exams.edit', 'exams.publish',

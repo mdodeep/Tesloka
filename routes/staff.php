@@ -209,7 +209,7 @@ Route::prefix('staff')->name('staff.')->group(function () {
             });
 
             // Automated Grading, Manual Essay Marking, & Regrade (FULL-FEATURE Sec 25, 26, 27, 28, 29)
-            Route::get('{exam}/grading', [ExamGradingController::class, 'index'])->middleware('permission:grading.view,grading.evaluate,grading.moderate,exams.view')->name('grading.index');
+            Route::get('{exam}/grading', [ExamGradingController::class, 'index'])->middleware('permission:grading.view,grading.evaluate,grading.moderate')->name('grading.index');
             Route::get('{exam}/grading/attempts/{attempt}', [ExamGradingController::class, 'showAttempt'])->middleware('permission:grading.view,grading.evaluate,grading.moderate')->name('grading.attempt');
             Route::post('{exam}/grading/attempts/{attempt}/essay/{packageQuestion}', [ExamGradingController::class, 'gradeEssay'])->middleware('permission:grading.evaluate')->name('grading.essay');
             Route::post('{exam}/grading/recalculate', [ExamGradingController::class, 'recalculateAll'])->middleware('permission:grading.evaluate,grading.moderate')->name('grading.recalculate');
@@ -263,11 +263,11 @@ Route::prefix('staff')->name('staff.')->group(function () {
         });
 
         // Exam Sessions, Proctors & Participants (FULL-FEATURE Sec 10, 11)
-        Route::prefix('sessions')->middleware('permission:exams.view,exams.assign,proctoring.view,reports.view')->name('sessions.')->group(function () {
+        Route::prefix('sessions')->middleware('permission:exams.view,exams.assign,proctoring.view')->name('sessions.')->group(function () {
             Route::get('/', [ExamSessionController::class, 'index'])->name('index');
 
-            // Pengelolaan & Penjadwalan Sesi (termasuk pembuatan sesi, token, penugasan ruang/peserta/pengawas)
-            Route::middleware('permission:exams.create,exams.edit,exams.assign,proctoring.manage')->group(function () {
+            // Penjadwalan & Pengaturan Sesi (hanya perancang/koordinator ujian, bukan pengawas ruang)
+            Route::middleware('permission:exams.create,exams.edit,exams.assign')->group(function () {
                 Route::get('create', [ExamSessionController::class, 'create'])->name('create');
                 Route::post('/', [ExamSessionController::class, 'store'])->name('store');
                 Route::get('{session}/edit', [ExamSessionController::class, 'edit'])->name('edit');
@@ -279,14 +279,20 @@ Route::prefix('staff')->name('staff.')->group(function () {
                 Route::post('{session}/assign-student', [ExamSessionController::class, 'assignStudent'])->name('assign-student');
                 Route::post('{session}/proctors', [ExamSessionController::class, 'storeProctor'])->name('proctors.store');
                 Route::delete('proctors/{proctor}', [ExamSessionController::class, 'destroyProctor'])->name('proctors.destroy');
-                Route::patch('participants/{participant}/attendance', [ExamSessionController::class, 'updateAttendance'])->name('participants.attendance');
                 Route::patch('participants/{participant}/accommodation', [ExamSessionController::class, 'updateParticipantAccommodation'])->name('participants.accommodation');
                 Route::delete('participants/{participant}', [ExamSessionController::class, 'removeParticipant'])->name('participants.destroy');
                 Route::patch('{session}/status', [ExamSessionController::class, 'updateStatus'])->name('update-status');
                 Route::post('{session}/generate-card-passwords', [ExamSessionController::class, 'generateSessionCardPasswords'])->name('generate-card-passwords');
             });
 
-            Route::get('{session}', [ExamSessionController::class, 'show'])->name('show');
+            // Presensi Kehadiran Peserta (dapat diakses penjadwal maupun pengawas ruang yang ditugaskan)
+            Route::patch('participants/{participant}/attendance', [ExamSessionController::class, 'updateAttendance'])
+                ->middleware('permission:exams.create,exams.edit,exams.assign,proctoring.manage')
+                ->name('participants.attendance');
+
+            Route::get('{session}', [ExamSessionController::class, 'show'])
+                ->middleware('permission:exams.view,exams.create,exams.edit,exams.assign,proctoring.manage_all')
+                ->name('show');
             Route::get('{session}/print-cards', [ExamSessionController::class, 'printCards'])->name('print-cards');
             Route::get('{session}/print-attendance', [ExamSessionController::class, 'printAttendance'])->name('print-attendance');
             Route::get('{session}/print-minutes', [ExamSessionController::class, 'printMinutes'])->name('print-minutes');
@@ -351,8 +357,12 @@ Route::prefix('staff')->name('staff.')->group(function () {
         Route::prefix('media')->middleware('permission:questions.view,questions.create,questions.edit,exams.create,exams.edit')->name('media.')->group(function () {
             Route::get('/', [MediaController::class, 'index'])->name('index');
             Route::get('picker', [MediaController::class, 'picker'])->name('picker');
-            Route::post('/', [MediaController::class, 'store'])->name('store');
-            Route::delete('{file}', [MediaController::class, 'destroy'])->name('destroy');
+            Route::post('/', [MediaController::class, 'store'])
+                ->middleware('permission:questions.create,questions.edit,exams.create,exams.edit')
+                ->name('store');
+            Route::delete('{file}', [MediaController::class, 'destroy'])
+                ->middleware('permission:questions.delete,questions.edit,exams.edit')
+                ->name('destroy');
         });
 
         // System Backup, Restore Verification & Archival (FULL-FEATURE Sec 58 - Admin Only)

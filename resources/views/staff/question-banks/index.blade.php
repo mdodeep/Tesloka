@@ -1,15 +1,26 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canCreateBank = $staffUser?->hasAnyPermission(['questions.create', 'questions.edit']) ?? false;
+    $canEditBank = $staffUser?->hasPermission('questions.edit') ?? false;
+    $canDuplicateBank = $staffUser?->hasPermission('questions.create') ?? false;
+    $canDeleteBank = $staffUser?->hasPermission('questions.delete') ?? false;
+    $canExportBank = $staffUser?->hasAnyPermission(['questions.import_export', 'questions.view']) ?? false;
+@endphp
+
 @section('title', 'Bank Soal & Konten')
 @section('page-parent', 'Konten & Ujian')
 @section('page-title', 'Bank Soal & Konten')
 @section('page-subtitle', 'Kelola bank soal berbasis mata pelajaran/kuliah, stimulus, dan butir soal berbagai format.')
 
 @section('page-actions')
-    <button type="button" onclick="document.getElementById('modal-create-bank').classList.remove('hidden')" class="btn btn-sm bg-primary text-white hover:bg-primary-hover shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
-        <i data-lucide="plus" class="size-4"></i>
-        <span>Buat Bank Soal Baru</span>
-    </button>
+    @if($canCreateBank)
+        <button type="button" onclick="document.getElementById('modal-create-bank').classList.remove('hidden')" class="btn btn-sm bg-primary text-white hover:bg-primary-hover shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="plus" class="size-4"></i>
+            <span>Buat Bank Soal Baru</span>
+        </button>
+    @endif
 @endsection
 
 @section('content')
@@ -164,37 +175,45 @@
                                             <i data-lucide="arrow-right" class="size-3.5"></i>
                                         </a>
 
-                                        <button type="button"
-                                                onclick="openEditBankModal({{ $bank->id }}, {{ json_encode($bank->subject_id) }}, {{ json_encode($bank->name) }}, {{ json_encode($bank->code) }}, {{ json_encode($bank->description ?? '') }}, {{ $bank->is_active ? 'true' : 'false' }})"
-                                                class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300 text-default-600 flex items-center justify-center transition cursor-pointer"
-                                                title="Edit Metadata Bank Soal">
-                                            <i data-lucide="edit" class="size-4"></i>
-                                        </button>
-
-                                        <form method="POST" action="{{ route('staff.question-banks.duplicate', $bank) }}" class="inline" onsubmit="return confirm('Duplikasi bank soal ini beserta seluruh soal dan stimulus?')">
-                                            @csrf
-                                            <button type="submit" 
-                                                    class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-secondary/10 hover:text-secondary hover:border-secondary/30 text-default-600 flex items-center justify-center transition cursor-pointer" 
-                                                    title="Duplikasi Bank Soal">
-                                                <i data-lucide="copy" class="size-4"></i>
+                                        @if($canEditBank)
+                                            <button type="button"
+                                                    onclick="openEditBankModal({{ $bank->id }}, {{ json_encode($bank->subject_id) }}, {{ json_encode($bank->name) }}, {{ json_encode($bank->code) }}, {{ json_encode($bank->description ?? '') }}, {{ $bank->is_active ? 'true' : 'false' }})"
+                                                    class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-amber-50 hover:text-amber-600 hover:border-amber-300 text-default-600 flex items-center justify-center transition cursor-pointer"
+                                                    title="Edit Metadata Bank Soal">
+                                                <i data-lucide="edit" class="size-4"></i>
                                             </button>
-                                        </form>
+                                        @endif
 
-                                        <a href="{{ route('staff.question-banks.export-csv', $bank) }}" 
-                                           class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-300 text-default-600 flex items-center justify-center transition cursor-pointer"
-                                           title="Ekspor CSV">
-                                            <i data-lucide="download" class="size-4"></i>
-                                        </a>
+                                        @if($canDuplicateBank)
+                                            <form method="POST" action="{{ route('staff.question-banks.duplicate', $bank) }}" class="inline" onsubmit="return confirm('Duplikasi bank soal ini beserta seluruh soal dan stimulus?')">
+                                                @csrf
+                                                <button type="submit" 
+                                                        class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-secondary/10 hover:text-secondary hover:border-secondary/30 text-default-600 flex items-center justify-center transition cursor-pointer" 
+                                                        title="Duplikasi Bank Soal">
+                                                    <i data-lucide="copy" class="size-4"></i>
+                                                </button>
+                                            </form>
+                                        @endif
 
-                                        <form method="POST" action="{{ route('staff.question-banks.destroy', $bank) }}" class="inline" onsubmit="return confirm('Hapus permanen bank soal ini beserta seluruh butir soal di dalamnya?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 text-default-600 flex items-center justify-center transition cursor-pointer"
-                                                    title="Hapus Bank Soal">
-                                                <i data-lucide="trash-2" class="size-4"></i>
-                                            </button>
-                                        </form>
+                                        @if($canExportBank)
+                                            <a href="{{ route('staff.question-banks.export-csv', $bank) }}" 
+                                               class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-emerald-50 hover:text-emerald-600 hover:border-emerald-300 text-default-600 flex items-center justify-center transition cursor-pointer"
+                                               title="Ekspor CSV">
+                                                <i data-lucide="download" class="size-4"></i>
+                                            </a>
+                                        @endif
+
+                                        @if($canDeleteBank)
+                                            <form method="POST" action="{{ route('staff.question-banks.destroy', $bank) }}" class="inline" onsubmit="return confirm('Hapus permanen bank soal ini beserta seluruh butir soal di dalamnya?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit"
+                                                        class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300 text-default-600 flex items-center justify-center transition cursor-pointer"
+                                                        title="Hapus Bank Soal">
+                                                    <i data-lucide="trash-2" class="size-4"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -281,26 +300,32 @@
                                 <span>Buka Bank Soal</span>
                                 <i data-lucide="arrow-right" class="size-3.5"></i>
                             </a>
-                            <form method="POST" action="{{ route('staff.question-banks.duplicate', $bank) }}" class="inline" onsubmit="return confirm('Duplikasi bank soal ini beserta seluruh soal dan stimulus?')">
-                                @csrf
-                                <button type="submit" class="size-8 rounded border border-default-200 bg-white hover:bg-default-100 text-default-600 hover:text-primary flex items-center justify-center transition cursor-pointer" title="Duplikasi Bank Soal">
-                                    <i data-lucide="copy" class="size-3.5"></i>
-                                </button>
-                            </form>
-                            <a href="{{ route('staff.question-banks.export-csv', $bank) }}" 
-                               class="size-8 rounded border border-default-200 bg-white hover:bg-success/10 text-default-600 hover:text-success flex items-center justify-center transition cursor-pointer"
-                               title="Ekspor CSV">
-                                <i data-lucide="download" class="size-3.5"></i>
-                            </a>
+                            @if($canDuplicateBank)
+                                <form method="POST" action="{{ route('staff.question-banks.duplicate', $bank) }}" class="inline" onsubmit="return confirm('Duplikasi bank soal ini beserta seluruh soal dan stimulus?')">
+                                    @csrf
+                                    <button type="submit" class="size-8 rounded border border-default-200 bg-white hover:bg-default-100 text-default-600 hover:text-primary flex items-center justify-center transition cursor-pointer" title="Duplikasi Bank Soal">
+                                        <i data-lucide="copy" class="size-3.5"></i>
+                                    </button>
+                                </form>
+                            @endif
+                            @if($canExportBank)
+                                <a href="{{ route('staff.question-banks.export-csv', $bank) }}" 
+                                   class="size-8 rounded border border-default-200 bg-white hover:bg-success/10 text-default-600 hover:text-success flex items-center justify-center transition cursor-pointer"
+                                   title="Ekspor CSV">
+                                    <i data-lucide="download" class="size-3.5"></i>
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>
             @empty
                 <div class="col-span-full">
-                    <x-cbt.empty-state title="Belum Ada Bank Soal" description="Buat bank soal pertama Anda untuk mulai menyusun butir soal dan materi ujian.">
-                        <x-cbt.button type="button" variant="primary" size="sm" onclick="document.getElementById('modal-create-bank').classList.remove('hidden')">
-                            + Buat Bank Soal
-                        </x-cbt.button>
+                    <x-cbt.empty-state title="Belum Ada Bank Soal" description="{{ $canCreateBank ? 'Buat bank soal pertama Anda untuk mulai menyusun butir soal dan materi ujian.' : 'Belum ada bank soal yang tersedia untuk dilihat.' }}">
+                        @if($canCreateBank)
+                            <x-cbt.button type="button" variant="primary" size="sm" onclick="document.getElementById('modal-create-bank').classList.remove('hidden')">
+                                + Buat Bank Soal
+                            </x-cbt.button>
+                        @endif
                     </x-cbt.empty-state>
                 </div>
             @endforelse
@@ -314,6 +339,7 @@
     @endif
 </div>
 
+@if($canCreateBank)
 <!-- Modal Create Question Bank -->
 <div id="modal-create-bank" class="hidden fixed inset-0 bg-default-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-card rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col p-5 shadow-2xl border border-default-200 overflow-y-auto">
@@ -365,7 +391,9 @@
         </form>
     </div>
 </div>
+@endif
 
+@if($canEditBank)
 <!-- Modal Edit Question Bank -->
 <div id="modal-edit-bank" class="hidden fixed inset-0 bg-default-900/40 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-card rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col p-5 shadow-2xl border border-default-200 overflow-y-auto">
@@ -423,6 +451,7 @@
         </form>
     </div>
 </div>
+@endif
 
 @push('scripts')
 <script>

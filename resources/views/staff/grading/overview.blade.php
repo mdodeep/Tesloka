@@ -5,15 +5,25 @@
 @section('page-title', 'Penilaian & Koreksi')
 @section('page-subtitle', 'Pusat penilaian otomatis, koreksi manual soal esai, rubrik penilaian, moderasi, regrade, dan publikasi hasil ujian.')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canViewResults = $staffUser?->hasAnyPermission(['results.view', 'results.publish']) ?? false;
+    $canViewReports = $staffUser?->hasPermission('reports.view') ?? false;
+@endphp
+
 @section('page-actions')
-    <a href="{{ route('staff.graduation.index') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-        <i data-lucide="check-check" class="size-4 text-emerald-600"></i>
-        <span>Hasil & Kelulusan</span>
-    </a>
-    <a href="{{ route('staff.reports.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-        <i data-lucide="bar-chart-3" class="size-4 text-primary"></i>
-        <span>Grafik & Analitik</span>
-    </a>
+    @if($canViewResults)
+        <a href="{{ route('staff.graduation.index') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="check-check" class="size-4 text-emerald-600"></i>
+            <span>Hasil & Kelulusan</span>
+        </a>
+    @endif
+    @if($canViewReports)
+        <a href="{{ route('staff.reports.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="bar-chart-3" class="size-4 text-primary"></i>
+            <span>Grafik & Analitik</span>
+        </a>
+    @endif
 @endsection
 
 @section('content')
@@ -124,9 +134,11 @@
                                     <i data-lucide="award" class="size-3.5"></i>
                                     <span>Buka Penilaian</span>
                                 </a>
-                                <a href="{{ route('staff.exams.reports.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-default-100 text-default-600 hover:text-default-900 shadow-2xs transition inline-flex items-center justify-center" title="Laporan & Psikometri">
-                                    <i data-lucide="bar-chart-2" class="size-4"></i>
-                                </a>
+                                @if($canViewReports)
+                                    <a href="{{ route('staff.exams.reports.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-default-100 text-default-600 hover:text-default-900 shadow-2xs transition inline-flex items-center justify-center" title="Laporan & Psikometri">
+                                        <i data-lucide="bar-chart-2" class="size-4"></i>
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @empty

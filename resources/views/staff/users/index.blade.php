@@ -5,6 +5,11 @@
 @section('page-title', 'Manajemen Pengguna')
 @section('page-subtitle', 'Kelola akun administrator, pengajar, pengawas, dan peserta ujian secara terpadu.')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canManageUsers = $staffUser?->hasPermission('users.manage') ?? false;
+@endphp
+
 @section('page-actions')
     <button type="button" onclick="openModal('modal-role-guide')" class="btn btn-sm border border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer font-semibold">
         <i data-lucide="shield" class="size-4"></i>
@@ -14,14 +19,16 @@
         <i data-lucide="download" class="size-4 text-default-500"></i>
         <span>Ekspor CSV</span>
     </a>
-    <button type="button" onclick="document.getElementById('modal-import').classList.remove('hidden')" class="btn btn-sm bg-success text-white hover:bg-success/90 shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer">
-        <i data-lucide="upload" class="size-4"></i>
-        <span>Impor CSV</span>
-    </button>
-    <button type="button" onclick="document.getElementById('modal-create-user').classList.remove('hidden')" class="btn btn-sm bg-primary text-white hover:bg-primary-hover shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer">
-        <i data-lucide="user-plus" class="size-4"></i>
-        <span>Buat Akun Baru</span>
-    </button>
+    @if($canManageUsers)
+        <button type="button" onclick="document.getElementById('modal-import').classList.remove('hidden')" class="btn btn-sm bg-success text-white hover:bg-success/90 shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer">
+            <i data-lucide="upload" class="size-4"></i>
+            <span>Impor CSV</span>
+        </button>
+        <button type="button" onclick="document.getElementById('modal-create-user').classList.remove('hidden')" class="btn btn-sm bg-primary text-white hover:bg-primary-hover shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer">
+            <i data-lucide="user-plus" class="size-4"></i>
+            <span>Buat Akun Baru</span>
+        </button>
+    @endif
 @endsection
 
 @section('content')
@@ -131,53 +138,57 @@
         title="Daftar Pengguna Sistem ({{ $currentTab === 'staff' ? 'Staf & Pengawas' : ($currentTab === 'student' ? 'Peserta Ujian' : ($currentTab === 'pending' ? 'Menunggu Persetujuan' : 'Seluruh Pengguna')) }})" 
         subtitle="Kelola data akun, informasi identitas (NIM/NIK), serta lakukan aksi massal terintegrasi.">
         
-        <!-- Bilah Aksi Massal Terintegrasi Langsung di Atas Tabel (Tanpa Pop-up Mengambang) -->
-        <div class="p-4 sm:px-6 border-b border-default-200/80 bg-white">
-            <div id="batchActionBar" class="p-3 rounded-md border transition-all duration-200 bg-default-50 border-default-200">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div class="flex items-center gap-2.5">
-                        <span class="inline-flex size-6 rounded-full bg-default-200 text-default-700 font-bold text-xs items-center justify-center transition-colors" id="selectedCountBadge">0</span>
-                        <span class="font-medium text-default-700">
-                            <span id="selectedCountText">0</span> pengguna dipilih
-                        </span>
-                        <button type="button" id="clearSelectionBtn" onclick="clearAllSelections()" class="hidden ml-1 text-default-500 hover:text-danger underline cursor-pointer text-[11px] transition">
-                            Batal Pilih
-                        </button>
-                    </div>
+        @if($canManageUsers)
+            <!-- Bilah Aksi Massal Terintegrasi Langsung di Atas Tabel (Tanpa Pop-up Mengambang) -->
+            <div class="p-4 sm:px-6 border-b border-default-200/80 bg-white">
+                <div id="batchActionBar" class="p-3 rounded-md border transition-all duration-200 bg-default-50 border-default-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div class="flex items-center gap-2.5">
+                            <span class="inline-flex size-6 rounded-full bg-default-200 text-default-700 font-bold text-xs items-center justify-center transition-colors" id="selectedCountBadge">0</span>
+                            <span class="font-medium text-default-700">
+                                <span id="selectedCountText">0</span> pengguna dipilih
+                            </span>
+                            <button type="button" id="clearSelectionBtn" onclick="clearAllSelections()" class="hidden ml-1 text-default-500 hover:text-danger underline cursor-pointer text-[11px] transition">
+                                Batal Pilih
+                            </button>
+                        </div>
 
-                    <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
-                        <span class="text-default-500 font-medium text-xs hidden md:inline whitespace-nowrap">Aksi Massal:</span>
-                        
-                        <!-- Dropdown Ubah Status Massal -->
-                        <select id="bulkStatusSelect" disabled class="form-select text-xs h-9 py-1 px-3 rounded-md bg-default-100 border border-default-200 text-default-400 disabled:cursor-not-allowed transition">
-                            <option value="">-- Ubah Status --</option>
-                            <option value="active">Jadikan Aktif</option>
-                            <option value="inactive">Jadikan Nonaktif</option>
-                            <option value="locked">Kunci Akun</option>
-                        </select>
+                        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+                            <span class="text-default-500 font-medium text-xs hidden md:inline whitespace-nowrap">Aksi Massal:</span>
+                            
+                            <!-- Dropdown Ubah Status Massal -->
+                            <select id="bulkStatusSelect" disabled class="form-select text-xs h-9 py-1 px-3 rounded-md bg-default-100 border border-default-200 text-default-400 disabled:cursor-not-allowed transition">
+                                <option value="">-- Ubah Status --</option>
+                                <option value="active">Jadikan Aktif</option>
+                                <option value="inactive">Jadikan Nonaktif</option>
+                                <option value="locked">Kunci Akun</option>
+                            </select>
 
-                        <button type="button" id="applyStatusBtn" disabled onclick="executeBulkStatus()" class="btn btn-sm h-9 px-3.5 rounded-md whitespace-nowrap bg-default-100 text-default-400 border border-default-200 font-semibold shadow-none cursor-not-allowed transition-all inline-flex items-center justify-center gap-1.5">
-                            <i data-lucide="check" class="size-4 shrink-0"></i>
-                            <span class="whitespace-nowrap">Terapkan</span>
-                        </button>
+                            <button type="button" id="applyStatusBtn" disabled onclick="executeBulkStatus()" class="btn btn-sm h-9 px-3.5 rounded-md whitespace-nowrap bg-default-100 text-default-400 border border-default-200 font-semibold shadow-none cursor-not-allowed transition-all inline-flex items-center justify-center gap-1.5">
+                                <i data-lucide="check" class="size-4 shrink-0"></i>
+                                <span class="whitespace-nowrap">Terapkan</span>
+                            </button>
 
-                        <!-- Hapus Terpilih -->
-                        <button type="button" id="bulkDeleteBtn" disabled onclick="openBulkDeleteModal()" class="btn btn-sm h-9 px-3.5 rounded-md whitespace-nowrap bg-default-100 text-default-400 border border-default-200 font-semibold shadow-none cursor-not-allowed transition-all inline-flex items-center justify-center gap-1.5">
-                            <i data-lucide="trash-2" class="size-4 shrink-0"></i>
-                            <span class="whitespace-nowrap">Hapus Terpilih</span>
-                        </button>
+                            <!-- Hapus Terpilih -->
+                            <button type="button" id="bulkDeleteBtn" disabled onclick="openBulkDeleteModal()" class="btn btn-sm h-9 px-3.5 rounded-md whitespace-nowrap bg-default-100 text-default-400 border border-default-200 font-semibold shadow-none cursor-not-allowed transition-all inline-flex items-center justify-center gap-1.5">
+                                <i data-lucide="trash-2" class="size-4 shrink-0"></i>
+                                <span class="whitespace-nowrap">Hapus Terpilih</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
+        @endif
 
         <div class="overflow-x-auto">
             <table class="w-full min-w-[850px] divide-y divide-default-200/80 text-left text-xs" id="table-users">
                 <thead class="bg-default-100 border-b border-default-200 text-xs font-semibold text-default-700">
                     <tr>
-                        <th class="w-12 ps-4 sm:ps-6 pe-3 py-3 text-center whitespace-nowrap">
-                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="form-checkbox size-4 rounded text-primary cursor-pointer" title="Pilih Semua di Halaman Ini">
-                        </th>
+                        @if($canManageUsers)
+                            <th class="w-12 ps-4 sm:ps-6 pe-3 py-3 text-center whitespace-nowrap">
+                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" class="form-checkbox size-4 rounded text-primary cursor-pointer" title="Pilih Semua di Halaman Ini">
+                            </th>
+                        @endif
                         <th class="px-3 py-3 whitespace-nowrap">Nama &amp; Username</th>
                         <th class="px-3 py-3 whitespace-nowrap">
                             @if($currentTab === 'student')
@@ -204,13 +215,15 @@
                 <tbody class="divide-y divide-default-200/70">
                     @forelse ($users as $u)
                         <tr class="hover:bg-default-50/60 transition-colors" id="user-row-{{ $u->id }}">
-                            <td class="w-12 ps-4 sm:ps-6 pe-3 py-3.5 text-center whitespace-nowrap">
-                                @if ($u->id !== auth('staff')->id())
-                                    <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" data-id="{{ $u->id }}" data-name="{{ $u->name }}" onchange="handleRowCheckboxChange()" class="user-checkbox form-checkbox size-4 rounded text-primary cursor-pointer">
-                                @else
-                                    <span class="text-default-300 text-[11px]" title="Akun Anda Sendiri">-</span>
-                                @endif
-                            </td>
+                            @if($canManageUsers)
+                                <td class="w-12 ps-4 sm:ps-6 pe-3 py-3.5 text-center whitespace-nowrap">
+                                    @if ($u->id !== auth('staff')->id())
+                                        <input type="checkbox" name="user_ids[]" value="{{ $u->id }}" data-id="{{ $u->id }}" data-name="{{ $u->name }}" onchange="handleRowCheckboxChange()" class="user-checkbox form-checkbox size-4 rounded text-primary cursor-pointer">
+                                    @else
+                                        <span class="text-default-300 text-[11px]" title="Akun Anda Sendiri">-</span>
+                                    @endif
+                                </td>
+                            @endif
                             <td class="px-3 py-3.5 whitespace-nowrap">
                                 <div class="flex items-center gap-2.5">
                                     <img src="{{ $u->photo_url }}" alt="{{ $u->name }}" class="size-8 rounded-full object-cover border border-default-200 shrink-0">
@@ -274,7 +287,7 @@
                             </td>
                             <td class="ps-3 pe-4 sm:pe-6 py-3.5 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    @if ($u->status === 'pending')
+                                    @if ($canManageUsers && $u->status === 'pending')
                                         <form method="POST" action="{{ route('staff.users.approve', $u) }}" class="inline">
                                             @csrf
                                             <button type="submit" class="btn btn-icon size-8 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white transition cursor-pointer" title="Setujui Pendaftaran">
@@ -311,44 +324,46 @@
                                         <i data-lucide="eye" class="size-4"></i>
                                     </button>
 
-                                    <!-- Edit User -->
-                                    <button type="button" 
-                                            onclick="openEditUserFromData({{ json_encode($u->only(['id', 'name', 'username', 'email', 'identity_number', 'nik', 'phone', 'gender', 'status', 'birth_place', 'address']) + [
-                                                'role_id' => $u->roles->first()?->id,
-                                                'class_id' => $u->classes->first()?->id,
-                                                'birth_date_raw' => $u->birth_date ? $u->birth_date->format('Y-m-d') : '',
-                                                'has_custom_photo' => $u->hasCustomPhoto(),
-                                                'photo_url' => $u->photo_url,
-                                            ]) }})"
-                                            class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-info/10 hover:border-info/30 text-default-600 hover:text-info transition cursor-pointer" 
-                                            title="Edit Data Pengguna">
-                                        <i data-lucide="edit-3" class="size-4"></i>
-                                    </button>
-
-                                    <!-- Reset Password -->
-                                    <form method="POST" action="{{ route('staff.users.reset-password', $u) }}" class="inline" onsubmit="return confirm('Reset password akun ini ke password sementara acak?')">
-                                        @csrf
-                                        <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-warning/10 hover:border-warning/30 text-default-600 hover:text-warning transition cursor-pointer" title="Reset Password Acak">
-                                            <i data-lucide="key" class="size-4"></i>
+                                    @if($canManageUsers)
+                                        <!-- Edit User -->
+                                        <button type="button" 
+                                                onclick="openEditUserFromData({{ json_encode($u->only(['id', 'name', 'username', 'email', 'identity_number', 'nik', 'phone', 'gender', 'status', 'birth_place', 'address']) + [
+                                                    'role_id' => $u->roles->first()?->id,
+                                                    'class_id' => $u->classes->first()?->id,
+                                                    'birth_date_raw' => $u->birth_date ? $u->birth_date->format('Y-m-d') : '',
+                                                    'has_custom_photo' => $u->hasCustomPhoto(),
+                                                    'photo_url' => $u->photo_url,
+                                                ]) }})"
+                                                class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-info/10 hover:border-info/30 text-default-600 hover:text-info transition cursor-pointer" 
+                                                title="Edit Data Pengguna">
+                                            <i data-lucide="edit-3" class="size-4"></i>
                                         </button>
-                                    </form>
 
-                                    <!-- Delete Single User -->
-                                    @if ($u->id !== auth('staff')->id())
-                                        <form method="POST" action="{{ route('staff.users.destroy', $u) }}" class="inline" onsubmit="return confirm('Hapus pengguna {{ addslashes($u->name) }} secara permanen?')">
+                                        <!-- Reset Password -->
+                                        <form method="POST" action="{{ route('staff.users.reset-password', $u) }}" class="inline" onsubmit="return confirm('Reset password akun ini ke password sementara acak?')">
                                             @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-danger/10 hover:border-danger/30 text-default-600 hover:text-danger transition cursor-pointer" title="Hapus Pengguna">
-                                                <i data-lucide="trash-2" class="size-4"></i>
+                                            <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-warning/10 hover:border-warning/30 text-default-600 hover:text-warning transition cursor-pointer" title="Reset Password Acak">
+                                                <i data-lucide="key" class="size-4"></i>
                                             </button>
                                         </form>
+
+                                        <!-- Delete Single User -->
+                                        @if ($u->id !== auth('staff')->id())
+                                            <form method="POST" action="{{ route('staff.users.destroy', $u) }}" class="inline" onsubmit="return confirm('Hapus pengguna {{ addslashes($u->name) }} secara permanen?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-card hover:bg-danger/10 hover:border-danger/30 text-default-600 hover:text-danger transition cursor-pointer" title="Hapus Pengguna">
+                                                    <i data-lucide="trash-2" class="size-4"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                     @endif
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 px-4 sm:px-6 text-center text-default-400">
+                            <td colspan="{{ $canManageUsers ? 8 : 7 }}" class="py-12 px-4 sm:px-6 text-center text-default-400">
                                 <x-cbt.empty-state :bordered="false" title="Tidak Ada Pengguna" message="Tidak ditemukan pengguna yang sesuai dengan kriteria filter saat ini." />
                             </td>
                         </tr>
@@ -369,6 +384,7 @@
     </x-cbt.card>
 </div>
 
+@if($canManageUsers)
 <!-- Modal Konfirmasi Hapus Massal -->
 <div id="modal-bulk-delete" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-card rounded-md max-w-md w-full p-4 sm:p-5 shadow-2xl border border-default-200 max-h-[90vh] flex flex-col">
@@ -684,10 +700,12 @@
                 <button type="button" onclick="closeModal('modal-view-user')" class="btn btn-sm border border-default-200 text-default-700 hover:bg-default-100 rounded cursor-pointer w-full sm:w-auto">
                     Tutup
                 </button>
-                <button type="button" id="btn-switch-to-edit" class="btn btn-sm bg-primary text-white hover:bg-primary-hover rounded inline-flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto font-bold">
-                    <i data-lucide="edit-3" class="size-4"></i>
-                    <span>Edit Akun Ini</span>
-                </button>
+                @if($canManageUsers)
+                    <button type="button" id="btn-switch-to-edit" class="btn btn-sm bg-primary text-white hover:bg-primary-hover rounded inline-flex items-center justify-center gap-1.5 cursor-pointer w-full sm:w-auto font-bold">
+                        <i data-lucide="edit-3" class="size-4"></i>
+                        <span>Edit Akun Ini</span>
+                    </button>
+                @endif
             </div>
         </div>
     </div>
@@ -832,6 +850,7 @@
         </form>
     </div>
 </div>
+@endif
 
 <!-- Modal Panduan Peran & Matriks Hak Akses -->
 <div id="modal-role-guide" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
@@ -892,8 +911,8 @@
                         <tr>
                             <td class="px-3 py-2 font-semibold text-default-900 whitespace-nowrap">Pengawas Ujian (Proctor)</td>
                             <td class="px-3 py-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold">Staff</span></td>
-                            <td class="px-3 py-2">Pengawasan live ruang ujian, rilis token, presensi, &amp; catat insiden (Ruang / Utama).</td>
-                            <td class="px-3 py-2">Dashboard, Ruang Ujian, Sesi &amp; Penjadwalan (Monitoring, Kamera, Cetak BA/Daftar Hadir).</td>
+                            <td class="px-3 py-2">Pengawasan live sesi ujian aktif yang ditugaskan, rilis token, presensi, &amp; catat insiden.</td>
+                            <td class="px-3 py-2">Dashboard, Pengawasan Sesi Aktif (Monitoring, Kamera, Cetak BA/Daftar Hadir).</td>
                         </tr>
                         <tr>
                             <td class="px-3 py-2 font-semibold text-default-900 whitespace-nowrap">Pemeriksa / Korektor (Grader)</td>

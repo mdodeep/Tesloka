@@ -5,6 +5,11 @@
 @section('page-title', 'Lembar Jawaban #' . $attempt->id)
 
 @section('content')
+@php
+    $staffUser = auth('staff')->user();
+    $canEvaluateEssay = $staffUser?->hasPermission('grading.evaluate') ?? false;
+    $canModerateGrade = $staffUser?->hasPermission('grading.moderate') ?? false;
+@endphp
 <div class="space-y-6 w-full">
 
     <!-- Student Attempt Summary Card -->
@@ -216,24 +221,26 @@
                                 </div>
                             </div>
 
-                            <form action="{{ route('staff.exams.grading.essay', [$exam, $attempt, $pq]) }}" method="POST" class="pt-2 border-t border-default-200 space-y-3">
-                                @csrf
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-default-700 uppercase tracking-wider mb-1">Beri Skor Angka (Maks: {{ $q->weight }})</label>
-                                        <input type="number" step="0.1" min="0" max="{{ $q->weight }}" name="score" value="{{ $ans?->score ?? 0 }}" required class="form-input w-full h-10 px-3 py-2 border-default-200 rounded text-xs font-mono font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                            @if($canEvaluateEssay)
+                                <form action="{{ route('staff.exams.grading.essay', [$exam, $attempt, $pq]) }}" method="POST" class="pt-2 border-t border-default-200 space-y-3">
+                                    @csrf
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-default-700 uppercase tracking-wider mb-1">Beri Skor Angka (Maks: {{ $q->weight }})</label>
+                                            <input type="number" step="0.1" min="0" max="{{ $q->weight }}" name="score" value="{{ $ans?->score ?? 0 }}" required class="form-input w-full h-10 px-3 py-2 border-default-200 rounded text-xs font-mono font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-default-700 uppercase tracking-wider mb-1">Umpan Balik Koreksi (Feedback)</label>
+                                            <input type="text" name="feedback" value="{{ $ans?->feedback }}" placeholder="Contoh: Analisis sudah tepat, kurang penjelasan detail..." class="form-input w-full h-10 px-3 py-2 border-default-200 rounded text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        </div>
                                     </div>
-                                    <div>
-                                        <label class="block text-xs font-semibold text-default-700 uppercase tracking-wider mb-1">Umpan Balik Koreksi (Feedback)</label>
-                                        <input type="text" name="feedback" value="{{ $ans?->feedback }}" placeholder="Contoh: Analisis sudah tepat, kurang penjelasan detail..." class="form-input w-full h-10 px-3 py-2 border-default-200 rounded text-xs focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                    <div class="flex justify-end">
+                                        <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition w-full sm:w-auto">
+                                            Simpan Nilai Esai
+                                        </button>
                                     </div>
-                                </div>
-                                <div class="flex justify-end">
-                                    <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition w-full sm:w-auto">
-                                        Simpan Nilai Esai
-                                    </button>
-                                </div>
-                            </form>
+                                </form>
+                            @endif
                         </div>
                     @endif
                 </div>
@@ -241,32 +248,34 @@
         @endforeach
     </div>
 
-    <!-- Moderasi Nilai Lembar Jawaban -->
-    <x-cbt.card title="Panel Moderasi Nilai & Penyesuaian Skor (Grading Moderator)">
-        <p class="text-xs text-default-500 mb-4">
-            Moderator Nilai dapat melakukan kalibrasi dan penyesuaian skor akhir peserta dengan mencantumkan pertimbangan tertulis secara transparan.
-        </p>
+    @if($canModerateGrade)
+        <!-- Moderasi Nilai Lembar Jawaban -->
+        <x-cbt.card title="Panel Moderasi Nilai & Penyesuaian Skor (Grading Moderator)">
+            <p class="text-xs text-default-500 mb-4">
+                Moderator Nilai dapat melakukan kalibrasi dan penyesuaian skor akhir peserta dengan mencantumkan pertimbangan tertulis secara transparan.
+            </p>
 
-        <form action="{{ route('staff.exams.grading.moderate', [$exam, $attempt]) }}" method="POST" class="space-y-4">
-            @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <label class="block text-xs font-semibold text-default-700 mb-1">Skor Akhir Hasil Moderasi (0-100) *</label>
-                    <input type="number" step="0.1" min="0" max="100" name="moderated_score" value="{{ $attempt->total_score ?? 0 }}" required class="w-full px-3 py-2 border rounded text-xs font-bold font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <form action="{{ route('staff.exams.grading.moderate', [$exam, $attempt]) }}" method="POST" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-default-700 mb-1">Skor Akhir Hasil Moderasi (0-100) *</label>
+                        <input type="number" step="0.1" min="0" max="100" name="moderated_score" value="{{ $attempt->total_score ?? 0 }}" required class="w-full px-3 py-2 border rounded text-xs font-bold font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-default-700 mb-1">Catatan Alasan Moderasi *</label>
+                        <input type="text" name="moderation_notes" placeholder="Contoh: Penyesuaian rubrik butir soal nomor 5 berdasarkan diskusi panel korektor..." required class="w-full px-3 py-2 border rounded text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
                 </div>
-                <div class="sm:col-span-2">
-                    <label class="block text-xs font-semibold text-default-700 mb-1">Catatan Alasan Moderasi *</label>
-                    <input type="text" name="moderation_notes" placeholder="Contoh: Penyesuaian rubrik butir soal nomor 5 berdasarkan diskusi panel korektor..." required class="w-full px-3 py-2 border rounded text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                </div>
-            </div>
 
-            <div class="flex justify-end pt-2 border-t border-default-100">
-                <button type="submit" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded shadow-xs transition w-full sm:w-auto">
-                    Simpan Hasil Moderasi Nilai
-                </button>
-            </div>
-        </form>
-    </x-cbt.card>
+                <div class="flex justify-end pt-2 border-t border-default-100">
+                    <button type="submit" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded shadow-xs transition w-full sm:w-auto">
+                        Simpan Hasil Moderasi Nilai
+                    </button>
+                </div>
+            </form>
+        </x-cbt.card>
+    @endif
 </div>
 @endsection
 

@@ -7,11 +7,19 @@ Repositori Berkas & Media Terisolasi
 @endsection
 @section('page-subtitle', 'Penyimpanan aman berkas wacana stimulus, audio listening, gambar butir soal, dan lampiran resmi tanpa eksekusi langsung.')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canUploadMedia = $staffUser?->hasAnyPermission(['questions.create', 'questions.edit', 'exams.create', 'exams.edit']) ?? false;
+    $canDeleteMedia = $staffUser?->hasAnyPermission(['questions.delete', 'questions.edit', 'exams.edit']) ?? false;
+@endphp
+
 @section('page-actions')
-    <button type="button" onclick="document.getElementById('modal-upload-media').classList.remove('hidden')" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto">
-        <i data-lucide="upload" class="size-4"></i>
-        <span>Unggah Berkas Baru</span>
-    </button>
+    @if($canUploadMedia)
+        <button type="button" onclick="document.getElementById('modal-upload-media').classList.remove('hidden')" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition inline-flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto">
+            <i data-lucide="upload" class="size-4"></i>
+            <span>Unggah Berkas Baru</span>
+        </button>
+    @endif
 @endsection
 
 @section('content')
@@ -182,13 +190,15 @@ Repositori Berkas & Media Terisolasi
                             Salin URL
                         </button>
 
-                        <form action="{{ route('staff.media.destroy', $file) }}" method="POST" onsubmit="return confirm('Hapus berkas ini dari repositori media?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit" class="btn btn-sm bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 rounded text-[11px] font-semibold transition cursor-pointer">
-                                Hapus
-                            </button>
-                        </form>
+                        @if($canDeleteMedia)
+                            <form action="{{ route('staff.media.destroy', $file) }}" method="POST" onsubmit="return confirm('Hapus berkas ini dari repositori media?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm bg-danger/10 hover:bg-danger/20 text-danger border border-danger/20 rounded text-[11px] font-semibold transition cursor-pointer">
+                                    Hapus
+                                </button>
+                            </form>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -209,6 +219,7 @@ Repositori Berkas & Media Terisolasi
         </div>
     @endif
 
+    @if($canUploadMedia)
     <!-- Modal Unggah Media Baru -->
     <div id="modal-upload-media" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 z-50">
         <div class="card max-w-md w-full p-4 sm:p-6 shadow-xl space-y-4 max-h-[90vh] flex flex-col">
@@ -254,6 +265,7 @@ Repositori Berkas & Media Terisolasi
             </form>
         </div>
     </div>
+    @endif
 </div>
 @endsection
 

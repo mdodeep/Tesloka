@@ -4,6 +4,13 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
+@php
+    $staffUser = auth('staff')->user();
+    $isPureProctor = $isPureProctor ?? ($staffUser->hasRole('proctor') && ! $staffUser->hasAnyPermission(['exams.view', 'exams.create', 'exams.edit', 'exams.assign', 'questions.view', 'academic.manage', 'users.view']));
+    $isGraderOnly = $staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']) && ! $staffUser->hasAnyPermission(['exams.view', 'questions.view', 'users.view', 'academic.manage']);
+    $isTechOnly = $staffUser->hasPermission('system.preflight') && ! $staffUser->hasAnyPermission(['exams.view', 'questions.view', 'users.view', 'proctoring.view']);
+    $isHelpdeskOnly = $staffUser->hasRole('helpdesk_officer') && ! $staffUser->hasAnyPermission(['questions.view', 'exams.create', 'exams.edit', 'academic.manage']);
+@endphp
 <div class="space-y-6 w-full">
     <!-- Hero Welcome Banner -->
     <div class="relative overflow-hidden rounded-2xl border border-primary/20 p-5 sm:p-6 text-white shadow-sm" style="background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-800) 100%);">
@@ -18,65 +25,208 @@
                     <span>{{ now()->translatedFormat('l, d F Y') }}</span>
                 </div>
                 <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                    Selamat Datang, {{ auth('staff')->user()->name }}
+                    Selamat Datang, {{ $staffUser->name }}
                 </h2>
                 <p class="text-xs sm:text-sm text-white/85 leading-relaxed">
-                    Kelola bank soal, jadwalkan sesi ruang, pantau pengawasan ujian, dan terbitkan hasil evaluasi institusi secara terpadu.
+                    @if($isPureProctor)
+                        Awasi jalannya ujian aktif, pantau grid kamera peserta secara langsung, dan catat insiden ruang ujian sesuai penugasan Anda.
+                    @elseif($isGraderOnly)
+                        Periksa lembar jawaban peserta, beri nilai esai sesuai rubrik, dan selesaikan antrean koreksi dengan akurat.
+                    @elseif($isTechOnly)
+                        Pantau kesehatan server, kesiapan perangkat lunak CBT, ruang lab komputer, dan integritas infrastruktur ujian.
+                    @elseif($isHelpdeskOnly)
+                        Layani kendala akun peserta, pantau status sesi berjalan, dan bantu verifikasi akses peserta ujian.
+                    @else
+                        Kelola bank soal, jadwalkan sesi ruang, pantau pengawasan ujian, dan terbitkan hasil evaluasi institusi secara terpadu.
+                    @endif
                 </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'proctor', 'exam_coordinator', 'academic_coordinator', 'academic_operator', 'technical_officer', 'helpdesk_officer', 'auditor']))
+                @if($staffUser->hasAnyPermission(['exams.view', 'exams.assign', 'proctoring.view']))
                     <a href="{{ route('staff.sessions.index') }}" class="btn btn-sm bg-white text-primary hover:bg-white/95 shadow-xs inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition">
-                        <i data-lucide="clock" class="size-4"></i>
-                        <span>Pantau Sesi Ujian</span>
+                        <i data-lucide="{{ $isPureProctor ? 'monitor-check' : 'clock' }}" class="size-4"></i>
+                        <span>{{ $isPureProctor ? 'Awasi Sesi Aktif' : 'Pantau Sesi Ujian' }}</span>
                     </a>
                 @endif
-                @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'exam_coordinator', 'academic_coordinator', 'approver']))
+                @if($staffUser->hasAnyPermission(['questions.view', 'questions.create', 'questions.edit', 'questions.approve']))
                     <a href="{{ route('staff.question-banks.index') }}" class="btn btn-sm bg-white/15 hover:bg-white/25 text-white border border-white/25 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition">
                         <i data-lucide="file-question" class="size-4"></i>
                         <span>Bank Soal &amp; Konten</span>
+                    </a>
+                @endif
+                @if($isGraderOnly)
+                    <a href="{{ route('staff.grading.overview') }}" class="btn btn-sm bg-white text-primary hover:bg-white/95 shadow-xs inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition">
+                        <i data-lucide="award" class="size-4"></i>
+                        <span>Mulai Koreksi Jawaban</span>
+                    </a>
+                @elseif($isTechOnly)
+                    <a href="{{ route('staff.system.health') }}" class="btn btn-sm bg-white text-primary hover:bg-white/95 shadow-xs inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-bold transition">
+                        <i data-lucide="activity" class="size-4"></i>
+                        <span>Cek Kesehatan Sistem</span>
                     </a>
                 @endif
             </div>
         </div>
     </div>
 
-    <!-- Stat Cards (Standardized Unified Metric Cards) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <x-cbt.stat-card 
-            title="Total Peserta Terdaftar" 
-            value="{{ number_format($stats['total_students']) }}" 
-            subtitle="Siswa &amp; Peserta Ujian" 
-            icon="users" 
-            color="primary" />
+    <!-- Stat Cards (Adaptive Per Role) -->
+    @if($isPureProctor)
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-cbt.stat-card
+                title="Sesi Aktif Diawasi"
+                value="{{ number_format($proctorOverview['active_sessions_count'] ?? 0) }}"
+                subtitle="Sedang Berlangsung"
+                icon="monitor-check"
+                color="primary" />
 
-        <x-cbt.stat-card 
-            title="Rombel / Kelas Aktif" 
-            value="{{ number_format($stats['total_classes']) }}" 
-            subtitle="Tahun Ajaran Aktif" 
-            icon="graduation-cap" 
-            color="secondary" />
+            <x-cbt.stat-card
+                title="Peserta Terdaftar"
+                value="{{ number_format($proctorOverview['registered_participants'] ?? 0) }}"
+                subtitle="Pada Sesi Aktif Anda"
+                icon="users"
+                color="secondary" />
 
-        <x-cbt.stat-card 
-            title="Bank Soal &amp; Butir" 
-            value="{{ number_format($stats['total_questions']) }}" 
-            subtitle="Butir Soal Multi-Tipe" 
-            icon="file-question" 
-            color="success" />
+            <x-cbt.stat-card
+                title="Sedang Mengerjakan"
+                value="{{ number_format($proctorOverview['in_progress_attempts'] ?? 0) }}"
+                subtitle="Selesai Submit: {{ number_format($proctorOverview['submitted_attempts'] ?? 0) }}"
+                icon="activity"
+                color="success" />
 
-        <x-cbt.stat-card 
-            title="Paket Ujian Aktif" 
-            value="{{ number_format($stats['total_exams']) }}" 
-            subtitle="Siap Dijadwalkan" 
-            icon="calendar" 
-            color="warning" />
-    </div>
+            <x-cbt.stat-card
+                title="Insiden Perlu Tindak Lanjut"
+                value="{{ number_format($proctorOverview['open_incidents'] ?? 0) }}"
+                subtitle="Laporan &amp; Peringatan Aktif"
+                icon="alert-triangle"
+                color="warning" />
+        </div>
+    @elseif($isGraderOnly)
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-cbt.stat-card
+                title="Antrean Koreksi Esai"
+                value="{{ number_format($teacherStats['pending_essays_count'] ?? 0) }}"
+                subtitle="Menunggu Penilaian Manual"
+                icon="edit-3"
+                color="warning" />
+
+            <x-cbt.stat-card
+                title="Ujian Memiliki Hasil"
+                value="{{ number_format($teacherStats['exams_with_results'] ?? 0) }}"
+                subtitle="Dari {{ number_format($stats['total_exams'] ?? 0) }} Ujian"
+                icon="file-check"
+                color="primary" />
+
+            <x-cbt.stat-card
+                title="Lembar Nilai Ditetapkan"
+                value="{{ number_format($teacherStats['graded_total'] ?? 0) }}"
+                subtitle="Nilai Akhir Tersimpan"
+                icon="award"
+                color="success" />
+
+            <x-cbt.stat-card
+                title="Status Peran"
+                value="{{ $staffUser->hasPermission('grading.moderate') ? 'Moderator' : 'Korektor' }}"
+                subtitle="{{ $staffUser->hasPermission('grading.moderate') ? 'Koreksi &amp; Moderasi' : 'Koreksi Esai &amp; Rubrik' }}"
+                icon="shield-check"
+                color="secondary" />
+        </div>
+    @elseif($isTechOnly && ! empty($techSummary))
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-cbt.stat-card
+                title="Basis Data Utama"
+                value="{{ $techSummary['db_status'] }}"
+                subtitle="PostgreSQL Engine"
+                icon="database"
+                color="primary" />
+
+            <x-cbt.stat-card
+                title="Cache &amp; Queue Store"
+                value="{{ $techSummary['cache_status'] }}"
+                subtitle="Redis &amp; Session Runtime"
+                icon="cpu"
+                color="success" />
+
+            <x-cbt.stat-card
+                title="Antrean Gagal"
+                value="{{ number_format($techSummary['failed_jobs'] ?? 0) }}"
+                subtitle="Failed Queue Jobs"
+                icon="alert-circle"
+                color="warning" />
+
+            <x-cbt.stat-card
+                title="Ruang Lab Aktif"
+                value="{{ number_format($techSummary['active_rooms'] ?? 0) }}"
+                subtitle="Ruangan Siap Pakai"
+                icon="door-open"
+                color="secondary" />
+        </div>
+    @elseif($isHelpdeskOnly)
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-cbt.stat-card
+                title="Total Peserta Terdaftar"
+                value="{{ number_format($stats['total_students']) }}"
+                subtitle="Siswa &amp; Peserta Ujian"
+                icon="users"
+                color="primary" />
+
+            <x-cbt.stat-card
+                title="Akun Aktif"
+                value="{{ number_format($stats['active_accounts']) }}"
+                subtitle="Siap Mengikuti Ujian"
+                icon="check-circle-2"
+                color="success" />
+
+            <x-cbt.stat-card
+                title="Menunggu / Terkunci"
+                value="{{ number_format($stats['pending_or_locked_accounts'] ?? 0) }}"
+                subtitle="Perlu Bantuan Akun"
+                icon="lock"
+                color="warning" />
+
+            <x-cbt.stat-card
+                title="Sesi Ujian Aktif"
+                value="{{ number_format($stats['active_sessions_count'] ?? 0) }}"
+                subtitle="Sedang Berlangsung"
+                icon="clock"
+                color="secondary" />
+        </div>
+    @else
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <x-cbt.stat-card
+                title="Total Peserta Terdaftar"
+                value="{{ number_format($stats['total_students']) }}"
+                subtitle="Siswa &amp; Peserta Ujian"
+                icon="users"
+                color="primary" />
+
+            <x-cbt.stat-card
+                title="Rombel / Kelas Aktif"
+                value="{{ number_format($stats['total_classes']) }}"
+                subtitle="Tahun Ajaran Aktif"
+                icon="graduation-cap"
+                color="secondary" />
+
+            <x-cbt.stat-card
+                title="Bank Soal &amp; Butir"
+                value="{{ number_format($stats['total_questions']) }}"
+                subtitle="Butir Soal Multi-Tipe"
+                icon="file-question"
+                color="success" />
+
+            <x-cbt.stat-card
+                title="Paket Ujian Aktif"
+                value="{{ number_format($stats['total_exams']) }}"
+                subtitle="Siap Dijadwalkan"
+                icon="calendar"
+                color="warning" />
+        </div>
+    @endif
 
     <!-- Quick Navigation Hub: Penilaian, Kelulusan & Grafik -->
-    @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'academic_coordinator', 'exam_coordinator', 'grader', 'grading_moderator', 'approver', 'auditor', 'academic_operator']))
+    @if($staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate', 'results.view', 'results.publish', 'reports.view']))
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'exam_coordinator', 'grader', 'grading_moderator', 'approver']))
+            @if($staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']))
                 <a href="{{ route('staff.grading.overview') }}" class="p-4 bg-white hover:bg-default-50/80 border border-default-200/90 rounded-xl shadow-2xs hover:border-default-300 flex items-center justify-between group transition">
                     <div class="flex items-center gap-3.5">
                         <div class="size-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
@@ -91,7 +241,7 @@
                 </a>
             @endif
 
-            @if(auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'teacher', 'academic_coordinator', 'exam_coordinator', 'grading_moderator', 'approver', 'auditor', 'academic_operator']))
+            @if($staffUser->hasAnyPermission(['results.view', 'results.publish']))
                 <a href="{{ route('staff.graduation.index') }}" class="p-4 bg-white hover:bg-default-50/80 border border-default-200/90 rounded-xl shadow-2xs hover:border-default-300 flex items-center justify-between group transition">
                     <div class="flex items-center gap-3.5">
                         <div class="size-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
@@ -104,7 +254,9 @@
                     </div>
                     <i data-lucide="chevron-right" class="size-4 text-default-400 group-hover:text-primary transition"></i>
                 </a>
+            @endif
 
+            @if($staffUser->hasPermission('reports.view'))
                 <a href="{{ route('staff.reports.overview') }}" class="p-4 bg-white hover:bg-default-50/80 border border-default-200/90 rounded-xl shadow-2xs hover:border-default-300 flex items-center justify-between group transition">
                     <div class="flex items-center gap-3.5">
                         <div class="size-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold">
@@ -121,18 +273,20 @@
         </div>
     @endif
 
-    <!-- Visual Analytics: Grafik Sebaran Nilai & Rasio Kelulusan -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <x-cbt.card title="Distribusi Nilai Peserta (Histogram Skor)" subtitle="Sebaran capaian nilai akhir seluruh peserta ujian">
-            <div id="dashboardScoreChart" class="w-full min-h-[260px]"></div>
-        </x-cbt.card>
+    <!-- Visual Analytics: Grafik Sebaran Nilai & Rasio Kelulusan (Hanya untuk Peran Evaluasi/Laporan/Hasil) -->
+    @if(! empty($canViewAnalytics))
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <x-cbt.card title="Distribusi Nilai Peserta (Histogram Skor)" subtitle="Sebaran capaian nilai akhir seluruh peserta ujian">
+                <div id="dashboardScoreChart" class="w-full min-h-[260px]"></div>
+            </x-cbt.card>
 
-        <x-cbt.card title="Rasio Kelulusan KKM Institusi" subtitle="Persentase peserta tuntas KKM vs butuh perbaikan">
-            <div id="dashboardGraduationChart" class="w-full min-h-[260px] flex items-center justify-center"></div>
-        </x-cbt.card>
-    </div>
+            <x-cbt.card title="Rasio Kelulusan KKM Institusi" subtitle="Persentase peserta tuntas KKM vs butuh perbaikan">
+                <div id="dashboardGraduationChart" class="w-full min-h-[260px] flex items-center justify-center"></div>
+            </x-cbt.card>
+        </div>
+    @endif
 
-    @if(!empty($paymentModuleEnabled) && !empty($paymentSummary) && auth('staff')->user()->hasRole(['admin', 'super_admin', 'institution_admin', 'exam_coordinator', 'academic_operator']))
+    @if(!empty($paymentModuleEnabled) && !empty($paymentSummary) && $staffUser->hasPermission('payments.manage'))
         <x-cbt.card title="Pembayaran &amp; Rekening Ujian" subtitle="Ringkasan nominal pembayaran peserta dan antrean verifikasi transfer bank">
             <x-slot:actions>
                 <a href="{{ route('staff.payments.index') }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold text-xs rounded-lg inline-flex items-center gap-1.5 shadow-2xs transition">
@@ -159,7 +313,7 @@
         </x-cbt.card>
     @endif
 
-    @if(auth('staff')->user()->hasRole('teacher'))
+    @if($staffUser->hasRole('teacher'))
         <!-- Dashboard Khusus Pengajar / Guru -->
         <x-cbt.card title="Ringkasan Aktivitas Pengajar" subtitle="Statistik pembuatan bank soal, paket ujian, dan antrean koreksi esai Anda">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -179,79 +333,97 @@
                     <span class="text-xs text-warning block font-semibold">Antrean Koreksi Esai:</span>
                     <div class="flex items-center justify-between mt-1">
                         <strong class="text-lg text-default-800">{{ $teacherStats['pending_essays_count'] }}</strong>
-                        <a href="{{ route('staff.exams.index') }}" class="text-xs font-semibold text-primary hover:underline">Periksa &rarr;</a>
+                        @if($staffUser->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']))
+                            <a href="{{ route('staff.grading.overview') }}" class="text-xs font-semibold text-primary hover:underline">Periksa &rarr;</a>
+                        @endif
                     </div>
                 </div>
             </div>
         </x-cbt.card>
     @endif
 
-    @if(auth('staff')->user()->hasRole('proctor') && $proctorSessions->isNotEmpty())
-        <!-- Dashboard Khusus Pengawas Ujian -->
-        <x-cbt.card title="Penugasan Sesi Ujian Pengawas" subtitle="Sesi ujian aktif yang ditugaskan kepada Anda untuk dipantau secara langsung">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach($proctorSessions as $sess)
-                    <div class="p-3 bg-default-50 border border-default-200 rounded flex items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded font-mono">{{ $sess->session_code }}</span>
-                                <span class="text-xs font-semibold text-default-800">{{ $sess->name }}</span>
+    @if($isPureProctor || ($staffUser->hasRole('proctor') && $proctorSessions->isNotEmpty()))
+        <!-- Dashboard Khusus Pengawas Ujian (Sesi Aktif yang Ditugaskan) -->
+        <x-cbt.card title="Pengawasan Sesi Ujian Aktif" subtitle="Sesi ujian berstatus aktif yang ditugaskan kepada Anda untuk dipantau secara langsung">
+            @if($proctorSessions->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    @foreach($proctorSessions as $sess)
+                        <div class="p-3.5 bg-default-50 border border-default-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded font-mono">{{ $sess->session_code }}</span>
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded">Aktif</span>
+                                    <span class="text-xs font-semibold text-default-800 truncate">{{ $sess->name }}</span>
+                                </div>
+                                <div class="text-xs text-default-500">
+                                    {{ $sess->exam->title ?? '-' }} &bull; Ruang: <strong>{{ $sess->room->name ?? 'Daring (Online)' }}</strong>
+                                </div>
+                                <div class="text-[11px] text-default-400 font-mono">
+                                    {{ $sess->start_time->format('d M Y H:i') }} s/d {{ $sess->end_time->format('H:i') }} WIB
+                                </div>
                             </div>
-                            <div class="text-xs text-default-500">
-                                {{ $sess->exam->title ?? '-' }} &bull; Ruang: <strong>{{ $sess->room->name ?? '-' }}</strong>
+                            <div class="flex items-center gap-2 shrink-0">
+                                @if($staffUser->hasAnyPermission(['proctoring.camera', 'proctoring.view']))
+                                    <a href="{{ route('staff.sessions.camera-grid', $sess) }}" class="btn btn-sm bg-default-800 text-white hover:bg-default-900 rounded">
+                                        Kamera Live
+                                    </a>
+                                @endif
+                                <a href="{{ route('staff.sessions.monitor', $sess) }}" class="btn btn-sm bg-primary text-white hover:bg-primary-hover rounded">
+                                    Monitoring
+                                </a>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <a href="{{ route('staff.sessions.camera-grid', $sess) }}" class="btn btn-sm bg-default-800 text-white hover:bg-default-900 rounded">
-                                Kamera
-                            </a>
-                            <a href="{{ route('staff.sessions.show', $sess) }}" class="btn btn-sm bg-primary text-white hover:bg-primary-hover rounded">
-                                Pantau
-                            </a>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+                    @endforeach
+                </div>
+            @else
+                <x-cbt.empty-state
+                    :bordered="false"
+                    title="Belum Ada Sesi Ujian Aktif"
+                    message="Saat ini belum ada sesi ujian berstatus aktif yang ditugaskan kepada Anda. Sesi akan muncul di sini secara otomatis saat waktu pelaksanaan dimulai." />
+            @endif
         </x-cbt.card>
     @endif
 
-    <!-- Recent Audit Logs Table -->
-    <x-cbt.card flush title="Aktivitas & Log Audit Sistem Terbaru" subtitle="10 peristiwa akses dan modifikasi data terkini yang tercatat pada PostgreSQL">
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[700px] text-left text-xs divide-y divide-default-200/80">
-                <thead class="bg-default-100 border-b border-default-200 text-xs font-semibold text-default-700">
-                    <tr>
-                        <th class="ps-4 sm:ps-6 pe-3 py-3 text-left whitespace-nowrap">Waktu (WIB)</th>
-                        <th class="px-3 py-3 text-left whitespace-nowrap">Pengguna</th>
-                        <th class="px-3 py-3 text-left whitespace-nowrap">Jenis Peristiwa</th>
-                        <th class="px-3 py-3 text-left font-mono whitespace-nowrap">IP Address</th>
-                        <th class="ps-3 pe-4 sm:pe-6 py-3 text-left whitespace-nowrap">Keterangan</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-default-200/70">
-                    @forelse ($recentAudits as $log)
-                        <tr class="hover:bg-default-50/60 transition-colors">
-                            <td class="ps-4 sm:ps-6 pe-3 py-3 font-mono text-default-500 whitespace-nowrap">{{ $log->created_at->format('Y-m-d H:i:s') }}</td>
-                            <td class="px-3 py-3 font-semibold text-default-800 whitespace-nowrap">{{ $log->user?->name ?? 'Sistem / Tamu' }}</td>
-                            <td class="px-3 py-3 whitespace-nowrap">
-                                <x-cbt.badge color="slate">{{ $log->event_type }}</x-cbt.badge>
-                            </td>
-                            <td class="px-3 py-3 font-mono text-default-500 whitespace-nowrap">{{ $log->ip_address ?? '-' }}</td>
-                            <td class="ps-3 pe-4 sm:pe-6 py-3 text-default-600 whitespace-nowrap">{{ $log->notes ?? '-' }}</td>
-                        </tr>
-                    @empty
+    @if($staffUser->hasPermission('audit.view'))
+        <!-- Recent Audit Logs Table -->
+        <x-cbt.card flush title="Aktivitas &amp; Log Audit Sistem Terbaru" subtitle="8 peristiwa akses dan modifikasi data terkini yang tercatat pada PostgreSQL">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[700px] text-left text-xs divide-y divide-default-200/80">
+                    <thead class="bg-default-100 border-b border-default-200 text-xs font-semibold text-default-700">
                         <tr>
-                            <td colspan="5" class="py-10 px-4 sm:px-6 text-center text-default-400 whitespace-nowrap">
-                                <x-cbt.empty-state :bordered="false" title="Belum Ada Catatan Audit" message="Belum ada riwayat aktivitas yang tercatat pada sistem." />
-                            </td>
+                            <th class="ps-4 sm:ps-6 pe-3 py-3 text-left whitespace-nowrap">Waktu (WIB)</th>
+                            <th class="px-3 py-3 text-left whitespace-nowrap">Pengguna</th>
+                            <th class="px-3 py-3 text-left whitespace-nowrap">Jenis Peristiwa</th>
+                            <th class="px-3 py-3 text-left font-mono whitespace-nowrap">IP Address</th>
+                            <th class="ps-3 pe-4 sm:pe-6 py-3 text-left whitespace-nowrap">Keterangan</th>
                         </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </x-cbt.card>
+                    </thead>
+                    <tbody class="divide-y divide-default-200/70">
+                        @forelse ($recentAudits as $log)
+                            <tr class="hover:bg-default-50/60 transition-colors">
+                                <td class="ps-4 sm:ps-6 pe-3 py-3 font-mono text-default-500 whitespace-nowrap">{{ $log->created_at->format('Y-m-d H:i:s') }}</td>
+                                <td class="px-3 py-3 font-semibold text-default-800 whitespace-nowrap">{{ $log->user?->name ?? 'Sistem / Tamu' }}</td>
+                                <td class="px-3 py-3 whitespace-nowrap">
+                                    <x-cbt.badge color="slate">{{ $log->event_type }}</x-cbt.badge>
+                                </td>
+                                <td class="px-3 py-3 font-mono text-default-500 whitespace-nowrap">{{ $log->ip_address ?? '-' }}</td>
+                                <td class="ps-3 pe-4 sm:pe-6 py-3 text-default-600 whitespace-nowrap">{{ $log->notes ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-10 px-4 sm:px-6 text-center text-default-400 whitespace-nowrap">
+                                    <x-cbt.empty-state :bordered="false" title="Belum Ada Catatan Audit" message="Belum ada riwayat aktivitas yang tercatat pada sistem." />
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </x-cbt.card>
+    @endif
 </div>
 
+@if(! empty($canViewAnalytics))
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof ApexCharts === 'undefined') return;
@@ -333,4 +505,5 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+@endif
 @endsection

@@ -1,23 +1,37 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canManageSessions = $staffUser?->hasAnyPermission(['exams.create', 'exams.edit', 'exams.assign']) ?? false;
+    $canManageAttendance = $canManageSessions || ($staffUser?->hasPermission('proctoring.manage') ?? false);
+    $canProctorMonitor = $staffUser?->hasAnyPermission(['proctoring.view', 'proctoring.manage', 'proctoring.manage_all']) ?? false;
+    $canProctorCamera = $staffUser?->hasAnyPermission(['proctoring.camera', 'proctoring.view', 'proctoring.manage']) ?? false;
+@endphp
+
 @section('title', 'Kelola Sesi : ' . $session->name)
 @section('page-parent', 'Pelaksanaan Ujian')
 @section('page-title', $session->name)
 @section('page-subtitle', 'Kode: ' . $session->session_code . ' • Ujian: ' . $session->exam->title . ' • ' . ($session->isOnline() ? 'Pelaksanaan: Daring (Online)' : ('Ruang: ' . ($session->room->name ?? 'Ruang Lab') . ' (Kapasitas: ' . ($session->room->capacity ?? 30) . ')')))
 
 @section('page-actions')
-    <a href="{{ route('staff.sessions.edit', $session) }}" class="btn btn-sm bg-white hover:bg-amber-50 text-default-700 hover:text-amber-700 border border-default-200 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Ubah Jadwal &amp; Ruang Sesi">
-        <i data-lucide="edit" class="size-4"></i>
-        <span>Edit Sesi</span>
-    </a>
-    <a href="{{ route('staff.sessions.monitor', $session) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Monitoring Pelaksanaan">
-        <i data-lucide="bar-chart-2" class="size-4"></i>
-        <span>Monitoring</span>
-    </a>
-    <a href="{{ route('staff.sessions.camera-grid', $session) }}" class="btn btn-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Grid Kamera Live Siswa">
-        <i data-lucide="video" class="size-4 text-rose-400"></i>
-        <span>Kamera Live</span>
-    </a>
+    @if($canManageSessions)
+        <a href="{{ route('staff.sessions.edit', $session) }}" class="btn btn-sm bg-white hover:bg-amber-50 text-default-700 hover:text-amber-700 border border-default-200 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Ubah Jadwal &amp; Ruang Sesi">
+            <i data-lucide="edit" class="size-4"></i>
+            <span>Edit Sesi</span>
+        </a>
+    @endif
+    @if($canProctorMonitor)
+        <a href="{{ route('staff.sessions.monitor', $session) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Monitoring Pelaksanaan">
+            <i data-lucide="bar-chart-2" class="size-4"></i>
+            <span>Monitoring</span>
+        </a>
+    @endif
+    @if($canProctorCamera)
+        <a href="{{ route('staff.sessions.camera-grid', $session) }}" class="btn btn-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition" title="Grid Kamera Live Siswa">
+            <i data-lucide="video" class="size-4 text-rose-400"></i>
+            <span>Kamera Live</span>
+        </a>
+    @endif
 
     <!-- Dropdown Menu Cetak Dokumen Administrasi -->
     <div class="relative inline-block text-left" id="sessionDocDropdownContainer">
@@ -84,30 +98,32 @@
         </div>
     </div>
 
-    @if($session->status === 'scheduled')
-        <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium" title="Sesi berstatus Terjadwal otomatis beralih menjadi Aktif saat waktu mulai tiba">
-            <i data-lucide="clock" class="size-3.5 text-sky-600"></i>
-            <span>Aktif otomatis: {{ $session->start_time->format('d M H:i') }} WIB</span>
-        </div>
-        <form action="{{ route('staff.sessions.update-status', $session) }}" method="POST" class="inline">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="status" value="active">
-            <button type="submit" class="btn btn-sm bg-success hover:bg-emerald-700 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-                <i data-lucide="play" class="size-4"></i>
-                <span>Mulai Sesi Sekarang</span>
-            </button>
-        </form>
-    @elseif($session->status === 'active')
-        <form action="{{ route('staff.sessions.update-status', $session) }}" method="POST" class="inline" onsubmit="return confirm('Selesaikan sesi ujian ini?')">
-            @csrf
-            @method('PATCH')
-            <input type="hidden" name="status" value="finished">
-            <button type="submit" class="btn btn-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-                <i data-lucide="square" class="size-4 text-amber-400"></i>
-                <span>Selesaikan Sesi</span>
-            </button>
-        </form>
+    @if($canManageSessions)
+        @if($session->status === 'scheduled')
+            <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-medium" title="Sesi berstatus Terjadwal otomatis beralih menjadi Aktif saat waktu mulai tiba">
+                <i data-lucide="clock" class="size-3.5 text-sky-600"></i>
+                <span>Aktif otomatis: {{ $session->start_time->format('d M H:i') }} WIB</span>
+            </div>
+            <form action="{{ route('staff.sessions.update-status', $session) }}" method="POST" class="inline">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="active">
+                <button type="submit" class="btn btn-sm bg-success hover:bg-emerald-700 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i data-lucide="play" class="size-4"></i>
+                    <span>Mulai Sesi Sekarang</span>
+                </button>
+            </form>
+        @elseif($session->status === 'active')
+            <form action="{{ route('staff.sessions.update-status', $session) }}" method="POST" class="inline" onsubmit="return confirm('Selesaikan sesi ujian ini?')">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="status" value="finished">
+                <button type="submit" class="btn btn-sm bg-slate-900 hover:bg-slate-800 text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                    <i data-lucide="square" class="size-4 text-amber-400"></i>
+                    <span>Selesaikan Sesi</span>
+                </button>
+            </form>
+        @endif
     @endif
 @endsection
 
@@ -126,23 +142,25 @@
                     </div>
                     <p class="text-[11px] text-amber-700 leading-relaxed">Berikan token ini kepada peserta di ruang ujian saat ujian siap dimulai.</p>
 
-                    <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
-                        <form action="{{ route('staff.sessions.generate-token', $session) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-sm bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
-                                <i data-lucide="refresh-cw" class="size-3.5"></i>
-                                <span>Segarkan Token</span>
-                            </button>
-                        </form>
+                    @if($canManageSessions)
+                        <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+                            <form action="{{ route('staff.sessions.generate-token', $session) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="btn btn-sm bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold inline-flex items-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="refresh-cw" class="size-3.5"></i>
+                                    <span>Segarkan Token</span>
+                                </button>
+                            </form>
 
-                        <form action="{{ route('staff.sessions.notify-participants', $session) }}" method="POST" onsubmit="return confirm('Kirimkan email notifikasi jadwal dan token ujian ke {{ $session->participants->count() }} peserta sesi ini?')">
-                            @csrf
-                            <button type="submit" class="btn btn-sm bg-primary/10 hover:bg-primary/20 text-primary font-semibold inline-flex items-center gap-1.5 transition cursor-pointer" title="Kirim email jadwal dan token ujian ke semua peserta sesi">
-                                <i data-lucide="send" class="size-3.5"></i>
-                                <span>Kirim Token ke Peserta</span>
-                            </button>
-                        </form>
-                    </div>
+                            <form action="{{ route('staff.sessions.notify-participants', $session) }}" method="POST" onsubmit="return confirm('Kirimkan email notifikasi jadwal dan token ujian ke {{ $session->participants->count() }} peserta sesi ini?')">
+                                @csrf
+                                <button type="submit" class="btn btn-sm bg-primary/10 hover:bg-primary/20 text-primary font-semibold inline-flex items-center gap-1.5 transition cursor-pointer" title="Kirim email jadwal dan token ujian ke semua peserta sesi">
+                                    <i data-lucide="send" class="size-3.5"></i>
+                                    <span>Kirim Token ke Peserta</span>
+                                </button>
+                            </form>
+                        </div>
+                    @endif
                 </div>
             </x-cbt.card>
 
@@ -154,44 +172,46 @@
                     </span>
                 </x-slot:actions>
 
-                <form action="{{ route('staff.sessions.proctors.store', $session) }}" method="POST" class="space-y-3 mb-5 pb-5 border-b border-default-100">
-                    @csrf
-                    <div>
-                        <label for="proctor_id_select" class="block text-[11px] font-bold uppercase tracking-wider text-default-600 mb-1.5">
-                            Pilih Guru / Staf Pengawas
-                        </label>
-                        <select id="proctor_id_select" name="proctor_id" class="form-select w-full text-xs h-10 rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary" required>
-                            <option value="">-- Pilih Guru / Pengawas / Staf --</option>
-                            @foreach($staffMembers as $stf)
-                                @php $roleNames = $stf->roles->pluck('display_name')->filter()->implode(', '); @endphp
-                                <option value="{{ $stf->id }}">{{ $stf->name }} ({{ $roleNames !== '' ? $roleNames : 'Staf' }} &bull; {{ $stf->email }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div>
-                        <label for="proctor_role_select" class="block text-[11px] font-bold uppercase tracking-wider text-default-600 mb-1.5">
-                            Peran Pengawasan
-                        </label>
-                        <select id="proctor_role_select" name="role_title" class="form-select w-full text-xs h-10 rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary" required>
-                            <option value="Pengawas Ruang">Pengawas Ruang</option>
-                            <option value="Pengawas Utama">Pengawas Utama</option>
-                            <option value="Pengawas Pendamping">Pengawas Pendamping</option>
-                            <option value="Proktor Ujian">Proktor Ujian</option>
-                            <option value="Teknisi IT">Teknisi IT</option>
-                        </select>
-                        <div class="mt-2 p-2.5 rounded-lg bg-default-50 border border-default-200 text-[11px] text-default-600 space-y-1 leading-relaxed">
-                            <div><strong class="text-default-800">Pengawas Utama:</strong> Koordinator pengawas di ruang ujian dan penandatangan utama Berita Acara, Daftar Hadir, serta Rekapitulasi Pengawasan.</div>
-                            <div><strong class="text-default-800">Pengawas Ruang / Pendamping:</strong> Pengawas operasional tata tertib &amp; pemantau layar peserta di ruangan (namanya tetap tercetak di Surat Tugas &amp; Pakta Integritas).</div>
-                            <div><strong class="text-default-800">Teknisi IT / Proktor Ujian:</strong> Penanggung jawab perangkat jaringan lab dan penandatangan sisi teknis pada Rekapitulasi Pengawasan Ruang.</div>
+                @if($canManageSessions)
+                    <form action="{{ route('staff.sessions.proctors.store', $session) }}" method="POST" class="space-y-3 mb-5 pb-5 border-b border-default-100">
+                        @csrf
+                        <div>
+                            <label for="proctor_id_select" class="block text-[11px] font-bold uppercase tracking-wider text-default-600 mb-1.5">
+                                Pilih Guru / Staf Pengawas
+                            </label>
+                            <select id="proctor_id_select" name="proctor_id" class="form-select w-full text-xs h-10 rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary" required>
+                                <option value="">-- Pilih Guru / Pengawas / Staf --</option>
+                                @foreach($staffMembers as $stf)
+                                    @php $roleNames = $stf->roles->pluck('display_name')->filter()->implode(', '); @endphp
+                                    <option value="{{ $stf->id }}">{{ $stf->name }} ({{ $roleNames !== '' ? $roleNames : 'Staf' }} &bull; {{ $stf->email }})</option>
+                                @endforeach
+                            </select>
                         </div>
-                    </div>
 
-                    <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer w-full">
-                        <i data-lucide="user-plus" class="size-4"></i>
-                        <span>Tugaskan Pengawas</span>
-                    </button>
-                </form>
+                        <div>
+                            <label for="proctor_role_select" class="block text-[11px] font-bold uppercase tracking-wider text-default-600 mb-1.5">
+                                Peran Pengawasan
+                            </label>
+                            <select id="proctor_role_select" name="role_title" class="form-select w-full text-xs h-10 rounded border-default-200 bg-white shadow-2xs focus:ring-2 focus:ring-primary/20 focus:border-primary" required>
+                                <option value="Pengawas Ruang">Pengawas Ruang</option>
+                                <option value="Pengawas Utama">Pengawas Utama</option>
+                                <option value="Pengawas Pendamping">Pengawas Pendamping</option>
+                                <option value="Proktor Ujian">Proktor Ujian</option>
+                                <option value="Teknisi IT">Teknisi IT</option>
+                            </select>
+                            <div class="mt-2 p-2.5 rounded-lg bg-default-50 border border-default-200 text-[11px] text-default-600 space-y-1 leading-relaxed">
+                                <div><strong class="text-default-800">Pengawas Utama:</strong> Koordinator pengawas di ruang ujian dan penandatangan utama Berita Acara, Daftar Hadir, serta Rekapitulasi Pengawasan.</div>
+                                <div><strong class="text-default-800">Pengawas Ruang / Pendamping:</strong> Pengawas operasional tata tertib &amp; pemantau layar peserta di ruangan (namanya tetap tercetak di Surat Tugas &amp; Pakta Integritas).</div>
+                                <div><strong class="text-default-800">Teknisi IT / Proktor Ujian:</strong> Penanggung jawab perangkat jaringan lab dan penandatangan sisi teknis pada Rekapitulasi Pengawasan Ruang.</div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer w-full">
+                            <i data-lucide="user-plus" class="size-4"></i>
+                            <span>Tugaskan Pengawas</span>
+                        </button>
+                    </form>
+                @endif
 
                 <div class="space-y-2.5">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-default-400 mb-2">Daftar Pengawas Ditugaskan</div>
@@ -209,13 +229,15 @@
                                     </div>
                                 </div>
                             </div>
-                            <form action="{{ route('staff.sessions.proctors.destroy', $prc) }}" method="POST" onsubmit="return confirm('Hapus pengawas ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-default-400 hover:text-danger hover:bg-danger/10 p-1.5 rounded transition cursor-pointer" title="Hapus Pengawas">
-                                    <i data-lucide="trash-2" class="size-4"></i>
-                                </button>
-                            </form>
+                            @if($canManageSessions)
+                                <form action="{{ route('staff.sessions.proctors.destroy', $prc) }}" method="POST" onsubmit="return confirm('Hapus pengawas ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-default-400 hover:text-danger hover:bg-danger/10 p-1.5 rounded transition cursor-pointer" title="Hapus Pengawas">
+                                        <i data-lucide="trash-2" class="size-4"></i>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     @empty
                         <div class="text-center py-6 px-4 border border-dashed border-default-200 rounded bg-default-50/50">
@@ -263,16 +285,18 @@
                         </div>
                     @endif
 
-                    <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <button type="button" onclick="document.getElementById('assignClassModal').classList.remove('hidden')" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition w-full sm:w-auto">
-                            <i data-lucide="users" class="size-4 shrink-0"></i>
-                            <span>Tugaskan Rombel / Kelas</span>
-                        </button>
-                        <button type="button" onclick="document.getElementById('assignStudentModal').classList.remove('hidden')" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition w-full sm:w-auto">
-                            <i data-lucide="user-plus" class="size-4 text-default-500 shrink-0"></i>
-                            <span>Tambah Siswa Individual</span>
-                        </button>
-                    </div>
+                    @if($canManageSessions)
+                        <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <button type="button" onclick="document.getElementById('assignClassModal').classList.remove('hidden')" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition w-full sm:w-auto">
+                                <i data-lucide="users" class="size-4 shrink-0"></i>
+                                <span>Tugaskan Rombel / Kelas</span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('assignStudentModal').classList.remove('hidden')" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 font-semibold inline-flex items-center justify-center gap-1.5 shadow-2xs transition w-full sm:w-auto">
+                                <i data-lucide="user-plus" class="size-4 text-default-500 shrink-0"></i>
+                                <span>Tambah Siswa Individual</span>
+                            </button>
+                        </div>
+                    @endif
                 </div>
             </x-cbt.card>
 
@@ -341,34 +365,44 @@
                                         @endif
                                     </td>
                                     <td class="ps-3 pe-4 sm:pe-6 py-3.5 text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
-                                            <button type="button" onclick="openAccommodationModal({{ $ptc->id }}, '{{ addslashes($ptc->student->name) }}', {{ $ptc->time_extension_percent ?? 0 }}, {{ $ptc->needs_scribe ? 'true' : 'false' }}, '{{ addslashes($ptc->scribe_name ?? '') }}', '{{ addslashes($ptc->scribe_nik ?? '') }}', '{{ addslashes($ptc->scribe_phone ?? '') }}', '{{ addslashes($ptc->scribe_pledge ?? '') }}', '{{ addslashes($ptc->accommodation_notes ?? ($ptc->accommodations['notes'] ?? '')) }}')" class="btn btn-sm btn-icon bg-default-100 hover:bg-primary-50 text-default-500 hover:text-primary rounded-md transition" title="Atur Akomodasi Disabilitas & Scribe">
-                                                <i data-lucide="user-check" class="size-4"></i>
-                                            </button>
-                                            <form action="{{ route('staff.sessions.participants.attendance', $ptc) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="checked_in">
-                                                <button type="submit" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[11px] font-semibold border border-emerald-200/60 transition" title="Tandai Hadir">
-                                                    Hadir
-                                                </button>
-                                            </form>
-                                            <form action="{{ route('staff.sessions.participants.attendance', $ptc) }}" method="POST" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="absent">
-                                                <button type="submit" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-semibold border border-rose-200/60 transition" title="Tandai Absen">
-                                                    Absen
-                                                </button>
-                                            </form>
-                                            <form action="{{ route('staff.sessions.participants.destroy', $ptc) }}" method="POST" class="inline" onsubmit="return confirm('Keluarkan {{ addslashes($ptc->student->name) }} dari sesi ujian ini?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-icon bg-default-100 hover:bg-rose-100 text-default-500 hover:text-rose-700 rounded-md transition cursor-pointer" title="Keluarkan Peserta dari Sesi">
-                                                    <i data-lucide="trash-2" class="size-3.5"></i>
-                                                </button>
-                                            </form>
-                                        </div>
+                                        @if($canManageSessions || $canManageAttendance)
+                                            <div class="inline-flex items-center gap-1.5 whitespace-nowrap">
+                                                @if($canManageSessions)
+                                                    <button type="button" onclick="openAccommodationModal({{ $ptc->id }}, '{{ addslashes($ptc->student->name) }}', {{ $ptc->time_extension_percent ?? 0 }}, {{ $ptc->needs_scribe ? 'true' : 'false' }}, '{{ addslashes($ptc->scribe_name ?? '') }}', '{{ addslashes($ptc->scribe_nik ?? '') }}', '{{ addslashes($ptc->scribe_phone ?? '') }}', '{{ addslashes($ptc->scribe_pledge ?? '') }}', '{{ addslashes($ptc->accommodation_notes ?? ($ptc->accommodations['notes'] ?? '')) }}')" class="btn btn-sm btn-icon bg-default-100 hover:bg-primary-50 text-default-500 hover:text-primary rounded-md transition" title="Atur Akomodasi Disabilitas & Scribe">
+                                                        <i data-lucide="user-check" class="size-4"></i>
+                                                    </button>
+                                                @endif
+                                                @if($canManageAttendance)
+                                                    <form action="{{ route('staff.sessions.participants.attendance', $ptc) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <input type="hidden" name="status" value="checked_in">
+                                                        <button type="submit" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[11px] font-semibold border border-emerald-200/60 transition" title="Tandai Hadir">
+                                                            Hadir
+                                                        </button>
+                                                    </form>
+                                                    <form action="{{ route('staff.sessions.participants.attendance', $ptc) }}" method="POST" class="inline">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <input type="hidden" name="status" value="absent">
+                                                        <button type="submit" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-semibold border border-rose-200/60 transition" title="Tandai Absen">
+                                                            Absen
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                                @if($canManageSessions)
+                                                    <form action="{{ route('staff.sessions.participants.destroy', $ptc) }}" method="POST" class="inline" onsubmit="return confirm('Keluarkan {{ addslashes($ptc->student->name) }} dari sesi ujian ini?')">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-sm btn-icon bg-default-100 hover:bg-rose-100 text-default-500 hover:text-rose-700 rounded-md transition cursor-pointer" title="Keluarkan Peserta dari Sesi">
+                                                            <i data-lucide="trash-2" class="size-3.5"></i>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <span class="text-default-400 text-[11px]">Lihat saja</span>
+                                        @endif
                                     </td>
                                 </tr>
                             @empty

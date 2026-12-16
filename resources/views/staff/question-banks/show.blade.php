@@ -1,45 +1,67 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canEditBank = $staffUser?->hasPermission('questions.edit') ?? false;
+    $canCreateQuestion = $staffUser?->hasPermission('questions.create') ?? false;
+    $canEditQuestion = $staffUser?->hasAnyPermission(['questions.edit', 'questions.approve']) ?? false;
+    $canDeleteQuestion = $staffUser?->hasPermission('questions.delete') ?? false;
+    $canImportQuestions = $staffUser?->hasAnyPermission(['questions.import_export', 'questions.create']) ?? false;
+    $canExportQuestions = $staffUser?->hasAnyPermission(['questions.import_export', 'questions.view']) ?? false;
+    $canManageStimulus = $staffUser?->hasAnyPermission(['questions.create', 'questions.edit']) ?? false;
+    $canDeleteStimulus = $staffUser?->hasAnyPermission(['questions.delete', 'questions.edit']) ?? false;
+@endphp
+
 @section('title', $questionBank->name . '')
 @section('page-parent', 'Bank Soal')
 @section('page-title', $questionBank->name)
 @section('page-subtitle', 'Kode: ' . $questionBank->code . ' • Mapel: ' . ($questionBank->subject?->name ?? 'Umum') . ' • Penyusun: ' . ($questionBank->author?->name ?? 'Staf'))
 
 @section('page-actions')
-    <button type="button" onclick="document.getElementById('modal-edit-bank-detail').classList.remove('hidden')" class="btn btn-sm bg-white hover:bg-amber-50 text-default-700 hover:text-amber-700 border border-default-200 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer" title="Edit Metadata Bank Soal">
-        <i data-lucide="settings-2" class="size-4"></i>
-        <span>Edit Bank</span>
-    </button>
+    @if($canEditBank)
+        <button type="button" onclick="document.getElementById('modal-edit-bank-detail').classList.remove('hidden')" class="btn btn-sm bg-white hover:bg-amber-50 text-default-700 hover:text-amber-700 border border-default-200 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer" title="Edit Metadata Bank Soal">
+            <i data-lucide="settings-2" class="size-4"></i>
+            <span>Edit Bank</span>
+        </button>
+    @endif
 
-    <a href="{{ route('staff.question-banks.export-docx', $questionBank) }}" class="btn btn-sm bg-primary/10 text-primary hover:bg-primary hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all" title="Ekspor Naskah Soal Lengkap ke Format Microsoft Word (.docx)">
-        <i data-lucide="file-text" class="size-4"></i>
-        <span>Ekspor Word (.docx)</span>
-    </a>
+    @if($canExportQuestions)
+        <a href="{{ route('staff.question-banks.export-docx', $questionBank) }}" class="btn btn-sm bg-primary/10 text-primary hover:bg-primary hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all" title="Ekspor Naskah Soal Lengkap ke Format Microsoft Word (.docx)">
+            <i data-lucide="file-text" class="size-4"></i>
+            <span>Ekspor Word (.docx)</span>
+        </a>
 
-    <a href="{{ route('staff.question-banks.export-zip', $questionBank) }}" class="btn btn-sm bg-purple-500/10 text-purple-600 hover:bg-purple-600 hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all" title="Ekspor Paket Media Bundle ZIP (Soal + Lampiran Gambar/Audio)">
-        <i data-lucide="archive" class="size-4"></i>
-        <span>Ekspor ZIP Bundle</span>
-    </a>
+        <a href="{{ route('staff.question-banks.export-zip', $questionBank) }}" class="btn btn-sm bg-purple-500/10 text-purple-600 hover:bg-purple-600 hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all" title="Ekspor Paket Media Bundle ZIP (Soal + Lampiran Gambar/Audio)">
+            <i data-lucide="archive" class="size-4"></i>
+            <span>Ekspor ZIP Bundle</span>
+        </a>
 
-    <a href="{{ route('staff.question-banks.export-csv', $questionBank) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all">
-        <i data-lucide="download" class="size-4 text-default-500"></i>
-        <span>Ekspor CSV</span>
-    </a>
+        <a href="{{ route('staff.question-banks.export-csv', $questionBank) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all">
+            <i data-lucide="download" class="size-4 text-default-500"></i>
+            <span>Ekspor CSV</span>
+        </a>
+    @endif
 
-    <button onclick="document.getElementById('modal-import-csv').classList.toggle('hidden')" class="btn btn-sm bg-info/10 text-info hover:bg-info hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
-        <i data-lucide="upload" class="size-4"></i>
-        <span>Impor Soal</span>
-    </button>
+    @if($canImportQuestions)
+        <button onclick="document.getElementById('modal-import-csv').classList.toggle('hidden')" class="btn btn-sm bg-info/10 text-info hover:bg-info hover:text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
+            <i data-lucide="upload" class="size-4"></i>
+            <span>Impor Soal</span>
+        </button>
+    @endif
 
-    <button onclick="document.getElementById('modal-stimulus').classList.toggle('hidden')" class="btn btn-sm bg-default-100 hover:bg-default-200 text-default-800 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
-        <i data-lucide="book-open" class="size-4"></i>
-        <span>+ Stimulus</span>
-    </button>
+    @if($canManageStimulus)
+        <button onclick="document.getElementById('modal-stimulus').classList.toggle('hidden')" class="btn btn-sm bg-default-100 hover:bg-default-200 text-default-800 rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
+            <i data-lucide="book-open" class="size-4"></i>
+            <span>+ Stimulus</span>
+        </button>
+    @endif
 
-    <a href="{{ route('staff.question-banks.questions.create', $questionBank) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all">
-        <i data-lucide="plus" class="size-4"></i>
-        <span>+ Tambah Soal</span>
-    </a>
+    @if($canCreateQuestion)
+        <a href="{{ route('staff.question-banks.questions.create', $questionBank) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded font-semibold shadow-xs flex items-center gap-1.5 transition-all">
+            <i data-lucide="plus" class="size-4"></i>
+            <span>+ Tambah Soal</span>
+        </a>
+    @endif
 @endsection
 
 @section('content')
@@ -76,12 +98,16 @@
                         <div class="pt-2 mt-2 border-t border-default-200 flex items-center justify-between text-[11px] text-default-400">
                             <span>{{ $stimulus->questions()->count() }} Soal Terhubung</span>
                             <div class="flex items-center gap-2.5">
-                                <button type="button" onclick="openEditStimulusModal({{ $stimulus->id }}, {{ json_encode($stimulus->title) }}, {{ json_encode($stimulus->content) }}, {{ json_encode($stimulus->media_url) }}, {{ json_encode($stimulus->media_type) }})" class="text-primary hover:underline font-semibold cursor-pointer">Edit</button>
-                                <form method="POST" action="{{ route('staff.stimuli.destroy', $stimulus) }}" class="inline" onsubmit="return confirm('Hapus stimulus ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
-                                </form>
+                                @if($canEditBank)
+                                    <button type="button" onclick="openEditStimulusModal({{ $stimulus->id }}, {{ json_encode($stimulus->title) }}, {{ json_encode($stimulus->content) }}, {{ json_encode($stimulus->media_url) }}, {{ json_encode($stimulus->media_type) }})" class="text-primary hover:underline font-semibold cursor-pointer">Edit</button>
+                                @endif
+                                @if($canDeleteStimulus)
+                                    <form method="POST" action="{{ route('staff.stimuli.destroy', $stimulus) }}" class="inline" onsubmit="return confirm('Hapus stimulus ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-rose-600 hover:underline cursor-pointer">Hapus</button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -170,24 +196,30 @@
                                         <i data-lucide="eye" class="size-4"></i>
                                     </a>
 
-                                    <a href="{{ route('staff.questions.edit', $q) }}" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 shadow-2xs transition" title="Edit Soal (Bentuk Versi Baru)">
-                                        <i data-lucide="edit" class="size-4"></i>
-                                    </a>
+                                    @if($canEditQuestion)
+                                        <a href="{{ route('staff.questions.edit', $q) }}" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 shadow-2xs transition" title="{{ $canEditBank ? 'Edit Soal (Bentuk Versi Baru)' : 'Tinjau / Setujui Soal' }}">
+                                            <i data-lucide="edit" class="size-4"></i>
+                                        </a>
+                                    @endif
 
-                                    <form method="POST" action="{{ route('staff.questions.duplicate', $q) }}" class="inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 shadow-2xs transition cursor-pointer" title="Duplikasi Soal">
-                                            <i data-lucide="copy" class="size-4"></i>
-                                        </button>
-                                    </form>
+                                    @if($canCreateQuestion)
+                                        <form method="POST" action="{{ route('staff.questions.duplicate', $q) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 shadow-2xs transition cursor-pointer" title="Duplikasi Soal">
+                                                <i data-lucide="copy" class="size-4"></i>
+                                            </button>
+                                        </form>
+                                    @endif
 
-                                    <form method="POST" action="{{ route('staff.questions.destroy', $q) }}" class="inline" onsubmit="return confirm('Hapus butir soal ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 shadow-2xs transition cursor-pointer" title="Hapus Soal">
-                                            <i data-lucide="trash-2" class="size-4"></i>
-                                        </button>
-                                    </form>
+                                    @if($canDeleteQuestion)
+                                        <form method="POST" action="{{ route('staff.questions.destroy', $q) }}" class="inline" onsubmit="return confirm('Hapus butir soal ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-icon size-8 rounded border border-default-200 bg-white hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 shadow-2xs transition cursor-pointer" title="Hapus Soal">
+                                                <i data-lucide="trash-2" class="size-4"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -215,6 +247,7 @@
     </x-cbt.card>
 </div>
 
+@if($canManageStimulus)
 <!-- Modal Stimulus Baru -->
 <div id="modal-stimulus" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="card max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-default-200 overflow-y-auto">
@@ -259,7 +292,9 @@
         </form>
     </div>
 </div>
+@endif
 
+@if($canEditBank)
 <!-- Modal Edit Bank Soal Detail -->
 <div id="modal-edit-bank-detail" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="card max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-default-200 overflow-y-auto">
@@ -303,7 +338,9 @@
         </form>
     </div>
 </div>
+@endif
 
+@if($canManageStimulus)
 <!-- Modal Edit Stimulus -->
 <div id="modal-edit-stimulus" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="card max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-default-200 overflow-y-auto">
@@ -346,7 +383,9 @@
         </form>
     </div>
 </div>
+@endif
 
+@if($canImportQuestions)
 <!-- Modal Impor Soal (XLSX, CSV, JSON, Media Bundle ZIP, Aiken, GIFT) -->
 <div id="modal-import-csv" class="hidden fixed inset-0 bg-default-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="card max-w-3xl w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-xl border border-default-200 space-y-4 overflow-y-auto">
@@ -532,6 +571,7 @@ Sebutkan fungsi mitokondria! {}</pre>
         </form>
     </div>
 </div>
+@endif
 
 <script>
 function switchImportGuide(format) {

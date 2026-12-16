@@ -5,6 +5,14 @@
 @section('page-title', 'Penilaian & Pemeringkatan')
 
 @section('content')
+@php
+    $staffUser = auth('staff')->user();
+    $canRecalculate = $staffUser?->hasAnyPermission(['grading.evaluate', 'grading.moderate']) ?? false;
+    $canRegrade = $staffUser?->hasPermission('grading.regrade') ?? false;
+    $canApproveGrades = $staffUser?->hasAnyPermission(['grading.moderate', 'results.publish', 'exams.publish']) ?? false;
+    $canPublishResults = $staffUser?->hasPermission('results.publish') ?? false;
+    $canEvaluateEssay = $staffUser?->hasPermission('grading.evaluate') ?? false;
+@endphp
 <div class="space-y-6 w-full">
 
     <!-- Top Action Banner -->
@@ -36,28 +44,34 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-            <form action="{{ route('staff.exams.grading.recalculate', $exam) }}" method="POST" class="inline">
-                @csrf
-                <button type="submit" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-white font-semibold transition inline-flex items-center gap-1.5 border border-slate-700">
-                    <i data-lucide="refresh-cw" class="size-4 text-primary-400"></i>
-                    <span>Hitung Ulang Nilai</span>
+            @if($canRecalculate)
+                <form action="{{ route('staff.exams.grading.recalculate', $exam) }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-white font-semibold transition inline-flex items-center gap-1.5 border border-slate-700">
+                        <i data-lucide="refresh-cw" class="size-4 text-primary-400"></i>
+                        <span>Hitung Ulang Nilai</span>
+                    </button>
+                </form>
+            @endif
+
+            @if($canRegrade)
+                <button type="button" onclick="openRegradeModal()" class="btn btn-sm bg-amber-600 hover:bg-amber-500 text-white font-semibold transition inline-flex items-center gap-1.5 shadow-xs">
+                    <i data-lucide="edit-3" class="size-4"></i>
+                    <span>Regrade Kunci Soal</span>
                 </button>
-            </form>
+            @endif
 
-            <button type="button" onclick="openRegradeModal()" class="btn btn-sm bg-amber-600 hover:bg-amber-500 text-white font-semibold transition inline-flex items-center gap-1.5 shadow-xs">
-                <i data-lucide="edit-3" class="size-4"></i>
-                <span>Regrade Kunci Soal</span>
-            </button>
+            @if($canApproveGrades)
+                <form action="{{ route('staff.exams.grading.approve', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Setujui seluruh nilai akhir ujian ini secara resmi?')">
+                    @csrf
+                    <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold transition inline-flex items-center gap-1.5 shadow-xs" title="Persetujuan Nilai Akhir">
+                        <i data-lucide="shield-check" class="size-4"></i>
+                        <span>Setujui Nilai (Approval)</span>
+                    </button>
+                </form>
+            @endif
 
-            <form action="{{ route('staff.exams.grading.approve', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Setujui seluruh nilai akhir ujian ini secara resmi?')">
-                @csrf
-                <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold transition inline-flex items-center gap-1.5 shadow-xs" title="Persetujuan Nilai Akhir">
-                    <i data-lucide="shield-check" class="size-4"></i>
-                    <span>Setujui Nilai (Approval)</span>
-                </button>
-            </form>
-
-            @if(!$exam->show_result_on_finish)
+            @if($canPublishResults && !$exam->show_result_on_finish)
                 <form action="{{ route('staff.exams.grading.publish', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Publikasikan nilai ujian kepada seluruh peserta?')">
                     @csrf
                     <button type="submit" class="btn btn-sm bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition inline-flex items-center gap-1.5 shadow-xs">
@@ -187,6 +201,7 @@
     @endif
 </div>
 
+@if($canRegrade)
 <!-- Modal Regrade Kunci Soal -->
 <div id="modal-regrade" class="hidden fixed inset-0 z-50 bg-default-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div class="card max-w-xl w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[90vh] flex flex-col">
@@ -294,5 +309,6 @@
         .catch(err => alert('Gagal memuat pratinjau simulasi.'));
     }
 </script>
+@endif
 @endsection
 

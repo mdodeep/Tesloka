@@ -1,5 +1,10 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canCameraIntervene = $staffUser?->hasAnyPermission(['proctoring.camera', 'proctoring.manage', 'proctoring.incident']) ?? false;
+@endphp
+
 @section('title', 'Grid Kamera Pengawasan : ' . $session->name)
 @section('page-parent', 'Pelaksanaan Ujian')
 @section('page-title', 'Grid Kamera: ' . $session->name)
@@ -115,7 +120,7 @@
                                     <i data-lucide="maximize-2" class="size-3.5"></i>
                                     <span>Zoom View</span>
                                 </span>
-                                @if($p['attempt_id'])
+                                @if($canCameraIntervene && $p['attempt_id'])
                                     <button type="button" onclick="triggerSnapshotRequest({{ $p['attempt_id'] }}, '{{ addslashes($p['student_name']) }}', event)" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold p-1.5 rounded border border-slate-700 shadow cursor-pointer transition" title="Ambil Foto Sekarang (On-Demand)">
                                         <i data-lucide="camera" class="size-4"></i>
                                     </button>
@@ -221,11 +226,13 @@
                     <!-- Action Controls -->
                     <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
                         <div class="flex items-center gap-2">
-                            <button type="button" id="btnRequestSnapModal" onclick="triggerSnapshotFromModal()" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3 py-2 rounded inline-flex items-center gap-1.5 shadow transition cursor-pointer">
-                                <i data-lucide="camera" class="size-4"></i>
-                                <span>Simpan Bukti Foto (Snapshot)</span>
-                            </button>
-                            <span id="snapRequestFeedback" class="text-xs font-medium text-emerald-400 hidden"></span>
+                            @if($canCameraIntervene)
+                                <button type="button" id="btnRequestSnapModal" onclick="triggerSnapshotFromModal()" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-semibold px-3 py-2 rounded inline-flex items-center gap-1.5 shadow transition cursor-pointer">
+                                    <i data-lucide="camera" class="size-4"></i>
+                                    <span>Simpan Bukti Foto (Snapshot)</span>
+                                </button>
+                                <span id="snapRequestFeedback" class="text-xs font-medium text-emerald-400 hidden"></span>
+                            @endif
                         </div>
                         <a id="zoomOpenFullImg" href="#" onclick="if(this.getAttribute('href')==='#'){return false;}" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded inline-flex items-center gap-1.5 transition">
                             <i data-lucide="external-link" class="size-3.5"></i>
@@ -303,7 +310,7 @@
     }
 
     function sendZoomFocusSignal(attemptId, active) {
-        if (!attemptId) return;
+        if (!attemptId || !@json($canCameraIntervene)) return;
         fetch(`/staff/sessions/${sessionId}/attempts/${attemptId}/zoom-focus`, {
             method: 'POST',
             headers: {

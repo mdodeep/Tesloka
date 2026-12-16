@@ -6,14 +6,18 @@
 @section('page-subtitle', 'Visualisasi psikometri butir soal, distribusi statistik skor ujian, komparasi performa mata pelajaran, dan analisis kelulusan komprehensif.')
 
 @section('page-actions')
-    <a href="{{ route('staff.grading.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-        <i data-lucide="award" class="size-4 text-primary"></i>
-        <span>Pusat Penilaian</span>
-    </a>
-    <a href="{{ route('staff.graduation.index') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-        <i data-lucide="check-check" class="size-4 text-emerald-600"></i>
-        <span>Hasil & Kelulusan</span>
-    </a>
+    @if(auth('staff')->user()?->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']))
+        <a href="{{ route('staff.grading.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="award" class="size-4 text-primary"></i>
+            <span>Pusat Penilaian</span>
+        </a>
+    @endif
+    @if(auth('staff')->user()?->hasAnyPermission(['results.view', 'results.publish']))
+        <a href="{{ route('staff.graduation.index') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="check-check" class="size-4 text-emerald-600"></i>
+            <span>Hasil & Kelulusan</span>
+        </a>
+    @endif
 @endsection
 
 @section('content')

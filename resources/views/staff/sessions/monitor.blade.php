@@ -1,5 +1,11 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canIntervene = $staffUser?->hasAnyPermission(['proctoring.manage', 'proctoring.incident']) ?? false;
+    $canProctorCamera = $staffUser?->hasAnyPermission(['proctoring.camera', 'proctoring.view', 'proctoring.manage']) ?? false;
+@endphp
+
 @section('title', 'Monitoring Pengawasan : ' . $session->name)
 @section('page-parent', 'Pelaksanaan Ujian')
 @section('page-title', 'Monitoring Real-Time')
@@ -28,22 +34,26 @@
         </div>
 
         <div class="flex items-center gap-3 flex-wrap">
-            <a href="{{ route('staff.sessions.camera-grid', $session) }}" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-white font-semibold transition inline-flex items-center gap-1.5 border border-slate-700 shadow-2xs">
-                <i data-lucide="video" class="size-4 text-rose-400"></i>
-                <span>Grid Kamera Live</span>
-            </a>
+            @if($canProctorCamera)
+                <a href="{{ route('staff.sessions.camera-grid', $session) }}" class="btn btn-sm bg-slate-800 hover:bg-slate-700 text-white font-semibold transition inline-flex items-center gap-1.5 border border-slate-700 shadow-2xs">
+                    <i data-lucide="video" class="size-4 text-rose-400"></i>
+                    <span>Grid Kamera Live</span>
+                </a>
+            @endif
             <div class="bg-slate-800 border border-slate-700 px-4 py-2 rounded text-center">
                 <span class="block text-[10px] text-default-400 uppercase tracking-wider">Token Rilis</span>
                 <span class="font-mono text-lg font-bold text-amber-400 tracking-widest">{{ $session->token ?: 'BELUM AKTIF' }}</span>
             </div>
-            <button type="button" onclick="openAnnouncementModal()" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-                <i data-lucide="megaphone" class="size-4"></i>
-                <span>Siarkan Pengumuman</span>
-            </button>
-            <button type="button" onclick="openIncidentModal()" class="btn btn-sm bg-danger hover:bg-rose-700 text-white font-semibold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
-                <i data-lucide="alert-triangle" class="size-4"></i>
-                <span>Catat Insiden</span>
-            </button>
+            @if($canIntervene)
+                <button type="button" onclick="openAnnouncementModal()" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                    <i data-lucide="megaphone" class="size-4"></i>
+                    <span>Siarkan Pengumuman</span>
+                </button>
+                <button type="button" onclick="openIncidentModal()" class="btn btn-sm bg-danger hover:bg-rose-700 text-white font-semibold transition inline-flex items-center gap-1.5 shadow-2xs cursor-pointer">
+                    <i data-lucide="alert-triangle" class="size-4"></i>
+                    <span>Catat Insiden</span>
+                </button>
+            @endif
         </div>
     </div>
 
@@ -207,7 +217,7 @@
 
                 <!-- Intervention Actions Menu -->
                 <div id="part-actions-{{ $part['student_id'] }}">
-                    @if($part['attempt_id'] && $part['attempt_status'] === 'in_progress')
+                    @if($canIntervene && $part['attempt_id'] && $part['attempt_status'] === 'in_progress')
                         <div class="mt-4 pt-3 border-t border-default-100 flex items-center justify-between gap-1 flex-wrap">
                             <button type="button" onclick="openStudentWarningModal({{ $part['student_id'] }}, '{{ addslashes($part['student_name']) }}')" class="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded transition cursor-pointer" title="Kirim Peringatan Langsung ke Peserta Ini">
                                 Peringatkan
@@ -252,10 +262,12 @@
                             <span>Peserta: {{ $inc->student->name ?? 'Sistem / Umum' }}</span>
                             @if($inc->status === 'resolved')
                                 <span class="text-emerald-600 font-semibold">Terselesaikan ({{ $inc->resolvedBy->name ?? 'Staff' }})</span>
-                            @else
+                            @elseif($canIntervene)
                                 <button type="button" onclick="openResolveIncidentModal({{ $inc->id }}, '{{ $inc->incident_code }}')" class="text-primary font-semibold hover:underline cursor-pointer">
                                     Tindak Lanjuti
                                 </button>
+                            @else
+                                <span class="text-amber-600 font-semibold">Menunggu Tindak Lanjut</span>
                             @endif
                         </div>
                     </div>
@@ -288,6 +300,7 @@
     </div>
 </div>
 
+@if($canIntervene)
 <!-- Modal Siarkan Pengumuman -->
 <div id="modal-announcement" role="dialog" aria-modal="true" aria-labelledby="modal-announcement-title" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col p-5 sm:p-6 space-y-4 shadow-xl border border-default-200 overflow-y-auto">
@@ -561,6 +574,7 @@
         </form>
     </div>
 </div>
+@endif
 
 <script>
     const sessionId = {{ $session->id }};
@@ -768,6 +782,7 @@
 
         const actBox = document.getElementById(`part-actions-${p.student_id}`);
         if (actBox) {
+            @if($canIntervene)
             if (p.attempt_id && p.attempt_status === 'in_progress') {
                 const safeNameJs = escapeHtml(String(p.student_name).replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
                 actBox.innerHTML = `
@@ -782,6 +797,9 @@
             } else {
                 actBox.innerHTML = '';
             }
+            @else
+            actBox.innerHTML = '';
+            @endif
         }
     }
 
@@ -804,7 +822,7 @@
             : (inc.severity === 'warning' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-default-700');
         const footerRight = inc.status === 'resolved'
             ? `<span class="text-emerald-600 font-semibold">Terselesaikan (${escapeHtml(inc.resolved_by_name || 'Staff')})</span>`
-            : `<button type="button" onclick="openResolveIncidentModal(${Number(inc.id)}, '${escapeHtml(inc.incident_code)}')" class="text-primary font-semibold hover:underline cursor-pointer">Tindak Lanjuti</button>`;
+            : @if($canIntervene) `<button type="button" onclick="openResolveIncidentModal(${Number(inc.id)}, '${escapeHtml(inc.incident_code)}')" class="text-primary font-semibold hover:underline cursor-pointer">Tindak Lanjuti</button>` @else `<span class="text-amber-600 font-semibold">Menunggu Tindak Lanjut</span>` @endif ;
 
         return `
             <div class="p-3 border border-default-200 rounded text-xs space-y-1.5 ${sevBg}" data-incident-id="${Number(inc.id)}">

@@ -15,11 +15,22 @@
 @endsection
 @section('page-subtitle', 'Kode: ' . $exam->code . ' • Mapel: ' . ($exam->subject->name ?? '-') . ' • Durasi: ' . $exam->duration_minutes . ' Menit • ' . ($exam->has_passing_grade ? ('KKM: ' . $exam->passing_grade) : 'Mode Sertifikasi (Tanpa KKM)') . ' • ' . $exam->getDeliveryModeLabel() . ' • Navigasi: ' . $exam->getNavigationModeLabel())
 
+@php
+    $staffUser = auth('staff')->user();
+    $canModifyExam = $staffUser?->hasAnyPermission(['exams.create', 'exams.edit']) ?? false;
+    $canPublishExam = $staffUser?->hasAnyPermission(['exams.publish', 'approvals.manage']) ?? false;
+    $canViewGrading = $staffUser?->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']) ?? false;
+    $canViewResults = $staffUser?->hasAnyPermission(['results.view', 'results.publish']) ?? false;
+    $canViewReports = $staffUser?->hasPermission('reports.view') ?? false;
+    $canDownloadSeb = $staffUser?->hasAnyPermission(['exams.view', 'proctoring.view', 'system.preflight']) ?? false;
+    $hasDropdownItems = $canViewGrading || $canViewResults || $canViewReports || $canModifyExam || $canDownloadSeb;
+@endphp
+
 @section('page-actions')
     {{-- 1. Tombol Aksi Utama Sesuai Status Ujian --}}
     @if($exam->status === 'draft')
         @if($validationResult['is_valid'] && $exam->packages->isNotEmpty())
-            @if(auth('staff')->user()?->isAdmin())
+            @if($staffUser?->isAdmin() || ($canPublishExam && $staffUser?->id !== $exam->creator_id))
                 <form action="{{ route('staff.exams.approve', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Terbitkan ujian ini sekarang secara langsung?')">
                     @csrf
                     <button type="submit" class="btn btn-sm bg-success hover:bg-success/90 text-white text-xs font-bold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
@@ -28,20 +39,24 @@
                     </button>
                 </form>
             @endif
-            <form action="{{ route('staff.exams.request-approval', $exam) }}" method="POST" class="inline">
-                @csrf
-                <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-                    <i data-lucide="send" class="size-4"></i>
-                    <span>Ajukan Persetujuan</span>
-                </button>
-            </form>
+            @if($canModifyExam)
+                <form action="{{ route('staff.exams.request-approval', $exam) }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                        <i data-lucide="send" class="size-4"></i>
+                        <span>Ajukan Persetujuan</span>
+                    </button>
+                </form>
+            @endif
         @endif
-        <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-            <i data-lucide="edit" class="size-4 text-default-500"></i>
-            <span>Edit</span>
-        </a>
+        @if($canModifyExam)
+            <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="edit" class="size-4 text-default-500"></i>
+                <span>Edit</span>
+            </a>
+        @endif
     @elseif($exam->status === 'pending_approval')
-        @if(auth('staff')->user()?->isAdmin() || auth('staff')->id() !== $exam->creator_id)
+        @if($canPublishExam && ($staffUser?->isAdmin() || $staffUser?->id !== $exam->creator_id))
             <form action="{{ route('staff.exams.approve', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Setujui dan terbitkan ujian ini?')">
                 @csrf
                 <button type="submit" class="btn btn-sm bg-success hover:bg-success/90 text-white text-xs font-bold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
@@ -55,75 +70,99 @@
                 <span>Tolak</span>
             </button>
         @endif
-        <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-            <i data-lucide="edit" class="size-4 text-default-500"></i>
-            <span>Edit</span>
-        </a>
+        @if($canModifyExam)
+            <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="edit" class="size-4 text-default-500"></i>
+                <span>Edit</span>
+            </a>
+        @endif
     @else
-        <a href="{{ route('staff.exams.grading.index', $exam) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-            <i data-lucide="check-square" class="size-4"></i>
-            <span>Penilaian &amp; Hasil</span>
-        </a>
+        @if($canViewGrading)
+            <a href="{{ route('staff.exams.grading.index', $exam) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="check-square" class="size-4"></i>
+                <span>Penilaian &amp; Hasil</span>
+            </a>
+        @endif
 
-        <a href="{{ route('staff.graduation.index', ['exam_id' => $exam->id]) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-            <i data-lucide="award" class="size-4 text-emerald-600"></i>
-            <span>Kelulusan Peserta</span>
-        </a>
+        @if($canViewResults)
+            <a href="{{ route('staff.graduation.index', ['exam_id' => $exam->id]) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+                <i data-lucide="award" class="size-4 text-emerald-600"></i>
+                <span>Kelulusan Peserta</span>
+            </a>
+        @endif
     @endif
 
-    {{-- 2. Dropdown Menu Aksi Terpadu (Mengelompokkan Aksi Sekunder Agar Header Tetap Ramping) --}}
-    <div class="relative inline-block text-left" id="examActionsDropdownContainer">
-        <button type="button" onclick="toggleExamActionsMenu()" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
-            <i data-lucide="more-horizontal" class="size-4 text-default-500"></i>
-            <span>Menu Aksi</span>
-            <i data-lucide="chevron-down" class="size-3.5 text-default-400"></i>
-        </button>
+    @if($hasDropdownItems)
+        {{-- 2. Dropdown Menu Aksi Terpadu (Mengelompokkan Aksi Sekunder Agar Header Tetap Ramping) --}}
+        <div class="relative inline-block text-left" id="examActionsDropdownContainer">
+            <button type="button" onclick="toggleExamActionsMenu()" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                <i data-lucide="more-horizontal" class="size-4 text-default-500"></i>
+                <span>Menu Aksi</span>
+                <i data-lucide="chevron-down" class="size-3.5 text-default-400"></i>
+            </button>
 
-        <div id="examActionsMenu" class="hidden absolute right-0 mt-1.5 w-56 bg-white border border-default-200 rounded-md shadow-lg z-50 py-1 divide-y divide-default-100 text-xs">
-            <!-- Grup Evaluasi & Laporan -->
-            <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-default-400">Hasil &amp; Evaluasi</div>
-                <a href="{{ route('staff.exams.grading.index', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
-                    <i data-lucide="check-square" class="size-4 text-primary"></i>
-                    <span>Penilaian &amp; Hasil</span>
-                </a>
-                <a href="{{ route('staff.graduation.index', ['exam_id' => $exam->id]) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-emerald-600 transition">
-                    <i data-lucide="award" class="size-4 text-emerald-600"></i>
-                    <span>Kelulusan Peserta</span>
-                </a>
-                <a href="{{ route('staff.exams.reports.index', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
-                    <i data-lucide="bar-chart-2" class="size-4 text-default-500"></i>
-                    <span>Grafik &amp; Analitik</span>
-                </a>
-                <a href="{{ route('staff.exams.remedial', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-warning transition">
-                    <i data-lucide="refresh-cw" class="size-4 text-warning"></i>
-                    <span>Buat Sesi Remedial</span>
-                </a>
-            </div>
-
-            <!-- Grup Utilitas & Pengelolaan -->
-            <div class="py-1">
-                <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-default-400">Utilitas &amp; Berkas</div>
-                @if(in_array($exam->status, ['draft', 'pending_approval']))
-                    <a href="{{ route('staff.exams.edit', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
-                        <i data-lucide="edit" class="size-4 text-default-500"></i>
-                        <span>Edit Pengaturan Ujian</span>
-                    </a>
+            <div id="examActionsMenu" class="hidden absolute right-0 mt-1.5 w-56 bg-white border border-default-200 rounded-md shadow-lg z-50 py-1 divide-y divide-default-100 text-xs">
+                @if($canViewGrading || $canViewResults || $canViewReports || $canModifyExam)
+                    <!-- Grup Evaluasi & Laporan -->
+                    <div class="py-1">
+                        <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-default-400">Hasil &amp; Evaluasi</div>
+                        @if($canViewGrading)
+                            <a href="{{ route('staff.exams.grading.index', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
+                                <i data-lucide="check-square" class="size-4 text-primary"></i>
+                                <span>Penilaian &amp; Hasil</span>
+                            </a>
+                        @endif
+                        @if($canViewResults)
+                            <a href="{{ route('staff.graduation.index', ['exam_id' => $exam->id]) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-emerald-600 transition">
+                                <i data-lucide="award" class="size-4 text-emerald-600"></i>
+                                <span>Kelulusan Peserta</span>
+                            </a>
+                        @endif
+                        @if($canViewReports)
+                            <a href="{{ route('staff.exams.reports.index', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
+                                <i data-lucide="bar-chart-2" class="size-4 text-default-500"></i>
+                                <span>Grafik &amp; Analitik</span>
+                            </a>
+                        @endif
+                        @if($canModifyExam)
+                            <a href="{{ route('staff.exams.remedial', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-warning transition">
+                                <i data-lucide="refresh-cw" class="size-4 text-warning"></i>
+                                <span>Buat Sesi Remedial</span>
+                            </a>
+                        @endif
+                    </div>
                 @endif
-                <form action="{{ route('staff.exams.duplicate', $exam) }}" method="POST" class="block w-full">
-                    @csrf
-                    <button type="submit" class="flex items-center gap-2 w-full text-left px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition cursor-pointer">
-                        <i data-lucide="copy" class="size-4 text-default-500"></i>
-                        <span>Gandakan Ujian</span>
-                    </button>
-                </form>
-                <a href="{{ route('staff.exams.seb-config', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition" title="Unduh berkas konfigurasi .seb untuk Safe Exam Browser">
-                    <i data-lucide="shield" class="size-4 text-default-500"></i>
-                    <span>Unduh Konfigurasi SEB</span>
-                </a>
+
+                @if($canModifyExam || $canDownloadSeb)
+                    <!-- Grup Utilitas & Pengelolaan -->
+                    <div class="py-1">
+                        <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-default-400">Utilitas &amp; Berkas</div>
+                        @if($canModifyExam && in_array($exam->status, ['draft', 'pending_approval']))
+                            <a href="{{ route('staff.exams.edit', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition">
+                                <i data-lucide="edit" class="size-4 text-default-500"></i>
+                                <span>Edit Pengaturan Ujian</span>
+                            </a>
+                        @endif
+                        @if($canModifyExam)
+                            <form action="{{ route('staff.exams.duplicate', $exam) }}" method="POST" class="block w-full">
+                                @csrf
+                                <button type="submit" class="flex items-center gap-2 w-full text-left px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition cursor-pointer">
+                                    <i data-lucide="copy" class="size-4 text-default-500"></i>
+                                    <span>Gandakan Ujian</span>
+                                </button>
+                            </form>
+                        @endif
+                        @if($canDownloadSeb)
+                            <a href="{{ route('staff.exams.seb-config', $exam) }}" class="flex items-center gap-2 px-3 py-1.5 text-default-700 hover:bg-default-50 hover:text-primary transition" title="Unduh berkas konfigurasi .seb untuk Safe Exam Browser">
+                                <i data-lucide="shield" class="size-4 text-default-500"></i>
+                                <span>Unduh Konfigurasi SEB</span>
+                            </a>
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
-    </div>
+    @endif
 @endsection
 
 @section('content')
@@ -217,7 +256,7 @@
                     </p>
                 </div>
 
-                @if(in_array($exam->status, ['draft', 'pending_approval']))
+                @if($canModifyExam && in_array($exam->status, ['draft', 'pending_approval']))
                     <form action="{{ route('staff.exams.blueprints.store', $exam) }}" method="POST" class="p-3.5 bg-default-50/80 border border-default-200/90 rounded-xl space-y-3">
                         @csrf
                         <div class="text-[11px] font-bold text-default-700 uppercase tracking-wider">Tambah Aturan Blueprint:</div>
@@ -296,7 +335,7 @@
                                     </span>
                                 </td>
                                 <td class="ps-3 pe-4 sm:pe-6 py-3.5 text-right whitespace-nowrap">
-                                    @if(in_array($exam->status, ['draft', 'pending_approval']))
+                                    @if($canModifyExam && in_array($exam->status, ['draft', 'pending_approval']))
                                         <form action="{{ route('staff.exams.blueprints.destroy', $bp) }}" method="POST" class="inline" onsubmit="return confirm('Hapus aturan blueprint ini?')">
                                             @csrf
                                             @method('DELETE')
@@ -330,7 +369,7 @@
                 </p>
             </div>
 
-            @if(in_array($exam->status, ['draft', 'pending_approval']))
+            @if($canModifyExam && in_array($exam->status, ['draft', 'pending_approval']))
                 <form action="{{ route('staff.exams.generate-packages', $exam) }}" method="POST" class="p-3.5 bg-purple-50/70 border border-purple-200/80 rounded mb-4 space-y-3">
                     @csrf
                     <div class="text-[11px] font-bold text-purple-900 uppercase tracking-wider">Generator Paket Soal:</div>

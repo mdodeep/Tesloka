@@ -66,7 +66,20 @@
                             <td class="py-3.5 px-4 font-mono text-default-500 whitespace-nowrap">{{ $req->created_at->format('Y-m-d H:i') }}</td>
                             <td class="py-3.5 px-4 text-default-600 max-w-xs truncate">{{ $req->reason ?? '-' }}</td>
                             <td class="py-3.5 ps-4 pe-4 sm:pe-6 text-right whitespace-nowrap">
-                                @if (! auth('staff')->user()?->isAdmin() && auth('staff')->id() === $req->requester_id)
+                                @php
+                                    $staffUser = auth('staff')->user();
+                                    $reqPerm = match (true) {
+                                        str_starts_with((string) $req->action_type, 'exam.publish') => 'exams.publish',
+                                        str_starts_with((string) $req->action_type, 'grading.regrade') => 'grading.regrade',
+                                        str_starts_with((string) $req->action_type, 'questions.approve') => 'questions.approve',
+                                        str_starts_with((string) $req->action_type, 'results.publish') => 'results.publish',
+                                        default => 'approvals.manage',
+                                    };
+                                    $canDecideReq = $staffUser && ($staffUser->hasPermission($reqPerm) || $staffUser->hasPermission('approvals.manage'));
+                                @endphp
+                                @if (! $canDecideReq)
+                                    <span class="text-default-400 italic text-[11px]">Tidak berwenang untuk aksi ini</span>
+                                @elseif (! $staffUser?->isAdmin() && $staffUser?->id === $req->requester_id)
                                     <span class="text-default-400 italic text-[11px]">(Anda adalah pemohon - Four Eyes)</span>
                                 @else
                                     <div class="flex items-center justify-end gap-2">

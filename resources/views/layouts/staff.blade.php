@@ -138,10 +138,14 @@
                                 </li>
                             @endif
                             @if($staffUser->hasAnyPermission(['exams.view', 'exams.assign', 'proctoring.view']))
+                                @php
+                                    $isPureProctorNav = ! $staffUser->hasAnyPermission(['exams.view', 'exams.create', 'exams.edit', 'exams.assign', 'proctoring.manage_all'])
+                                        && $staffUser->hasPermission('proctoring.view');
+                                @endphp
                                 <li class="menu-item">
                                     <a href="{{ route('staff.sessions.index') }}" class="menu-link {{ request()->routeIs('staff.sessions.*') ? 'active !bg-primary !text-white' : '' }}">
-                                        <span class="menu-icon"><i data-lucide="calendar-clock" class="size-4.5"></i></span>
-                                        <span class="menu-text">Sesi &amp; Penjadwalan</span>
+                                        <span class="menu-icon"><i data-lucide="{{ $isPureProctorNav ? 'monitor-check' : 'calendar-clock' }}" class="size-4.5"></i></span>
+                                        <span class="menu-text">{{ $isPureProctorNav ? 'Pengawasan Sesi Aktif' : 'Sesi & Penjadwalan' }}</span>
                                     </a>
                                 </li>
                             @endif
@@ -405,9 +409,13 @@
 
                                 <!-- Footer (Modern Style) -->
                                 <div class="flex items-center justify-between p-3.5 border-t border-default-200 bg-default-50/50">
-                                    <a href="{{ route('staff.settings.notification-logs.index') }}" class="text-xs font-semibold text-default-700 hover:text-primary transition">
-                                        Log Pengiriman
-                                    </a>
+                                    @if($staffUser->hasPermission('settings.manage'))
+                                        <a href="{{ route('staff.settings.notification-logs.index') }}" class="text-xs font-semibold text-default-700 hover:text-primary transition">
+                                            Log Pengiriman
+                                        </a>
+                                    @else
+                                        <span></span>
+                                    @endif
                                     <a href="{{ route('staff.notifications.index') }}" class="btn btn-sm text-white bg-primary hover:bg-primary-hover shadow-xs inline-flex items-center gap-1.5 cursor-pointer">
                                         <span>Lihat Semua</span>
                                         <i data-lucide="move-right" class="size-3.5"></i>

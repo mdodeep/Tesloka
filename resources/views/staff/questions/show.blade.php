@@ -5,18 +5,28 @@
 @section('page-title', 'Soal: ' . $question->code)
 @section('page-subtitle', 'Mata Pelajaran: ' . ($question->questionBank->subject->name ?? '-') . ' • Versi #' . $question->version . ' • Bobot: ' . $question->weight)
 
+@php
+    $staffUser = auth('staff')->user();
+    $canEditQuestion = $staffUser?->hasAnyPermission(['questions.edit', 'questions.approve']) ?? false;
+    $canDuplicateQuestion = $staffUser?->hasPermission('questions.create') ?? false;
+@endphp
+
 @section('page-actions')
-    <a href="{{ route('staff.questions.edit', $question) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
-        <i data-lucide="edit" class="size-4"></i>
-        <span>Edit / Revisi</span>
-    </a>
-    <form action="{{ route('staff.questions.duplicate', $question) }}" method="POST" class="inline">
-        @csrf
-        <button type="submit" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
-            <i data-lucide="copy" class="size-4 text-default-500"></i>
-            <span>Gandakan</span>
-        </button>
-    </form>
+    @if($canEditQuestion)
+        <a href="{{ route('staff.questions.edit', $question) }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
+            <i data-lucide="edit" class="size-4"></i>
+            <span>Edit / Revisi</span>
+        </a>
+    @endif
+    @if($canDuplicateQuestion)
+        <form action="{{ route('staff.questions.duplicate', $question) }}" method="POST" class="inline">
+            @csrf
+            <button type="submit" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition cursor-pointer">
+                <i data-lucide="copy" class="size-4 text-default-500"></i>
+                <span>Gandakan</span>
+            </button>
+        </form>
+    @endif
     <a href="{{ route('staff.question-banks.show', $question->questionBank) }}" class="btn btn-sm bg-white hover:bg-default-50 text-default-700 border border-default-200 font-semibold inline-flex items-center gap-1.5 shadow-2xs transition">
         <i data-lucide="arrow-left" class="size-4 text-default-500"></i>
         <span>Kembali</span>

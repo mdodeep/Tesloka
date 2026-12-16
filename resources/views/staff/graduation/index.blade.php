@@ -10,10 +10,12 @@
         <i data-lucide="download" class="size-4"></i>
         <span>Ekspor CSV Kelulusan</span>
     </a>
-    <a href="{{ route('staff.reports.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
-        <i data-lucide="bar-chart-3" class="size-4 text-primary"></i>
-        <span>Grafik & Analitik</span>
-    </a>
+    @if(auth('staff')->user()?->hasPermission('reports.view'))
+        <a href="{{ route('staff.reports.overview') }}" class="px-3.5 py-2 bg-white hover:bg-default-50 text-default-700 border border-default-200 text-xs font-semibold rounded inline-flex items-center gap-1.5 shadow-xs transition">
+            <i data-lucide="bar-chart-3" class="size-4 text-primary"></i>
+            <span>Grafik & Analitik</span>
+        </a>
+    @endif
 @endsection
 
 @section('content')

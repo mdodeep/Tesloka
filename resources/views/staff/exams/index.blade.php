@@ -1,15 +1,25 @@
 @extends('layouts.staff')
 
+@php
+    $staffUser = auth('staff')->user();
+    $canCreateExam = $staffUser?->hasPermission('exams.create') ?? false;
+    $canModifyExam = $staffUser?->hasAnyPermission(['exams.create', 'exams.edit']) ?? false;
+    $canViewGrading = $staffUser?->hasAnyPermission(['grading.view', 'grading.evaluate', 'grading.moderate']) ?? false;
+    $canViewReports = $staffUser?->hasPermission('reports.view') ?? false;
+@endphp
+
 @section('title', 'Perancangan & Paket Ujian')
 @section('page-parent', 'Konten & Ujian')
 @section('page-title', 'Perancangan & Paket Ujian')
 @section('page-subtitle', 'Kelola jadwal ujian, cetak biru (blueprint), pembentukan paket terisolasi, dan validasi persetujuan penerbitan.')
 
 @section('page-actions')
-    <a href="{{ route('staff.exams.create') }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
-        <i data-lucide="plus" class="size-4"></i>
-        <span>Rancang Ujian Baru</span>
-    </a>
+    @if($canCreateExam)
+        <a href="{{ route('staff.exams.create') }}" class="btn btn-sm bg-primary hover:bg-primary-hover text-white rounded text-xs font-semibold shadow-xs transition inline-flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="plus" class="size-4"></i>
+            <span>Rancang Ujian Baru</span>
+        </a>
+    @endif
 @endsection
 
 @section('content')
@@ -159,31 +169,37 @@
                             </td>
                             <td class="py-3.5 px-4 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ route('staff.exams.grading.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition" title="Penilaian & Hasil Siswa">
-                                        <i data-lucide="check-square" class="size-4"></i>
-                                    </a>
-                                    <a href="{{ route('staff.exams.reports.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 transition" title="Grafik, Psikometri & Analisis">
-                                        <i data-lucide="bar-chart-2" class="size-4"></i>
-                                    </a>
-                                    <a href="{{ route('staff.exams.show', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition" title="Detail & Kelola Blueprint">
+                                    @if($canViewGrading)
+                                        <a href="{{ route('staff.exams.grading.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-emerald-600 hover:border-emerald-300 hover:bg-emerald-50 transition" title="Penilaian & Hasil Siswa">
+                                            <i data-lucide="check-square" class="size-4"></i>
+                                        </a>
+                                    @endif
+                                    @if($canViewReports)
+                                        <a href="{{ route('staff.exams.reports.index', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 transition" title="Grafik, Psikometri & Analisis">
+                                            <i data-lucide="bar-chart-2" class="size-4"></i>
+                                        </a>
+                                    @endif
+                                    <a href="{{ route('staff.exams.show', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-primary hover:border-primary/40 hover:bg-primary/5 transition" title="Detail & Blueprint">
                                         <i data-lucide="eye" class="size-4"></i>
                                     </a>
-                                    <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition" title="Edit Konfigurasi">
-                                        <i data-lucide="edit" class="size-4"></i>
-                                    </a>
-                                    <form action="{{ route('staff.exams.duplicate', $exam) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 transition" title="Gandakan Ujian">
-                                            <i data-lucide="copy" class="size-4"></i>
-                                        </button>
-                                    </form>
-                                    <form action="{{ route('staff.exams.destroy', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus/mengarsipkan ujian ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition" title="Hapus Ujian">
-                                            <i data-lucide="trash-2" class="size-4"></i>
-                                        </button>
-                                    </form>
+                                    @if($canModifyExam)
+                                        <a href="{{ route('staff.exams.edit', $exam) }}" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-amber-600 hover:border-amber-300 hover:bg-amber-50 transition" title="Edit Konfigurasi">
+                                            <i data-lucide="edit" class="size-4"></i>
+                                        </a>
+                                        <form action="{{ route('staff.exams.duplicate', $exam) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-indigo-600 hover:border-indigo-300 hover:bg-indigo-50 transition" title="Gandakan Ujian">
+                                                <i data-lucide="copy" class="size-4"></i>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('staff.exams.destroy', $exam) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus/mengarsipkan ujian ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-icon size-8 rounded-lg border border-default-200/90 bg-white hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 transition" title="Hapus Ujian">
+                                                <i data-lucide="trash-2" class="size-4"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

@@ -178,14 +178,13 @@ class RolePermissionSeeder extends Seeder
         ])->pluck('id');
         $teacherRole->permissions()->sync($teacherPermissions);
 
-        // Assign proctor permissions (scoped per assigned session via exam_proctors; no proctoring.manage_all)
+        // Assign proctor permissions (pure supervision of active assigned sessions; no exam authoring, session scheduling, rooms, or analytics)
         $proctorPermissions = Permission::whereIn('name', [
             'portal.staff.access',
-            'academic.view',
-            'exams.view',
-            'rooms.manage',
-            'proctoring.view', 'proctoring.manage', 'proctoring.camera', 'proctoring.incident',
-            'reports.view',
+            'proctoring.view',
+            'proctoring.manage',
+            'proctoring.camera',
+            'proctoring.incident',
         ])->pluck('id');
         $proctorRole->permissions()->sync($proctorPermissions);
 

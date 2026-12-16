@@ -30,21 +30,17 @@
 <body class="min-h-screen bg-default-50 flex flex-col justify-between p-4 sm:p-6 antialiased">
     <!-- Top Header Brand -->
     <header class="w-full max-w-4xl mx-auto py-4 flex items-center justify-between border-b border-default-200 mb-8">
-        <div class="flex items-center gap-3">
-            <img src="{{ $logoUrl }}" alt="{{ $instName }}" class="h-auto w-auto max-h-11 sm:max-h-12 max-w-[200px] sm:max-w-[290px] object-contain">
-            <div class="hidden sm:block">
-                <div class="text-xs font-bold text-default-800 uppercase tracking-tight">{{ $instName }}</div>
-                <div class="text-[10px] text-default-600">Verifikasi Resmi Dokumen & Sertifikat</div>
-            </div>
-        </div>
+        <a href="{{ route('certificate.search') }}" class="flex items-center">
+            @if(! empty($logoUrl))
+                <img src="{{ $logoUrl }}" alt="{{ $instName }}" class="h-auto w-auto max-h-11 sm:max-h-12 max-w-[200px] sm:max-w-[290px] object-contain">
+            @else
+                <span class="text-sm font-bold text-default-800 uppercase tracking-tight">{{ $instName }}</span>
+            @endif
+        </a>
         <div class="flex items-center gap-2">
             <a href="{{ route('student.login') }}" class="px-3 py-1.5 text-xs font-semibold rounded bg-default-100 hover:bg-default-200 text-default-700 transition">
                 Portal Siswa
             </a>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                <i data-lucide="shield-check" class="size-3.5"></i>
-                Publik Sah
-            </span>
         </div>
     </header>
 
@@ -93,17 +89,6 @@
                     <span>Cari &amp; Verifikasi Sertifikat Sekarang</span>
                 </button>
             </form>
-
-            <!-- Informasi Keamanan & Isolasi Beban Server -->
-            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-900 text-xs space-y-1.5 shadow-2xs">
-                <div class="flex items-center gap-2 font-bold text-emerald-800">
-                    <i data-lucide="zap" class="size-4 text-emerald-600 shrink-0"></i>
-                    <span>Layanan Verifikasi Cepat &amp; Terisolasi Penuh</span>
-                </div>
-                <p class="text-[11px] text-emerald-700 leading-relaxed">
-                    Sistem verifikasi ini dilengkapi perlindungan cache Redis in-memory dan pembatasan laju request. Ratusan mahasiswa atau pihak ketiga yang melakukan pengecekan sertifikat secara bersamaan tidak akan mempengaruhi atau memperlambat sesi ujian yang sedang aktif.
-                </p>
-            </div>
 
             <!-- Panduan Format Pencarian -->
             <div class="pt-4 border-t border-default-200 text-xs text-default-500 space-y-1">

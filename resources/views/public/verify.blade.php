@@ -30,17 +30,18 @@
 <body class="min-h-screen bg-default-50 flex flex-col justify-between p-4 sm:p-6 antialiased">
     <!-- Top Header Brand -->
     <header class="w-full max-w-4xl mx-auto py-4 flex items-center justify-between border-b border-default-200 mb-6">
-        <div class="flex items-center gap-3">
-            <img src="{{ $logoUrl }}" alt="{{ $instName }}" class="h-auto w-auto max-h-11 sm:max-h-12 max-w-[200px] sm:max-w-[290px] object-contain">
-            <div class="hidden sm:block">
-                <div class="text-xs font-bold text-default-800 uppercase tracking-tight">{{ $instName }}</div>
-                <div class="text-[10px] text-default-400">Verifikasi Resmi Dokumen</div>
-            </div>
+        <a href="{{ route('certificate.search') }}" class="flex items-center">
+            @if(! empty($logoUrl))
+                <img src="{{ $logoUrl }}" alt="{{ $instName }}" class="h-auto w-auto max-h-11 sm:max-h-12 max-w-[200px] sm:max-w-[290px] object-contain">
+            @else
+                <span class="text-sm font-bold text-default-800 uppercase tracking-tight">{{ $instName }}</span>
+            @endif
+        </a>
+        <div class="flex items-center gap-2">
+            <a href="{{ route('certificate.search') }}" class="px-3 py-1.5 text-xs font-semibold rounded bg-default-100 hover:bg-default-200 text-default-700 transition">
+                Cari Sertifikat
+            </a>
         </div>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-primary text-xs font-bold border border-blue-200">
-            <i data-lucide="shield-check" class="size-3.5"></i>
-            Verifikasi Resmi
-        </span>
     </header>
 
     <!-- Main Verification Result Container -->
